@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dealPairs, reshuffle } from './deal.ts'
-import { LAYOUTS, type LayoutId } from './layouts.ts'
+import { LAYOUTS } from './layouts.ts'
 import { pickPairs } from './tiles.ts'
 import { seededRng } from './rng.ts'
 import { createGame, liveTiles, shuffle, status, tap } from './game.ts'
@@ -8,7 +8,7 @@ import { replay } from './testHelpers.ts'
 
 const sorted = (faces: readonly string[]) => [...faces].sort()
 
-describe.each(['easy', 'medium', 'turtle'] as LayoutId[])('deals on %s', (layout) => {
+describe.each(['easy', 'medium', 'turtle'] as const)('deals on %s', (layout) => {
   const positions = LAYOUTS[layout]
 
   it('1,000 deals replayed in their removal order are won', () => {
