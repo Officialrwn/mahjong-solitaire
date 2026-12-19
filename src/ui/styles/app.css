@@ -12,6 +12,16 @@ body,
   overscroll-behavior: none;
 }
 
+html,
+body {
+  overflow: hidden;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
 button {
   font: inherit;
   color: inherit;
