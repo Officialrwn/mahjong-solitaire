@@ -55,6 +55,14 @@ describe('tap', () => {
     expect(tap(cleared, 0).result).toBe('ignored')
   })
 
+  it('treats a selected tile that is gone as no selection', () => {
+    const stale = { ...play(board(['d1', 'd1', 'd1', 'd1']), 0, 1), selected: 0 }
+    const out = tap(stale, 2)
+    expect(out.result).toBe('selected')
+    expect(out.state.selected).toBe(2)
+    expect(out.state.tiles.filter((t) => t.gone).map((t) => t.id)).toEqual([0, 1])
+  })
+
   it('clears a shown hint', () => {
     const h = hint(board(['d1', 'd1'])).state
     expect(h.hint).toEqual([0, 1])
@@ -99,6 +107,12 @@ describe('shuffle', () => {
     const lone = stacks([['d1', 'd1']])
     expect(shuffle(lone, seededRng(1))).toEqual({ state: lone, result: 'cannotShuffle' })
     expect(shuffle(play(board(['d1', 'd1']), 0, 1), seededRng(1)).result).toBe('cannotShuffle')
+  })
+
+  it('cannot shuffle when a match group has an odd count', () => {
+    const fresh = newGame('easy', seededRng(3))
+    const odd = { ...fresh, tiles: fresh.tiles.map((t) => (t.id === 0 ? { ...t, face: t.face === 'd1' ? 'b2' : 'd1' } as const : t)) }
+    expect(shuffle(odd, seededRng(1))).toEqual({ state: odd, result: 'cannotShuffle' })
   })
 })
 

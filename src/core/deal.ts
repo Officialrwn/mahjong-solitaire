@@ -55,6 +55,8 @@ export function pairsOfFaces(faces: readonly Face[]): Pair[] {
   return [...groups.values()].flatMap(pairUp)
 }
 
-/** A winnable re-deal of the same faces on the same positions, or null if none was found. */
-export const reshuffle = (positions: readonly Position[], faces: readonly Face[], rng: Rng): Deal | null =>
-  dealPairs(positions, pairsOfFaces(faces), rng)
+/** A winnable re-deal of the same faces on the same positions, or null if none was found or a match group is odd. */
+export function reshuffle(positions: readonly Position[], faces: readonly Face[], rng: Rng): Deal | null {
+  const pairs = pairsOfFaces(faces)
+  return pairs.length * 2 === positions.length ? dealPairs(positions, pairs, rng) : null
+}

@@ -74,7 +74,7 @@ export function tap(state: GameState, id: number): Outcome<TapResult> {
   if (!isFree(tile, liveTiles(state))) return { state, result: 'blocked' }
   const base = { ...state, hint: [] }
   const sel = state.selected === null ? undefined : state.tiles[state.selected]
-  if (!sel) return { state: { ...base, selected: id }, result: 'selected' }
+  if (!sel || sel.gone) return { state: { ...base, selected: id }, result: 'selected' }
   if (sel.id === id) return { state: { ...base, selected: null }, result: 'deselected' }
   if (!facesMatch(sel.face, tile.face)) return { state: { ...base, selected: id }, result: 'mismatch' }
   const ids = [sel.id, id] as const
