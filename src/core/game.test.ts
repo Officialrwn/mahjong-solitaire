@@ -55,6 +55,14 @@ describe('tap', () => {
     expect(tap(cleared, 0).result).toBe('ignored')
   })
 
+  it('treats a selected tile that is gone as no selection', () => {
+    const stale = { ...play(board(['d1', 'd1', 'd1', 'd1']), 0, 1), selected: 0 }
+    const out = tap(stale, 2)
+    expect(out.result).toBe('selected')
+    expect(out.state.selected).toBe(2)
+    expect(out.state.tiles.filter((t) => t.gone).map((t) => t.id)).toEqual([0, 1])
+  })
+
   it('clears a shown hint', () => {
     const h = hint(board(['d1', 'd1'])).state
     expect(h.hint).toEqual([0, 1])
