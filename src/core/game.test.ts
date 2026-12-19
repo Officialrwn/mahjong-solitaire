@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, hint, newGame, pairsLeft, restart, shuffle, status, tap, undo, type GameState } from './game.ts'
+import { clearHint, createGame, hint, newGame, pairsLeft, restart, shuffle, status, tap, undo, type GameState } from './game.ts'
 import { dealPairs } from './deal.ts'
 import { LAYOUTS, type Position } from './layouts.ts'
 import { pickPairs, type Face } from './tiles.ts'
@@ -74,6 +74,18 @@ describe('hint', () => {
   it('shows a free matching pair and counts it', () => {
     const out = hint(tap(board(['b2', 'd1', 'd1']), 0).state)
     expect(out).toMatchObject({ result: 'hint', state: { hint: [1, 2], selected: null, hintsUsed: 1 } })
+  })
+
+  it('does not count a second press while the same pair is still showing', () => {
+    const once = hint(board(['d1', 'd1'])).state
+    expect(hint(once)).toEqual({ state: once, result: 'hint' })
+  })
+
+  it('counts again once the shown hint has been cleared', () => {
+    const once = hint(board(['d1', 'd1'])).state
+    const cleared = clearHint(once)
+    expect(cleared.hint).toEqual([])
+    expect(hint(cleared).state).toMatchObject({ hint: [0, 1], hintsUsed: 2 })
   })
 
   it('reports noPairs when stuck, without counting', () => {
