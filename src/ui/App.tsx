@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { liveTiles, pairsLeft, status } from '../core/game.ts'
 import { Board } from './Board.tsx'
 import { StatusBar } from './StatusBar.tsx'
@@ -22,7 +22,10 @@ const noop = () => undefined
 export function App({ options, settings, sound }: Props) {
   const [ui, game] = useGame(options)
   const { event, seq } = ui
+  const heard = useRef(seq)
   useEffect(() => {
+    if (heard.current === seq) return
+    heard.current = seq
     if (event?.kind === 'matched' && settings.sound) sound.click()
   }, [event, seq, settings.sound, sound])
   const left = liveTiles(ui.game).length
