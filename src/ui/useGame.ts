@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
-import { newGame } from '../core/game.ts'
+import { newGame, type GameState } from '../core/game.ts'
+import type { LayoutId } from '../core/layouts.ts'
 import { seededRng, type Rng } from '../core/rng.ts'
 import { MATCH_MS } from './Board.tsx'
 import { gameReducer, initUi, type GameAction, type UiState } from './gameReducer.ts'
 import type { StartOptions } from './options.ts'
+import { TEST_BOARDS } from './testBoards.ts'
 
 export const HINT_MS = 3200
 
@@ -12,6 +14,13 @@ export interface GameControls {
   readonly hint: () => void
   readonly undo: () => void
   readonly shuffle: () => void
+  readonly newGame: (layout: LayoutId) => void
+  readonly restart: () => void
+}
+
+function firstGame({ layout, seed, board }: StartOptions): GameState {
+  if (board) return TEST_BOARDS[board]()
+  return newGame(layout, seed === null ? Math.random : seededRng(seed))
 }
 
 /** One timer per leaving pair, each sending its own leftDone, so a later match can't cut an earlier fade. */
@@ -36,12 +45,14 @@ function useLeftTimers(leaving: UiState['leaving'], dispatch: (action: GameActio
   }, [])
 }
 
-/** The game state through the core reducer, plus the hint and match-animation timers. A seed makes the deal and shuffles repeatable. */
-export function useGame({ layout, seed }: StartOptions): [UiState, GameControls] {
+/**
+ * The game state through the core reducer, plus the hint and match-animation timers. A seed makes the
+ * deal, later deals and shuffles repeatable; `now` is the clock (ms) for the play timer.
+ */
+export function useGame(options: StartOptions, now: () => number): [UiState, GameControls] {
+  const { seed } = options
   const rng = useRef<Rng>(seed === null ? Math.random : seededRng(seed + 1))
-  const [ui, dispatch] = useReducer(gameReducer, null, () =>
-    initUi(newGame(layout, seed === null ? Math.random : seededRng(seed))),
-  )
+  const [ui, dispatch] = useReducer(gameReducer, null, () => initUi(firstGame(options), now()))
   const shownHint = ui.game.hint
   const { hintSeq } = ui
   useEffect(() => {
@@ -51,13 +62,18 @@ export function useGame({ layout, seed }: StartOptions): [UiState, GameControls]
   }, [shownHint, hintSeq])
   useLeftTimers(ui.leaving, dispatch)
   const controls = useMemo<GameControls>(
-    () => ({
-      tap: (id) => dispatch({ type: 'tap', id }),
-      hint: () => dispatch({ type: 'hint' }),
-      undo: () => dispatch({ type: 'undo' }),
-      shuffle: () => dispatch({ type: 'shuffle', seed: Math.floor(rng.current() * 2 ** 31) }),
-    }),
-    [],
+    () => {
+      const draw = () => Math.floor(rng.current() * 2 ** 31)
+      return {
+        tap: (id) => dispatch({ type: 'tap', id, now: now() }),
+        hint: () => dispatch({ type: 'hint' }),
+        undo: () => dispatch({ type: 'undo', now: now() }),
+        shuffle: () => dispatch({ type: 'shuffle', seed: draw() }),
+        newGame: (layout) => dispatch({ type: 'newGame', layout, seed: draw(), now: now() }),
+        restart: () => dispatch({ type: 'restart', now: now() }),
+      }
+    },
+    [now],
   )
   return [ui, controls]
 }
