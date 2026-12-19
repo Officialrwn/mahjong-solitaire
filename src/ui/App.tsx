@@ -31,7 +31,14 @@ export function App({ options, settings, sound }: Props) {
   const left = liveTiles(ui.game).length
   const toastKey = event ? TOASTS[event.kind] : undefined
   return (
-    <div className="app" data-testid="app-root" data-table={settings.table} onPointerDown={sound.unlock}>
+    <div
+      className="app"
+      data-testid="app-root"
+      data-table={settings.table}
+      onPointerDown={sound.unlock}
+      onPointerUp={sound.unlock}
+      onClick={sound.unlock}
+    >
       <main className="main">
         <StatusBar layout={ui.game.layout} tilesLeft={left} pairs={pairsLeft(ui.game)} status={status(ui.game)} />
         <Board

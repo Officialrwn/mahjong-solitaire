@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './ui/App.tsx'
 import { readOptions } from './ui/options.ts'
 import { DEFAULT_SETTINGS } from './ui/settings.ts'
-import { browserAudio, createSound } from './ui/sound.ts'
+import { browserAudio, createSound, playClick } from './ui/sound.ts'
 import './ui/styles/fonts.css'
 import './ui/styles/tokens.css'
 import './ui/styles/app.css'
@@ -13,6 +13,6 @@ const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 createRoot(root).render(
   <StrictMode>
-    <App options={readOptions(location.search)} settings={DEFAULT_SETTINGS} sound={createSound(browserAudio)} />
+    <App options={readOptions(location.search)} settings={DEFAULT_SETTINGS} sound={createSound(browserAudio, playClick)} />
   </StrictMode>,
 )
