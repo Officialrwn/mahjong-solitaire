@@ -10,7 +10,7 @@ export function Toast({ message }: { message: string }) {
     return () => clearTimeout(timer)
   }, [])
   return shown ? (
-    <div className="toast" role="alert" data-testid="toast">
+    <div className="toast" role="status" data-testid="toast">
       {message}
     </div>
   ) : null

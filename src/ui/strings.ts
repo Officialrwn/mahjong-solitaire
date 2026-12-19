@@ -4,7 +4,7 @@
  * `t` for react-i18next's.
  */
 const EN = {
-  menu: 'Menu', hint: 'Hint', undo: 'Undo', shuffle: 'Shuffle', newGame: 'New game', restart: 'Restart this game',
+  menu: 'Menu', controls: 'Game controls', hint: 'Hint', undo: 'Undo', shuffle: 'Shuffle', newGame: 'New game', restart: 'Restart this game',
   settings: 'Settings', close: 'Close',
   left: '{{n}} tiles left', pairs_one: '{{count}} pair to play', pairs_other: '{{count}} pairs to play', noPairs: 'No pairs to play',
   blocked: 'This tile is blocked. A free tile has nothing on top and an open left or right side.',

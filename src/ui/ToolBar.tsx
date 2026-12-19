@@ -13,7 +13,7 @@ interface Props {
 
 export function ToolBar(p: Props) {
   return (
-    <nav className="tools" aria-label={t('menu')}>
+    <nav className="tools" aria-label={t('controls')}>
       <ToolButton icon="menu" label={t('menu')} onPress={p.onMenu} />
       <ToolButton icon="hint" label={t('hint')} disabled={!p.canHint} onPress={p.onHint} />
       <ToolButton icon="undo" label={t('undo')} disabled={!p.canUndo} onPress={p.onUndo} />

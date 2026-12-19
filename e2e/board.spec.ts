@@ -51,6 +51,13 @@ test('a blocked tap shakes the tile and says why', async ({ page }) => {
   await expect(page.locator('.tile.sel')).toHaveCount(0)
 })
 
+test('the toast is a polite status and the tool bar is not named Menu', async ({ page }) => {
+  await tool(page, 'Shuffle').tap()
+  await expect(page.getByTestId('toast')).toHaveAttribute('role', 'status')
+  await expect(page.getByRole('navigation', { name: 'Game controls' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Menu' })).toHaveCount(0)
+})
+
 test('Undo restores the last pair', async ({ page }) => {
   await expect(tool(page, 'Undo')).toBeDisabled()
   const [a, b] = await hintPair(page)
