@@ -1,11 +1,12 @@
 /**
  * English strings, keyed as in the mockup's string table. Values use i18next's {{name}}
- * placeholders so phase 4 can move them to en.json and swap `t` for react-i18next's.
+ * placeholders and _one/_other plural keys so phase 4 can move them to en.json and swap
+ * `t` for react-i18next's.
  */
 const EN = {
   menu: 'Menu', hint: 'Hint', undo: 'Undo', shuffle: 'Shuffle', newGame: 'New game', restart: 'Restart this game',
   settings: 'Settings', close: 'Close',
-  left: '{{n}} tiles left', pairs: '{{n}} pairs to play', noPairs: 'No pairs to play',
+  left: '{{n}} tiles left', pairs_one: '{{count}} pair to play', pairs_other: '{{count}} pairs to play', noPairs: 'No pairs to play',
   blocked: 'This tile is blocked. A free tile has nothing on top and an open left or right side.',
   nomatch: "Those two don't match. Tap the matching tile.",
   noHint: 'No pairs left to show.', undoEmpty: 'Nothing to undo yet.', shuffled: 'Tiles shuffled. This board can still be won.',
@@ -26,11 +27,19 @@ const EN = {
   windIdx: 'ESWN',
 } as const
 
-export type StringKey = keyof typeof EN
+type EnKey = keyof typeof EN
+type PluralBase<K> = K extends `${infer B}_one` ? B : never
+export type StringKey = Exclude<EnKey, `${string}_one` | `${string}_other`> | PluralBase<EnKey>
 
-/** The text for `key`, with each {{name}} replaced by `vars[name]`. */
+const TABLE: Readonly<Record<string, string>> = EN
+const plural = new Intl.PluralRules('en')
+
+/** The text for `key` (its _one/_other form by `vars.count`), with each {{name}} replaced by `vars[name]`. */
 export function t(key: StringKey, vars: Readonly<Record<string, string | number>> = {}): string {
-  return EN[key].replace(/\{\{(\w+)\}\}/g, (whole, name: string) => String(vars[name] ?? whole))
+  const { count } = vars
+  const form = typeof count === 'number' ? TABLE[`${key}_${plural.select(count)}`] : undefined
+  const text = form ?? TABLE[key] ?? TABLE[`${key}_other`] ?? key
+  return text.replace(/\{\{(\w+)\}\}/g, (whole, name: string) => String(vars[name] ?? whole))
 }
 
 export const isStringKey = (key: string): key is StringKey => Object.hasOwn(EN, key)

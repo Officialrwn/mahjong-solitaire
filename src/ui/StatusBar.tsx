@@ -20,7 +20,7 @@ export function StatusBar({ layout, tilesLeft, pairs, status }: Props) {
       ) : (
         <>
           <b>{t('left', { n: tilesLeft })}</b>
-          <span className={pairs ? undefined : 'warn'}>{pairs ? t('pairs', { n: pairs }) : t('noPairs')}</span>
+          <span className={pairs ? undefined : 'warn'}>{pairs ? t('pairs', { count: pairs }) : t('noPairs')}</span>
         </>
       )}
     </div>

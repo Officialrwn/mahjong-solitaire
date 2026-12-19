@@ -7,7 +7,13 @@ import type { Face } from '../core/tiles.ts'
 describe('t', () => {
   it('fills {{name}} placeholders and leaves unknown ones', () => {
     expect(t('left', { n: 12 })).toBe('12 tiles left')
-    expect(t('pairs')).toBe('{{n}} pairs to play')
+    expect(t('left')).toBe('{{n}} tiles left')
+  })
+
+  it('picks the _one or _other form by count, as i18next does', () => {
+    expect(t('pairs', { count: 1 })).toBe('1 pair to play')
+    expect(t('pairs', { count: 2 })).toBe('2 pairs to play')
+    expect(t('pairs', { count: 0 })).toBe('0 pairs to play')
   })
 })
 
