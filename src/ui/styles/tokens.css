@@ -1,0 +1,37 @@
+/* Design tokens (docs/design.md). Table colour comes from data-table on .app. */
+:root {
+  --felt: #1f5a45;
+  --bar: #173f31;
+  --felt-ink: #f6f2e6;
+  --face: #fffcf2;
+  --face-blk: #e2d9c3;
+  --side: #2f8a6c;
+  --side-dark: #1a4f3e;
+  --edge: #8f8670;
+  --ink: #1b1a17;
+  --ink-2: #4a463c;
+  --red: #c0262d;
+  --green: #1e7a3c;
+  --blue: #1f4e99;
+  --sel: #1757d1;
+  --sel-face: #fff0b0;
+  --hint: #d97700;
+  --hint-glow: #ffd27a;
+  --paper: #fffcf2;
+  --line: #d9d1bd;
+  --primary: #1f6b52;
+  --warn: #ffd27a;
+  --font: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+.app[data-table='blue'] {
+  --felt: #1d4a6b;
+  --bar: #153651;
+}
+
+.app[data-table='light'] {
+  --felt: #e6e0cf;
+  --bar: #d3ccb7;
+  --felt-ink: #1b1a17;
+  --warn: #8a4b00;
+}
