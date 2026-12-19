@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mahjong Solitaire, mockup v1</title>
+<link rel="icon" href="data:,">
+<style>
+/*FONTS*/
+:root{
+  --felt:#1f5a45;--felt-ink:#f6f2e6;--bar:#173f31;
+  --face:#fffcf2;--face-blk:#e2d9c3;--side:#2f8a6c;--side-dark:#1a4f3e;--edge:#8f8670;
+  --ink:#1b1a17;--ink-2:#4a463c;--red:#c0262d;--green:#1e7a3c;--blue:#1f4e99;
+  --sel:#1757d1;--sel-face:#fff0b0;--hint:#d97700;
+  --paper:#fffcf2;--line:#d9d1bd;--primary:#1f6b52;
+  --font:"Be Vietnam Pro",system-ui,sans-serif;--cjk:"TileCJK","Noto Serif TC","Noto Serif CJK TC",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+button{font:inherit;color:inherit}
+
+/* ---------- review page (mockup only) ---------- */
+body.review{background:#f6f6f3;color:#1b1a17;font:500 16px/1.5 var(--font)}
+.rv{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
+.rv h1{font:700 30px/1.15 var(--font);margin:0 0 8px}
+.rv .lead{font-size:17px;max-width:760px;margin:0 0 8px}
+.rv .dir{font-size:15px;color:#4a463c;max-width:760px;margin:0 0 4px}
+.try{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:#f6f6f3;border-bottom:1px solid #dcd8cc;padding:10px 0;margin:12px 0 8px}
+.try>span{font-weight:700}
+.try label{display:flex;align-items:center;gap:8px}
+.pt{padding:28px 0 12px;border-bottom:1px solid #dcd8cc}
+.pt h2{font:700 22px/1.25 var(--font);margin:0 0 4px}
+.pt .note{color:#4a463c;max-width:800px;margin:0 0 14px}
+.pt .note a{color:var(--primary)}
+.devs{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.dev{flex:0 0 auto}
+.dev .cap{font-size:14px;color:#4a463c;margin:0 0 6px}
+.dev .box{overflow:hidden}
+.dev .scr{transform-origin:0 0;border:10px solid #202020;border-radius:34px;overflow:hidden;background:#000}
+.dev.tablet .scr{border-radius:24px;border-width:14px}
+.dev .scr>.app{width:100%;height:100%}
+.legend{display:grid;gap:14px}
+.legend .grp b{display:block;margin:0 0 6px}
+.legend .grp small{font-weight:500;color:#4a463c}
+.legend .row{display:flex;flex-wrap:wrap;gap:10px 8px}
+.legend .cell{width:68px;overflow-wrap:anywhere;text-align:center;font-size:12px;line-height:1.2;color:#4a463c}
+.legend .lt{position:relative;width:60px;height:80px;margin:0 0 6px}
+.choices{max-width:820px;margin:0;padding-left:22px}
+.choices li{margin:0 0 10px}
+.choices .rec{font-weight:700}
+.choices .alt{color:#7a766b}
+body.play{background:#000}
+body.play #root{position:fixed;inset:0}
+
+/* ---------- the app ---------- */
+.app{position:relative;overflow:hidden;background:var(--felt);color:var(--felt-ink);font:500 18px/1.35 var(--font);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.app[data-table=blue]{--felt:#1d4a6b;--bar:#153651;--side:#2f8a6c}
+.app[data-table=light]{--felt:#e6e0cf;--bar:#d3ccb7;--felt-ink:#1b1a17}
+.app.side{flex-direction:row}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.status{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;min-height:52px;padding:8px 14px 0;font-size:19px;text-align:center}
+.status b{font-weight:700}
+.status .warn{color:#ffd27a}
+.app[data-table=light] .status .warn{color:#8a4b00}
+.app.side .status{min-height:38px;padding:4px 10px 0;font-size:17px}
+.boardwrap{flex:1;position:relative;min-height:0}
+.board{position:absolute}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 12px calc(14px + env(safe-area-inset-bottom));background:var(--bar)}
+.app.side .tools{grid-template-columns:1fr;grid-auto-rows:1fr;width:128px;padding:10px 10px 10px 8px}
+.tbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;border:1px solid var(--edge);border-radius:10px;background:var(--face);color:var(--ink);font:700 17px/1.1 var(--font);box-shadow:0 4px 0 var(--side-dark);cursor:pointer;padding:6px 4px}
+.app.side .tbtn{min-height:0;font-size:16px}
+.tbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--side-dark)}
+.tbtn:disabled{opacity:.45;cursor:default}
+.tbtn svg{width:26px;height:26px;flex:none}
+.tbtn:focus-visible,.btn:focus-visible,.tile:focus-visible .f{outline:3px solid var(--sel);outline-offset:2px}
+
+.tile{position:absolute;padding:0;border:0;background:none;cursor:pointer}
+.tile .f{position:absolute;inset:0;background:var(--face);border:1px solid var(--edge);border-radius:12%/9%;
+  box-shadow:var(--s) var(--s) 0 0 var(--side),var(--s) var(--s) 0 1px var(--side-dark);overflow:hidden}
+.tile svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tile.blk .f{background:var(--face-blk)}
+.tile.sel{transform:translateY(-5px)}
+.tile.sel .f{background:var(--sel-face);outline:5px solid var(--sel);outline-offset:0}
+.tile.hint .f{outline:5px solid var(--hint);outline-offset:0;animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{to{outline-color:#ffd27a}}
+.tile.going{transition:transform .24s ease-out,opacity .24s ease-out;transform:scale(.82);opacity:0}
+.tile.shake{animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.tile.going{transform:none}.tile.shake,.tile.hint .f{animation:none}}
+
+.toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4000;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px 16px;font-size:18px;width:max-content;max-width:min(92%,520px);text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+
+.scrim{position:absolute;inset:0;z-index:5000;background:rgba(8,20,14,.5);display:flex;align-items:flex-end;justify-content:center}
+.app.wide .scrim,.app.side .scrim{align-items:center}
+.sheet{background:var(--paper);color:var(--ink);width:100%;max-width:560px;max-height:94%;overflow:auto;border-radius:16px 16px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.app.wide .sheet,.app.side .sheet{border-radius:14px;width:92%}
+.app.side .sheet{max-width:640px;padding:16px 20px}
+.sheet h2{font:700 27px/1.2 var(--font);margin:0 0 10px}
+.sheet p{margin:0 0 14px;font-size:18px;color:var(--ink-2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 20px/1.2 var(--font);cursor:pointer;margin-top:10px;padding:8px 14px}
+.btn svg{width:26px;height:26px;flex:none}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.quiet{border-color:transparent;min-height:54px;text-decoration:underline;text-underline-offset:4px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.app.tall .btnrow{grid-template-columns:1fr}
+.opt{display:grid;grid-template-columns:auto auto 1fr;gap:14px;align-items:center;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;margin:0 0 10px;text-align:left;cursor:pointer;color:var(--ink)}
+.opt.on{border:4px solid var(--sel);padding:10px 12px}
+.opt b{display:block;font-size:21px;line-height:1.2}
+.opt small{display:block;font-size:17px;color:var(--ink-2)}
+.radio{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink-2);background:#fff}
+.opt.on .radio{border:10px solid var(--sel)}
+.thumb{width:66px;height:50px}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;min-height:68px;border-bottom:1px solid var(--line);padding:10px 0}
+.setrow:last-of-type{border-bottom:0}
+.setrow .nm{flex:1 1 170px;font-size:20px;font-weight:700}
+.setrow .nm small{display:block;font-size:16px;font-weight:500;color:var(--ink-2)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{min-height:50px;padding:0 14px;border:0;background:#fff;font:700 17px var(--font);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.sw{display:inline-flex;align-items:center;gap:10px;font:700 18px var(--font);background:none;border:0;color:var(--ink);min-height:50px;cursor:pointer;padding:0}
+.sw i{width:60px;height:36px;border-radius:18px;background:#c9c0aa;position:relative;flex:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}
+.sw.on i{background:var(--primary)}
+.sw.on i::after{left:27px}
+.sw span{min-width:2.6em;text-align:left}
+.done{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:var(--paper);color:var(--ink);border-radius:14px;padding:24px 22px;width:100%;max-width:440px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.card h2{font:700 32px/1.15 var(--font);margin:0 0 4px}
+.card .sub{font-size:18px;color:var(--ink-2);margin:0 0 14px}
+.rcpt{display:grid;grid-template-columns:1fr auto;margin:0 0 8px;font-size:19px}
+.rcpt dt,.rcpt dd{margin:0;padding:9px 0;border-top:1px dashed var(--line)}
+.rcpt dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.app.side .card{padding:14px 18px}
+.app.side .card h2{font-size:26px}
+.app.side .rcpt dt,.app.side .rcpt dd{padding:4px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ================= strings ================= */
+const STR={
+en:{menu:'Menu',hint:'Hint',undo:'Undo',shuffle:'Shuffle',newGame:'New game',restart:'Restart this game',settings:'Settings',close:'Close',
+ left:'{n} tiles left',pairs:'{n} pairs to play',noPairs:'No pairs to play',
+ blocked:'This tile is blocked. A free tile has nothing on top and an open left or right side.',nomatch:'Those two don\'t match. Tap the matching tile.',
+ noHint:'No pairs left to show.',undoEmpty:'Nothing to undo yet.',shuffled:'Tiles shuffled. This board can still be won.',
+ win:'You win!',winSub:'The board is clear.',layout:'Layout',matched:'Pairs matched',hintsUsed:'Hints used',undosUsed:'Undos',time:'Time',playAgain:'Play again',chooseLayout:'Choose a layout',
+ stuck:'No moves left',stuckBody:'No free tiles match. Shuffle mixes the tiles that are left, and you can still win.',undoLast:'Undo last move',
+ pick:'Choose a layout',start:'Start',endNote:'Your current game will end.',saved:'Your game is saved on this device.',
+ easy:'Easy',medium:'Medium',normal:'Normal',easyD:'36 tiles · about 5 minutes',mediumD:'72 tiles · about 10 minutes',normalD:'144 tiles · Turtle · about 20 minutes',
+ language:'Language',sound:'Sound',soundD:'Soft click on a match',big:'Large numbers',bigD:'Big number in the corner of each tile',free:'Highlight free tiles',freeD:'Blocked tiles look darker',
+ table:'Table colour',green:'Green',blue:'Blue',light:'Light',timer:'Timer',timerD:'Off by default',on:'On',off:'Off',done:'Done',
+ dots:'Dots',bamboo:'Bamboo',chars:'Characters',winds:'Winds',dragons:'Dragons',flowers:'Flowers',seasons:'Seasons',
+ wE:'East',wS:'South',wW:'West',wN:'North',rR:'Red',rG:'Green',rW:'White',
+ f1:'Plum',f2:'Orchid',f3:'Chrysanthemum',f4:'Bamboo',s1:'Spring',s2:'Summer',s3:'Autumn',s4:'Winter',
+ windIdx:'ESWN'},
+vi:{menu:'Menu',hint:'Gợi ý',undo:'Hoàn tác',shuffle:'Xáo bài',newGame:'Ván mới',restart:'Chơi lại ván này',settings:'Cài đặt',close:'Đóng',
+ left:'Còn {n} quân',pairs:'{n} cặp có thể ghép',noPairs:'Không còn cặp nào',
+ blocked:'Quân này bị chặn. Quân trống không có quân nào đè lên và có cạnh trái hoặc phải để trống.',nomatch:'Hai quân này không giống nhau. Hãy chạm vào quân giống.',
+ noHint:'Không còn cặp nào để gợi ý.',undoEmpty:'Chưa có gì để hoàn tác.',shuffled:'Đã xáo bài. Ván này vẫn có thể thắng.',
+ win:'Bạn đã thắng!',winSub:'Bàn đã được dọn sạch.',layout:'Kiểu bàn',matched:'Số cặp đã ghép',hintsUsed:'Số lần gợi ý',undosUsed:'Số lần hoàn tác',time:'Thời gian',playAgain:'Chơi ván mới',chooseLayout:'Chọn kiểu bàn',
+ stuck:'Hết nước đi',stuckBody:'Không còn quân trống nào giống nhau. Xáo bài sẽ trộn các quân còn lại, bạn vẫn có thể thắng.',undoLast:'Hoàn tác nước vừa đi',
+ pick:'Chọn kiểu bàn',start:'Bắt đầu',endNote:'Ván đang chơi sẽ kết thúc.',saved:'Ván chơi được lưu trên máy này.',
+ easy:'Dễ',medium:'Vừa',normal:'Thường',easyD:'36 quân · khoảng 5 phút',mediumD:'72 quân · khoảng 10 phút',normalD:'144 quân · Con rùa · khoảng 20 phút',
+ language:'Ngôn ngữ',sound:'Âm thanh',soundD:'Tiếng tách nhẹ khi ghép đúng',big:'Số lớn',bigD:'Số to ở góc mỗi quân',free:'Làm nổi quân trống',freeD:'Quân bị chặn có màu tối hơn',
+ table:'Màu bàn',green:'Xanh lá',blue:'Xanh dương',light:'Sáng',timer:'Đồng hồ',timerD:'Mặc định tắt',on:'Bật',off:'Tắt',done:'Xong',
+ dots:'Tròn',bamboo:'Trúc',chars:'Vạn',winds:'Gió',dragons:'Rồng',flowers:'Hoa',seasons:'Mùa',
+ wE:'Đông',wS:'Nam',wW:'Tây',wN:'Bắc',rR:'Đỏ',rG:'Xanh',rW:'Trắng',
+ f1:'Mai',f2:'Lan',f3:'Cúc',f4:'Trúc',s1:'Xuân',s2:'Hạ',s3:'Thu',s4:'Đông',
+ windIdx:'ĐNTB'}};
+const qs=new URLSearchParams(location.search);
+const G={lang:qs.get('lang')==='vi'?'vi':'en',big:qs.get('big')==='1',free:true,table:qs.get('table')||'green',sound:true,timer:false};
+const t=(k,v={})=>(STR[G.lang][k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]);
+
+/* ================= layouts: [x, y, layer] in half-tile units ================= */
+function rowAt(L,y,x0,x1,l){for(let x=x0;x<=x1;x++)L.push([x*2,y*2,l])}
+function grid(L,x0,x1,y0,y1,l){for(let y=y0;y<=y1;y++)rowAt(L,y,x0,x1,l)}
+const LAYOUTS={
+  easy(){const L=[];grid(L,0,3,0,5,0);grid(L,1,2,1,4,1);grid(L,1,2,2,3,2);return L},
+  medium(){const L=[];grid(L,0,7,0,5,0);grid(L,2,5,1,4,1);grid(L,2,5,2,3,2);return L},
+  normal(){const L=[];[[1,12],[3,10],[2,11],[1,12],[1,12],[2,11],[3,10],[1,12]].forEach(([a,b],y)=>rowAt(L,y,a,b,0));
+    L.push([0,7,0],[26,7,0],[28,7,0]);grid(L,4,9,1,6,1);grid(L,5,8,2,5,2);grid(L,6,7,3,4,3);L.push([13,7,4]);return L}};
+
+/* ================= rules ================= */
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const group=f=>f[0]==='f'?'f':f[0]==='s'?'s':f;
+function isFree(a,set){let L=false,R=false;
+  for(const b of set){if(b===a)continue;
+    if(b.l===a.l+1&&Math.abs(b.x-a.x)<2&&Math.abs(b.y-a.y)<2)return false;
+    if(b.l===a.l&&Math.abs(b.y-a.y)<2){if(b.x===a.x-2)L=true;else if(b.x===a.x+2)R=true}}
+  return !(L&&R)}
+/* deal by removing pairs of free positions from the full board: that removal order is a guaranteed solution */
+function deal(pos,pairs){
+  for(let tries=0;tries<400;tries++){
+    const left=pos.map((p,i)=>({x:p.x,y:p.y,l:p.l,i})),out=[];let ok=true;
+    for(const pr of shuffle(pairs.slice())){
+      const fr=left.filter(a=>isFree(a,left));if(fr.length<2){ok=false;break}
+      const a=fr.splice(rnd(fr.length),1)[0],b=fr[rnd(fr.length)];
+      out[a.i]=pr[0];out[b.i]=pr[1];left.splice(left.indexOf(a),1);left.splice(left.indexOf(b),1)}
+    if(ok)return out}
+  return null}
+function kindPairs(){const out=[];
+  for(const s of 'dbc')for(let n=1;n<=9;n++)out.push([s+n,s+n]);
+  ['wE','wS','wW','wN','rR','rG','rW'].forEach(k=>out.push([k,k]));
+  const f=shuffle(['f1','f2','f3','f4']),s=shuffle(['s1','s2','s3','s4']);
+  return{basic:out,bonus:[[f[0],f[1]],[s[0],s[1]],[f[2],f[3]],[s[2],s[3]]]}}
+function pickPairs(n){const{basic,bonus}=kindPairs();
+  if(n===72)return[...basic,...basic.map(p=>p.slice()),...bonus];
+  return shuffle([...basic,bonus[0],bonus[1]]).slice(0,n)}
+function makeGame(layout,pos,faces){
+  const tiles=pos.map((p,i)=>({id:i,x:p[0],y:p[1],l:p[2],face:faces[i],gone:false}));
+  return{layout,tiles,init:faces.slice(),sel:null,hint:[],undo:[],hints:0,undos:0,start:Date.now()}}
+function newGame(layout){const pos=LAYOUTS[layout]();
+  return makeGame(layout,pos,deal(pos.map(p=>({x:p[0],y:p[1],l:p[2]})),pickPairs(pos.length/2)))}
+const live=g=>g.tiles.filter(x=>!x.gone);
+function freeGroups(g){const L=live(g),m={};for(const x of L)if(isFree(x,L))(m[group(x.face)]??=[]).push(x.id);return m}
+const pairCount=g=>Object.values(freeGroups(g)).reduce((s,a)=>s+Math.floor(a.length/2),0);
+
+/* ================= tile faces (SVG, 60 x 80) ================= */
+const C={r:'var(--red)',g:'var(--green)',b:'var(--blue)',k:'var(--ink)'};
+const DOTS={1:[[30,40]],2:[[30,22],[30,58]],3:[[15,17],[30,40],[45,63]],4:[[18,22],[42,22],[18,58],[42,58]],
+ 5:[[17,19],[43,19],[30,40],[17,61],[43,61]],6:[[19,17],[41,17],[19,40],[41,40],[19,63],[41,63]],
+ 7:[[14,13],[30,22],[46,31],[19,51],[41,51],[19,68],[41,68]],8:[[19,13],[41,13],[19,31],[41,31],[19,49],[41,49],[19,67],[41,67]],
+ 9:[[15,17],[30,17],[45,17],[15,40],[30,40],[45,40],[15,63],[30,63],[45,63]]};
+const DOTC={1:'r',2:'gb',3:'brg',4:'bggb',5:'bgrgb',6:'ggrrrr',7:'gggrrrr',8:'bbbbbbbb',9:'bbbrrrggg'};
+const DOTR={1:21,2:12,3:10,4:11,5:9.5,6:9,7:7.6,8:7.6,9:8.4};
+const STICK={2:[[30,22],[30,58]],3:[[30,22],[18,58],[42,58]],4:[[18,22],[42,22],[18,58],[42,58]],5:[[16,22],[44,22],[30,40],[16,58],[44,58]],
+ 6:[[15,22],[30,22],[45,22],[15,58],[30,58],[45,58]],7:[[30,15],[15,40],[30,40],[45,40],[15,65],[30,65],[45,65]],
+ 8:[[12,22],[24,22],[36,22],[48,22],[12,58],[24,58],[36,58],[48,58]],9:[[15,15],[30,15],[45,15],[15,40],[30,40],[45,40],[15,65],[30,65],[45,65]]};
+const STICKRED={5:[2],7:[0],9:[1,4,7]};
+const CN='一二三四五六七八九',WIND={wE:'東',wS:'南',wW:'西',wN:'北'};
+const FLOWERC={f1:'#c2386b',f2:'#7446b0',f3:'#b07400',f4:'#1e7a3c'};
+function dot(x,y,r,c){return`<circle cx="${x}" cy="${y}" r="${r}" fill="${C[c]}"/><circle cx="${x}" cy="${y}" r="${r*.62}" fill="var(--face)"/><circle cx="${x}" cy="${y}" r="${r*.36}" fill="${C[c]}"/>`}
+function stick(x,y,h,c){const w=7.5;return`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="3" fill="${C[c]}"/><rect x="${x-w/2}" y="${y-1.2}" width="${w}" height="2.4" fill="var(--face)" opacity=".85"/><rect x="${x-.9}" y="${y-h/2+3}" width="1.8" height="${h-6}" fill="var(--face)" opacity=".45"/>`}
+const cjk=(ch,x,y,size,c)=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" font-family="${'TileCJK,Noto Serif TC,serif'}" font-weight="700" fill="${C[c]||c}">${ch}</text>`;
+function faceArt(f){const s=f[0],n=+f.slice(1);let o='';
+  if(s==='d'){if(n===1)o=`<circle cx="30" cy="40" r="22" fill="none" stroke="${C.b}" stroke-width="3"/>`+dot(30,40,16,'r');
+    else DOTS[n].forEach(([x,y],i)=>o+=dot(x,y,DOTR[n],DOTC[n][i]))}
+  else if(s==='b'){if(n===1)o=stick(30,42,58,'g')+`<path d="M34 24 q14 -6 18 -16 q-12 2 -18 16z M26 50 q-14 -4 -18 -14 q12 0 18 14z" fill="${C.g}"/>`+`<circle cx="30" cy="42" r="3.5" fill="${C.r}"/>`;
+    else{const h=n===7||n===9?21:30;STICK[n].forEach(([x,y],i)=>o+=stick(x,y,h,(STICKRED[n]||[]).includes(i)?'r':'g'))}}
+  else if(s==='c')o=cjk(CN[n-1],30,37,30,'k')+cjk('萬',30,73,32,'r');
+  else if(s==='w')o=cjk(WIND[f],30,57,44,'k');
+  else if(f==='rR')o=cjk('中',30,58,48,'r');
+  else if(f==='rG')o=cjk('發',30,57,44,'g');
+  else if(f==='rW')o=`<rect x="11" y="13" width="38" height="54" rx="3" fill="none" stroke="${C.b}" stroke-width="4"/><rect x="18" y="20" width="24" height="40" rx="2" fill="none" stroke="${C.b}" stroke-width="2"/>`;
+  else if(s==='f'){const c=FLOWERC[f];o=`<path d="M30 46 V72" stroke="${C.g}" stroke-width="3"/><path d="M30 62 q10 -10 16 -6 q-6 8 -16 6z" fill="${C.g}"/>`;
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;o+=`<circle cx="${30+Math.cos(a)*10}" cy="${36+Math.sin(a)*10}" r="8" fill="${c}"/>`}
+    o+=`<circle cx="30" cy="36" r="5" fill="#f2c230"/>`}
+  else if(s==='s'){o=`<circle cx="30" cy="42" r="23" fill="none" stroke="var(--edge)" stroke-width="2"/>`;
+    if(n===1)o+=`<path d="M30 58 V36" stroke="${C.g}" stroke-width="3"/><path d="M30 42 q-14 -2 -14 -14 q12 0 14 14z M30 38 q12 -2 13 -14 q-12 1 -13 14z" fill="${C.g}"/>`;
+    if(n===2){o+=`<circle cx="30" cy="42" r="9" fill="#e08a00"/>`;for(let i=0;i<8;i++){const a=i*Math.PI/4;o+=`<path d="M${30+Math.cos(a)*13} ${42+Math.sin(a)*13} L${30+Math.cos(a)*18} ${42+Math.sin(a)*18}" stroke="#e08a00" stroke-width="3" stroke-linecap="round"/>`}}
+    if(n===3)o+=`<path d="M30 60 q-16 -10 -10 -28 q8 -6 10 -10 q2 4 10 10 q6 18 -10 28z" fill="#b5501c"/><path d="M30 60 V30" stroke="var(--face)" stroke-width="2"/>`;
+    if(n===4)for(let i=0;i<3;i++){const a=i*Math.PI/3;o+=`<path d="M${30-Math.cos(a)*16} ${42-Math.sin(a)*16} L${30+Math.cos(a)*16} ${42+Math.sin(a)*16}" stroke="${C.b}" stroke-width="3.5" stroke-linecap="round"/>`}}
+  return o}
+function idx(f){const s=f[0],n=+f.slice(1);
+  if('dbc'.includes(s))return String(n);
+  if(s==='w')return t('windIdx')['ESWN'.indexOf(f[1])];
+  if(s==='f'||s==='s')return String(n);
+  return''}
+function faceSVG(f){const i=idx(f),big=G.big,sz=big?24:13;
+  const lab=i?`<text x="${big?4:5}" y="${big?22:14}" font-size="${sz}" font-family="Be Vietnam Pro,sans-serif" font-weight="700" fill="var(--ink)" stroke="var(--face)" stroke-width="${big?5:3}" paint-order="stroke">${i}</text>`:'';
+  const art=big&&i?`<g transform="translate(9 12) scale(.82)">${faceArt(f)}</g>`:faceArt(f);
+  return`<svg viewBox="0 0 60 80" aria-hidden="true">${art}${lab}</svg>`}
+function faceName(f){const s=f[0],n=+f.slice(1);
+  if(s==='d')return`${n} ${t('dots')}`;if(s==='b')return`${n} ${t('bamboo')}`;if(s==='c')return`${n} ${t('chars')}`;
+  if(s==='w')return t(f);if(s==='r')return`${t('dragons')}: ${t(f)}`;if(s==='f')return`${t('flowers')}: ${t(f)}`;return`${t('seasons')}: ${t(f)}`}
+
+/* ================= icons ================= */
+const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON={menu:I('<path d="M4 6h16M4 12h16M4 18h16"/>'),hint:I('<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>'),
+ undo:I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),shuffle:I('<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
+ plus:I('<path d="M12 5v14M5 12h14"/>'),restart:I('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),gear:I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')};
+
+/* ================= sound ================= */
+let AC=null;
+function click(){if(!G.sound)return;try{AC??=new (window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime;
+  [[660,0],[880,.07]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,n+d);g.gain.linearRampToValueAtTime(.07,n+d+.01);g.gain.exponentialRampToValueAtTime(.001,n+d+.16);
+    o.connect(g).connect(AC.destination);o.start(n+d);o.stop(n+d+.18)})}catch(e){}}
+
+/* ================= app instances ================= */
+const APPS=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mountApp(el,o={}){
+  const A={el,game:newGame(o.layout||'easy'),sheet:o.sheet||null,pick:o.layout||'easy',toast:'',tt:0};
+  if(o.state==='win'){A.game.tiles.forEach(x=>x.gone=true);A.game.hints=1;A.game.undos=2}
+  if(o.state==='stuck')A.game=stuckGame();
+  el.classList.add('app');APPS.push(A);
+  el.addEventListener('click',e=>onClick(A,e));
+  new ResizeObserver(()=>render(A)).observe(el);
+  render(A);return A}
+function stuckGame(){const pos=[],faces=[],at=[[0,0],[4,0],[8,0],[2,3],[6,3]];['d5','b3','c7','wE','rG'].forEach((f,i)=>{const[x,y]=at[i];pos.push([x,y*2,0],[x,y*2,1]);faces.push(f,f)});
+  const g=makeGame('easy',pos,faces);g.hints=2;g.undos=1;g.shape=true;return g}
+function mode(A){const w=A.el.clientWidth,h=A.el.clientHeight;
+  return{side:w>h&&h<560,wide:w>=700&&h>=560,tall:w<480}}
+function render(A){
+  const m=mode(A),g=A.game;A.el.dataset.table=G.table;
+  A.el.classList.toggle('side',m.side);A.el.classList.toggle('wide',m.wide);A.el.classList.toggle('tall',m.tall);
+  const n=live(g).length,p=pairCount(g);
+  const status=n?`<b>${t('left',{n})}</b><span class="${p?'':'warn'}">${p?t('pairs',{n:p}):t('noPairs')}</span>`:'';
+  const tb=(act,ic,lab,dis)=>`<button class="tbtn" data-act="${act}" ${dis?'disabled':''}>${ICON[ic]}<span>${lab}</span></button>`;
+  A.el.innerHTML=`<div class="main" data-region="board"><div class="status" data-region="status">${status}</div><div class="boardwrap"><div class="board"></div>${n?'':winCard(A)}</div></div>
+    <nav class="tools" data-region="tools">${tb('menu','menu',t('menu'))}${tb('hint','hint',t('hint'),!n)}${tb('undo','undo',t('undo'),!g.undo.length)}${tb('shuffle','shuffle',t('shuffle'),n<2)}</nav>
+    ${A.toast?`<div class="toast" role="status">${esc(A.toast)}</div>`:''}${A.sheet?`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog">${sheet(A)}</div></div>`:''}`;
+  drawBoard(A)}
+function drawBoard(A){
+  const wrap=A.el.querySelector('.boardwrap'),board=A.el.querySelector('.board'),g=A.game,L=live(g);
+  if(!L.length)return;
+  const all=g.shape?L:g.tiles;
+  const minX=Math.min(...all.map(x=>x.x)),maxX=Math.max(...all.map(x=>x.x))+2,minY=Math.min(...all.map(x=>x.y)),maxY=Math.max(...all.map(x=>x.y))+2;
+  const maxL=Math.max(...all.map(x=>x.l)),cols=(maxX-minX)/2,rows=(maxY-minY)/2,D=.1,S=.07,pad=12;
+  const W=wrap.clientWidth-pad*2,H=wrap.clientHeight-pad*2;
+  const tw=Math.max(10,Math.min(120,W/(cols+D*maxL+S),H/(rows*4/3+D*maxL+S)));
+  const th=tw*4/3,ux=tw/2,uy=th/2,d=tw*D,s=Math.max(2,tw*S),gap=Math.max(1,tw*.025);
+  const bw=cols*tw+maxL*d+s,bh=rows*th+maxL*d+s;
+  board.style.cssText=`left:${(wrap.clientWidth-bw)/2}px;top:${(wrap.clientHeight-bh)/2}px;width:${bw}px;height:${bh}px;--s:${s}px`;
+  const sorted=L.slice().sort((a,b)=>a.l-b.l||a.y-b.y||a.x-b.x);
+  board.innerHTML=sorted.map((x,i)=>{const free=isFree(x,L);
+    const cls=['tile',G.free&&!free?'blk':'',g.sel===x.id?'sel':'',g.hint.includes(x.id)?'hint':''].join(' ');
+    return`<button class="${cls}" data-act="tile" data-id="${x.id}" aria-label="${esc(faceName(x.face))}" style="left:${(x.x-minX)*ux+(maxL-x.l)*d+gap}px;top:${(x.y-minY)*uy+(maxL-x.l)*d+gap}px;width:${tw-gap*2}px;height:${th-gap*2}px;z-index:${i+1}"><span class="f">${faceSVG(x.face)}</span></button>`}).join('')}
+function winCard(A){const g=A.game,el=g.tiles.length;
+  return`<div class="done"><div class="card" data-region="win"><h2>${t('win')}</h2><p class="sub">${t('winSub')}</p>
+    <dl class="rcpt"><dt>${t('layout')}</dt><dd>${t(g.layout)} · ${el}</dd><dt>${t('matched')}</dt><dd>${el/2}</dd><dt>${t('hintsUsed')}</dt><dd>${g.hints}</dd><dt>${t('undosUsed')}</dt><dd>${g.undos}</dd></dl>
+    <div class="btnrow"><button class="btn primary" data-act="again">${t('playAgain')}</button><button class="btn" data-act="sheet" data-v="newgame">${t('chooseLayout')}</button></div></div></div>`}
+function thumb(k){const L=LAYOUTS[k](),mx=Math.max(...L.map(p=>p[0]))+2,my=Math.max(...L.map(p=>p[1]))+2,sc=Math.min(60/mx,44/my);
+  return`<svg class="thumb" viewBox="0 0 66 50" aria-hidden="true">${L.sort((a,b)=>a[2]-b[2]).map(([x,y,l])=>`<rect x="${3+x*sc-l*1.2}" y="${3+y*sc-l*1.2}" width="${2*sc-.6}" height="${2*sc-.6}" rx=".6" fill="${['#fffcf2','#f0e6c8','#e2d4a8','#d4c28a','#c6b06c'][l]}" stroke="#8f8670" stroke-width=".5"/>`).join('')}</svg>`}
+function sheet(A){
+  const sw=(k)=>`<button class="sw ${G[k]?'on':''}" data-act="set" data-k="${k}" role="switch" aria-checked="${G[k]}"><i></i><span>${G[k]?t('on'):t('off')}</span></button>`;
+  const seg=(k,vals)=>`<span class="seg">${vals.map(([v,l])=>`<button class="${G[k]===v?'on':''}" data-act="set" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
+  if(A.sheet==='menu')return`<h2>${t('menu')}</h2>
+    <button class="btn" data-act="sheet" data-v="newgame">${ICON.plus}${t('newGame')}</button>
+    <button class="btn" data-act="restart">${ICON.restart}${t('restart')}</button>
+    <button class="btn" data-act="sheet" data-v="settings">${ICON.gear}${t('settings')}</button>
+    <p style="margin:14px 0 0;font-size:16px">${t('saved')}</p>
+    <button class="btn quiet" data-act="close">${t('close')}</button>`;
+  if(A.sheet==='newgame')return`<h2>${t('pick')}</h2>
+    ${['easy','medium','normal'].map(k=>`<button class="opt ${A.pick===k?'on':''}" data-act="pick" data-v="${k}"><span class="radio"></span>${thumb(k)}<span><b>${t(k)}</b><small>${t(k+'D')}</small></span></button>`).join('')}
+    ${live(A.game).length?`<p style="margin:4px 0 0;font-size:16px">${t('endNote')}</p>`:''}
+    <button class="btn primary" data-act="start">${t('start')}</button><button class="btn quiet" data-act="close">${t('close')}</button>`;
+  if(A.sheet==='settings')return`<h2>${t('settings')}</h2>
+    <div class="setrow"><span class="nm">${t('language')}</span>${seg('lang',[['en','English'],['vi','Tiếng Việt']])}</div>
+    <div class="setrow"><span class="nm">${t('big')}<small>${t('bigD')}</small></span>${sw('big')}</div>
+    <div class="setrow"><span class="nm">${t('free')}<small>${t('freeD')}</small></span>${sw('free')}</div>
+    <div class="setrow"><span class="nm">${t('sound')}<small>${t('soundD')}</small></span>${sw('sound')}</div>
+    <div class="setrow"><span class="nm">${t('table')}</span>${seg('table',[['green',t('green')],['blue',t('blue')],['light',t('light')]])}</div>
+    <div class="setrow"><span class="nm">${t('timer')}<small>${t('timerD')}</small></span>${sw('timer')}</div>
+    <button class="btn primary" data-act="close">${t('done')}</button>`;
+  if(A.sheet==='stuck')return`<h2>${t('stuck')}</h2><p>${t('stuckBody')}</p>
+    <button class="btn primary" data-act="shuffle">${ICON.shuffle}${t('shuffle')}</button>
+    <button class="btn" data-act="undo">${ICON.undo}${t('undoLast')}</button>
+    <button class="btn quiet" data-act="sheet" data-v="newgame">${t('newGame')}</button>`;
+  return''}
+function toast(A,msg){A.toast=msg;clearTimeout(A.tt);A.tt=setTimeout(()=>{A.toast='';const el=A.el.querySelector('.toast');el&&el.remove()},2800)}
+function renderAll(){APPS.forEach(render);renderLegend();syncTry()}
+function onClick(A,e){
+  const b=e.target.closest('[data-act]');if(!b||!A.el.contains(b))return;const act=b.dataset.act,g=A.game;
+  if(act==='scrim'){if(e.target===b&&A.sheet!=='stuck'){A.sheet=null;render(A)}return}
+  if(act==='tile')return tap(A,+b.dataset.id,b);
+  if(act==='menu'||act==='sheet'){A.sheet=act==='menu'?'menu':b.dataset.v;A.pick=g.layout}
+  else if(act==='close')A.sheet=null;
+  else if(act==='pick')A.pick=b.dataset.v;
+  else if(act==='start'||act==='again'){A.game=newGame(act==='again'?g.layout:A.pick);A.sheet=null}
+  else if(act==='restart'){g.tiles.forEach((x,i)=>{x.gone=false;x.face=g.init[i]});Object.assign(g,{sel:null,hint:[],undo:[],hints:0,undos:0});A.sheet=null}
+  else if(act==='hint'){const fg=Object.values(freeGroups(g)).find(a=>a.length>=2);
+    if(!fg){A.sheet='stuck'}else{g.hint=fg.slice(0,2);g.sel=null;g.hints++;const h=g.hint;setTimeout(()=>{if(g.hint===h){g.hint=[];render(A)}},3200)}}
+  else if(act==='undo'){const u=g.undo.pop();if(!u){toast(A,t('undoEmpty'))}else{
+    if(u.m)u.m.forEach(id=>g.tiles[id].gone=false);else u.faces.forEach(([id,f])=>g.tiles[id].face=f);
+    g.undos++;g.sel=null;g.hint=[];A.sheet=null}}
+  else if(act==='shuffle'){const L=live(g),byG={};L.forEach(x=>(byG[group(x.face)]??=[]).push(x.face));
+    const pairs=[];Object.values(byG).forEach(a=>{for(let i=0;i+1<a.length;i+=2)pairs.push([a[i],a[i+1]])});
+    const out=deal(L,pairs);if(out){g.undo.push({faces:L.map(x=>[x.id,x.face])});L.forEach((x,i)=>x.face=out[i]);g.sel=null;g.hint=[];A.sheet=null;toast(A,t('shuffled'))}}
+  else if(act==='set'){const k=b.dataset.k;G[k]=b.dataset.v??!G[k];return renderAll()}
+  render(A)}
+function tap(A,id,btn){const g=A.game,x=g.tiles[id],L=live(g);
+  if(!isFree(x,L)){btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');toast(A,t('blocked'));const el=A.el.querySelector('.toast');
+    if(!el)A.el.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(A.toast)}</div>`);else el.textContent=A.toast;return}
+  g.hint=[];
+  if(g.sel===null||g.sel===id){g.sel=g.sel===id?null:id;return render(A)}
+  if(group(g.tiles[g.sel].face)!==group(x.face)){g.sel=id;toast(A,t('nomatch'));return render(A)}
+  const a=g.sel;g.sel=null;click();
+  [a,id].forEach(i=>{const el=A.el.querySelector(`.tile[data-id="${i}"]`);if(el){el.classList.remove('sel');el.classList.add('going')}});
+  setTimeout(()=>{g.tiles[a].gone=g.tiles[id].gone=true;g.undo.push({m:[a,id]});
+    if(live(g).length&&!pairCount(g))A.sheet='stuck';render(A)},240)}
+
+/* ================= review page ================= */
+const DEV={tablet:[1180,820],portrait:[390,844],landscape:[844,390]};
+function devHTML(id,kind,cap){return`<div class="dev ${kind==='tablet'?'tablet':''}" data-kind="${kind}"><p class="cap">${cap}</p><div class="box"><div class="scr" style="width:${DEV[kind][0]+(kind==='tablet'?28:20)}px;height:${DEV[kind][1]+(kind==='tablet'?28:20)}px"><div id="${id}"></div></div></div></div>`}
+function fitDevs(){document.querySelectorAll('.dev').forEach(d=>{const scr=d.querySelector('.scr'),w=scr.offsetWidth,h=scr.offsetHeight;
+  const avail=Math.min(document.querySelector('.rv').clientWidth-32,d.dataset.kind==='tablet'?1240:9999);const k=Math.min(1,avail/w);
+  scr.style.transform=`scale(${k})`;d.querySelector('.box').style.cssText=`width:${w*k}px;height:${h*k}px`;
+  const c=d.querySelector('.cap');c.textContent=c.textContent.replace(/ · shown at \d+%$/,'')+(k<.99?` · shown at ${Math.round(k*100)}%`:'')})}
+function renderLegend(){const el=document.getElementById('legend');if(!el)return;
+  const grp=(title,faces,note)=>`<div class="grp"><b>${title}${note?` <small>${note}</small>`:''}</b><div class="row">${faces.map(f=>`<div class="cell"><div class="lt app" data-table="${G.table}" style="background:none;--s:4px"><span class="tile" style="inset:0;position:absolute"><span class="f">${faceSVG(f)}</span></span></div>${'dbc'.includes(f[0])?'':esc(t(f))}</div>`).join('')}</div></div>`;
+  const r=(s)=>[1,2,3,4,5,6,7,8,9].map(n=>s+n);
+  el.innerHTML=grp(t('dots'),r('d'))+grp(t('bamboo'),r('b'))+grp(t('chars'),r('c'))+grp(`${t('winds')} · ${t('dragons')}`,['wE','wS','wW','wN','rR','rG','rW'])
+    +grp(t('flowers'),['f1','f2','f3','f4'],G.lang==='vi'?'Hoa nào cũng ghép được với hoa nào':'Any flower matches any flower')
+    +grp(t('seasons'),['s1','s2','s3','s4'],G.lang==='vi'?'Mùa nào cũng ghép được với mùa nào':'Any season matches any season')}
+function syncTry(){document.querySelectorAll('[data-try]').forEach(b=>{const[k,v]=b.dataset.try.split(':');b.classList.toggle('on',v?G[k]===v:!!G[k]);
+  if(!v){b.classList.toggle('on',G[k]);b.querySelector('span').textContent=G[k]?'On':'Off'}})}
+function reviewPage(){
+  document.body.className='review';
+  document.getElementById('root').innerHTML=`<div class="rv">
+  <h1>Mahjong Solitaire, mockup v1</h1>
+  <p class="lead">A single-player mahjong solitaire for older players. It runs in the browser on phones and tablets, in English and Vietnamese, with no account and no server. Every board below is live: tap two free, matching tiles to clear them. Each load deals a new board, and every deal can be won.</p>
+  <p class="dir">Direction: a real tile set on a card table. Ivory tiles with ink symbols and jade sides, the suits in their traditional red, green and blue, and felt as the only large colour. The buttons look like tiles: big, labelled, and nothing else competes with the board.</p>
+  <div class="try" data-region="try"><span>Try:</span>
+    <label>Language <span class="seg"><button data-try="lang:en" data-tact="lang" data-v="en">English</button><button data-try="lang:vi" data-tact="lang" data-v="vi">Tiếng Việt</button></span></label>
+    <label>Large numbers <button class="sw" data-try="big" data-tact="big"><i></i><span>Off</span></button></label>
+    <label>Table <span class="seg"><button data-try="table:green" data-tact="table" data-v="green">Green</button><button data-try="table:blue" data-tact="table" data-v="blue">Blue</button><button data-try="table:light" data-tact="table" data-v="light">Light</button></span></label>
+  </div>
+  <section class="pt" data-point="1"><h2>1. The Turtle board on a tablet</h2>
+    <p class="note">144 tiles in five layers. Upper layers sit up and to the left so the stack reads at a glance. Blocked tiles are a shade darker (the "Highlight free tiles" setting). A tapped tile turns yellow, lifts and gets a thick blue ring; Hint rings a pair in amber for three seconds. Tapping a blocked tile shakes it and says why. Matched tiles shrink and fade with a soft click. <a href="?play=normal">Play full screen</a></p>
+    <div class="devs">${devHTML('a1','tablet','iPad, landscape (1180 × 820)')}</div></section>
+  <section class="pt" data-point="2"><h2>2. Easy board on a phone</h2>
+    <p class="note">36 tiles, four columns wide, so each tile is about 80 px: the size we'd suggest for phones held upright. Medium (72 tiles) is the other short game. The four buttons sit at the bottom where the thumb reaches. <a href="?play=easy">Play full screen</a></p>
+    <div class="devs">${devHTML('a2','portrait','Phone, upright (390 × 844)')}</div></section>
+  <section class="pt" data-point="3"><h2>3. Turtle on a phone held sideways</h2>
+    <p class="note">The buttons move to a column on the right so the board gets the full height. Even so, Turtle tiles are only about 27 px wide here (56 px on the iPad), which is small for older eyes. Our suggestion: phones start on Medium, Turtle stays one tap away. <a href="?play=medium">Play Medium full screen</a></p>
+    <div class="devs">${devHTML('a3','landscape','Phone, sideways (844 × 390)')}</div></section>
+  <section class="pt" data-point="4"><h2>4. The tiles, and large numbers</h2>
+    <p class="note">Drawn as clean vector art, no images. Every numbered tile and every wind carries an index in the corner; "Large numbers" makes it big and bold (try the switch above). Winds use the local letter: E S W N in English, Đ N T B in Vietnamese. Flowers share one shape and seasons share one round frame, so the "any flower matches any flower" rule is visible.</p>
+    <div class="legend" id="legend"></div></section>
+  <section class="pt" data-point="5"><h2>5. New game: choose a layout</h2>
+    <p class="note">Three sizes with a small picture of each. The chosen one gets a thick blue frame. Start is the only green button. Menu also holds Restart this game and Settings.</p>
+    <div class="devs">${devHTML('a5','portrait','Phone, upright')}</div></section>
+  <section class="pt" data-point="6"><h2>6. Settings</h2>
+    <p class="note">Big rows, a word on every switch (On / Off), no icons-only controls. The timer is off by default and there is no score, so hints and undos cost nothing. Everything is remembered on the device, with the game in progress.</p>
+    <div class="devs">${devHTML('a6','portrait','Phone, upright')}</div></section>
+  <section class="pt" data-point="7"><h2>7. End of a game: you win, or no moves left</h2>
+    <p class="note">The win screen is a short summary of the game, not confetti. When no free pair is left the game says so plainly, with Shuffle as the one green button; the shuffle keeps the board winnable, and Undo is always there.</p>
+    <div class="devs">${devHTML('a7','portrait','Board cleared')}${devHTML('a8','portrait','No moves left')}</div></section>
+  <section class="pt" data-point="8"><h2>8. Choices for the build</h2>
+    <p class="note">Approve to take the recommended option on each line, or change any of them in your note.</p>
+    <ol class="choices">
+      <li><span class="rec">Stack: React + TypeScript + Vite with react-i18next</span>, as in your spec, with unit tests for the free-tile check and the deal, and an end-to-end test that plays a game. <span class="alt">Or one self-contained HTML file: simpler, but harder to test and to grow into the other mini-games.</span></li>
+      <li><span class="rec">Installable and offline:</span> add it to the Home Screen and play without internet. <span class="alt">Or a plain web page.</span></li>
+      <li><span class="rec">Hosting: static files on the apps server</span>, like your other apps, at its own address. <span class="alt">Or GitHub Pages.</span></li>
+      <li><span class="rec">Phones start on Medium, tablets on Turtle</span> (point 3). <span class="alt">Or Turtle everywhere.</span></li>
+      <li><span class="rec">"Highlight free tiles" on by default.</span> Not in your spec; it helps players see which tiles they can tap. <span class="alt">Or off by default.</span></li>
+      <li><span class="rec">No dark theme:</span> the three table colours cover it. <span class="alt">Or add one.</span></li>
+      <li>Not in v1: the later mini-games (memory, Klondike, sudoku, word search, jigsaw). The menu leaves room for a games list.</li>
+    </ol></section>
+  </div>`;
+  mountApp(document.getElementById('a1'),{layout:'normal'});
+  mountApp(document.getElementById('a2'),{layout:'easy'});
+  mountApp(document.getElementById('a3'),{layout:'normal'});
+  mountApp(document.getElementById('a5'),{layout:'easy',sheet:'newgame'});
+  mountApp(document.getElementById('a6'),{layout:'medium',sheet:'settings'});
+  mountApp(document.getElementById('a7'),{layout:'easy',state:'win'});
+  mountApp(document.getElementById('a8'),{state:'stuck',sheet:'stuck'});
+  document.querySelector('.try').addEventListener('click',e=>{const b=e.target.closest('[data-tact]');if(!b)return;e.preventDefault();
+    const k=b.dataset.tact;G[k]=b.dataset.v??!G[k];renderAll()});
+  renderLegend();syncTry();fitDevs();addEventListener('resize',fitDevs)}
+function playPage(){document.body.className='play';mountApp(document.getElementById('root'),{layout:LAYOUTS[qs.get('play')]?qs.get('play'):'easy'})}
+(qs.has('play')?playPage:reviewPage)();
+</script>
+</body>
+</html>

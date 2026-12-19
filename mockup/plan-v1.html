@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mahjong Solitaire, build plan v1</title><link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#f6f6f3;color:#1b1a17;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}
+.lead{margin:0 0 6px}
+section{padding:22px 0 14px;border-bottom:1px solid #dcd8cc}
+h2{font-size:20px;margin:0 0 8px}
+.rec{background:#fff;border:2px solid #1f6b52;border-radius:8px;padding:10px 12px;margin:8px 0}
+.rec b{color:#1f6b52}
+.alt{color:#7a766b;margin:6px 0 0 2px}
+ol,ul{margin:6px 0;padding-left:22px}
+li{margin:0 0 4px}
+code{font-size:14px;background:#ecebe5;padding:1px 4px;border-radius:3px}
+</style></head><body><main>
+<h1>Mahjong Solitaire, build plan v1</h1>
+<p class="lead">You approved the mockup and said the game will be played on iPhone only. This is the plan to build it. Approve to take the recommended option on each point, or change any of them in your note. Full plan: <code>docs/plan.md</code>, design: <code>docs/design.md</code>.</p>
+
+<section data-point="1"><h2>1. The build</h2>
+<div class="rec"><b>Recommended:</b> React + TypeScript + Vite with react-i18next, as in your spec. Tests on iPhone Safari's engine (WebKit) upright and sideways. Six phases, each built by one Opus agent and checked by a fresh reviewer before I merge it:
+<ol><li>Setup (git, scaffold, test tools)</li><li>Game rules: free tiles, winnable deals, hint, undo, shuffle. Tested on 1,000 deals per layout.</li><li>Board on screen, with the look from the mockup</li><li>Menu, New game, Settings, win and No moves left, in English and Vietnamese</li><li>Saving the game, and offline play from the Home Screen</li><li>Going live</li></ol></div>
+<p class="alt">Or: one self-contained HTML file (quicker to start, harder to test and to grow into the later mini-games).</p></section>
+
+<section data-point="2"><h2>2. Turtle (144 tiles) on an iPhone</h2>
+<p>On an iPhone, Turtle tiles are about 24 px wide upright and 27 px sideways. Easy and Medium are 58 to 80 px.</p>
+<div class="rec"><b>Recommended:</b> keep Turtle as the third choice. Upright, a line under the board says "Turn your phone sideways for bigger tiles". New players start on Medium.</div>
+<p class="alt">Or: replace Turtle on iPhone with a 144-tile layout shaped for an upright phone (taller and narrower, tiles about 40 px).</p>
+<p class="alt">Or: Turtle with pinch to zoom (adds dragging, which the spec avoids).</p></section>
+
+<section data-point="3"><h2>3. Medium reshaped for an upright iPhone</h2>
+<div class="rec"><b>Recommended:</b> Medium becomes 6 tiles wide and 8 tall (was 8 × 6), so its tiles grow from about 42 px to about 58 px upright. Easy stays as in the mockup.</div>
+<p class="alt">Or: keep Medium as in the mockup.</p></section>
+
+<section data-point="4"><h2>4. Where it runs</h2>
+<p>To be added to the Home Screen and played offline, an iPhone needs an HTTPS address it can reach.</p>
+<div class="rec"><b>Recommended:</b> GitHub Pages. Free, HTTPS, no server, works on any iPhone with no extra setup. It needs a new public GitHub repo <code>mahjong-solitaire</code> (the code holds nothing private). Each release is a PR to <code>main</code>, as with your other apps.</div>
+<p class="alt">Or: the apps server, like your other apps. Only works if the player's iPhone can reach it over HTTPS, and you'd need to give it an address.</p></section>
+</main></body></html>
