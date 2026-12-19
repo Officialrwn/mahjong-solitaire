@@ -87,8 +87,12 @@ export function tap(state: GameState, id: number): Outcome<TapResult> {
 export function hint(state: GameState): Outcome<HintResult> {
   const pair = firstFreePair(liveTiles(state))
   if (!pair) return { state, result: 'noPairs' }
+  if (state.hint.length === 2 && pair.every((id) => state.hint.includes(id))) return { state, result: 'hint' }
   return { state: { ...state, hint: [...pair], selected: null, hintsUsed: state.hintsUsed + 1 }, result: 'hint' }
 }
+
+/** Hides a shown hint (the board shows it for a few seconds) without touching the counters. */
+export const clearHint = (state: GameState): GameState => (state.hint.length === 0 ? state : { ...state, hint: [] })
 
 export function undo(state: GameState): Outcome<UndoResult> {
   const last = state.history.at(-1)
