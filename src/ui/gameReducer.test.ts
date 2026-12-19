@@ -37,10 +37,12 @@ describe('gameReducer', () => {
     expect(selected.seq).toBe(blocked.seq)
   })
 
-  it('returns the same state for a repeated hint, then clears it', () => {
+  it('keeps the game for a repeated hint but bumps hintSeq so the ring restarts, then clears it', () => {
     const shown = run(initUi(board(['d1', 'd1'])), { type: 'hint' })
     expect(shown.game.hint).toEqual([0, 1])
-    expect(gameReducer(shown, { type: 'hint' })).toBe(shown)
+    const again = gameReducer(shown, { type: 'hint' })
+    expect(again.game).toBe(shown.game)
+    expect(again.hintSeq).toBe(shown.hintSeq + 1)
     const cleared = gameReducer(shown, { type: 'clearHint' })
     expect(cleared.game.hint).toEqual([])
     expect(cleared.game.hintsUsed).toBe(1)
@@ -60,6 +62,32 @@ describe('gameReducer', () => {
     expect(a.event).toEqual({ kind: 'shuffled' })
     expect(a.game.tiles.filter((t) => !t.gone)).toHaveLength(4)
     expect(gameReducer(undone, { type: 'shuffle', seed: 3 }).game).toEqual(a.game)
+  })
+
+  it('keeps a toast for its full time when a later event raises none', () => {
+    const blocked = run(initUi(createGame('easy', [...stack, { x: 16, y: 0, layer: 0 }], ['d1', 'd2', 'd1', 'd2'])), {
+      type: 'tap',
+      id: 0,
+    })
+    expect(blocked.toast).toEqual({ key: 'blocked', seq: 1 })
+    const matched = run(blocked, { type: 'tap', id: 1 }, { type: 'tap', id: 3 })
+    expect(matched.event?.kind).toBe('matched')
+    expect(matched.toast).toEqual(blocked.toast)
+    expect(gameReducer(matched, { type: 'shuffle', seed: 1 }).toast?.key).toBe('shuffled')
+  })
+
+  it('keeps every matched pair leaving until its own leftDone, whatever comes next', () => {
+    const start = initUi(createGame('easy', [...stack, { x: 16, y: 0, layer: 0 }, { x: 24, y: 0, layer: 0 }], ['d1', 'd2', 'd2', 'b1', 'b1']))
+    const a = run(start, { type: 'tap', id: 1 }, { type: 'tap', id: 2 })
+    const ab = run(a, { type: 'tap', id: 3 }, { type: 'tap', id: 4 })
+    expect(ab.leaving).toEqual([
+      { ids: [1, 2], seq: a.seq },
+      { ids: [3, 4], seq: ab.seq },
+    ])
+    const toast = run(ab, { type: 'undo' }, { type: 'undo' }, { type: 'undo' })
+    expect(toast.event?.kind).toBe('undoEmpty')
+    expect(toast.leaving).toEqual(ab.leaving)
+    expect(gameReducer(ab, { type: 'leftDone', seq: a.seq }).leaving).toEqual([{ ids: [3, 4], seq: ab.seq }])
   })
 
   it('has a toast string for every event but the match', () => {

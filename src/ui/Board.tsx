@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { boardView, type BoardInput } from './boardView.ts'
 import { fitBoard, tileRect, type Area, type BoardGeometry } from './sizing.ts'
 import type { GameEvent } from './gameReducer.ts'
@@ -10,6 +10,8 @@ interface Props {
   readonly game: BoardInput
   readonly event: GameEvent | null
   readonly seq: number
+  /** Just-matched ids still playing their animation. */
+  readonly leaving: readonly number[]
   readonly highlightFree: boolean
   readonly bigNumbers: boolean
   readonly onTap: (id: number) => void
@@ -31,24 +33,12 @@ function useArea(): [RefObject<HTMLDivElement | null>, Area | null] {
   return [ref, area]
 }
 
-/** Ids of the last matched pair while their animation plays. */
-function useLeaving(event: GameEvent | null, seq: number): readonly number[] {
-  const [doneSeq, setDoneSeq] = useState(0)
-  useEffect(() => {
-    if (event?.kind !== 'matched') return
-    const timer = setTimeout(() => setDoneSeq(seq), MATCH_MS)
-    return () => clearTimeout(timer)
-  }, [event, seq])
-  return event?.kind === 'matched' && doneSeq !== seq ? event.ids : []
-}
-
 function boardStyle(g: BoardGeometry): CSSProperties & { '--s': string } {
   return { left: g.left, top: g.top, width: g.width, height: g.height, '--s': `${g.side}px` }
 }
 
-export function Board({ game, event, seq, highlightFree, bigNumbers, onTap }: Props) {
+export function Board({ game, event, seq, leaving, highlightFree, bigNumbers, onTap }: Props) {
   const [ref, area] = useArea()
-  const leaving = useLeaving(event, seq)
   const geom = area && game.tiles.length > 0 ? fitBoard(game.tiles, area) : null
   const shakeId = event?.kind === 'blocked' ? event.id : null
   return (

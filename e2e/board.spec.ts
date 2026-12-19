@@ -94,3 +94,44 @@ test('buttons sit at the bottom upright and in a right-hand column sideways', as
   }
   for (const b of await page.locator('.tbtn').all()) expect((await b.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(66)
 })
+
+test.describe('timers', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install()
+    await page.clock.pauseAt(Date.now() + 1000)
+  })
+
+  test('a blocked-tap toast stays its full time through a later match', async ({ page }) => {
+    await page.locator('.tile[data-free="false"]').first().tap({ position: { x: 6, y: 6 } })
+    await expect(page.getByTestId('toast')).toHaveText(/This tile is blocked/)
+    await playHintedPair(page)
+    await page.clock.runFor(2000)
+    await expect(page.getByTestId('toast')).toHaveText(/This tile is blocked/)
+    await page.clock.runFor(1000)
+    await expect(page.getByTestId('toast')).toHaveCount(0)
+  })
+
+  test('a second match or a toast inside the fade does not cut the first pair short', async ({ page }) => {
+    const [a, b] = await hintPair(page)
+    await tileById(page, a).tap()
+    await tileById(page, b).tap()
+    const [c, d] = await hintPair(page)
+    await tileById(page, c).tap()
+    await tileById(page, d).tap()
+    await page.locator('.tile[data-free="false"]').first().tap({ position: { x: 6, y: 6 } })
+    await expect(page.getByTestId('toast')).toHaveText(/This tile is blocked/)
+    await expect(page.locator('.tile.going')).toHaveCount(4)
+    await page.clock.runFor(300)
+    await expect(page.locator('.tile.going')).toHaveCount(0)
+  })
+
+  test('pressing Hint again restarts the ring', async ({ page }) => {
+    await hintPair(page)
+    await page.clock.runFor(2000)
+    await hintPair(page)
+    await page.clock.runFor(2000)
+    await expect(page.locator('.tile.hint')).toHaveCount(2)
+    await page.clock.runFor(1400)
+    await expect(page.locator('.tile.hint')).toHaveCount(0)
+  })
+})

@@ -4,7 +4,6 @@ import { Board } from './Board.tsx'
 import { StatusBar } from './StatusBar.tsx'
 import { Toast } from './Toast.tsx'
 import { ToolBar } from './ToolBar.tsx'
-import { TOASTS } from './gameReducer.ts'
 import type { StartOptions } from './options.ts'
 import type { Settings } from './settings.ts'
 import type { Sound } from './sound.ts'
@@ -29,7 +28,6 @@ export function App({ options, settings, sound }: Props) {
     if (event?.kind === 'matched' && settings.sound) sound.click()
   }, [event, seq, settings.sound, sound])
   const left = liveTiles(ui.game).length
-  const toastKey = event ? TOASTS[event.kind] : undefined
   return (
     <div
       className="app"
@@ -45,6 +43,7 @@ export function App({ options, settings, sound }: Props) {
           game={ui.game}
           event={event}
           seq={seq}
+          leaving={ui.leaving.flatMap((l) => l.ids)}
           highlightFree={settings.highlightFree}
           bigNumbers={settings.bigNumbers}
           onTap={game.tap}
@@ -59,7 +58,7 @@ export function App({ options, settings, sound }: Props) {
         onUndo={game.undo}
         onShuffle={game.shuffle}
       />
-      {toastKey && <Toast key={seq} message={t(toastKey)} />}
+      {ui.toast && <Toast key={ui.toast.seq} message={t(ui.toast.key)} />}
     </div>
   )
 }
