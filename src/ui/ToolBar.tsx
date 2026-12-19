@@ -1,0 +1,23 @@
+import { ToolButton } from './ToolButton.tsx'
+import { t } from './strings.ts'
+
+interface Props {
+  readonly canHint: boolean
+  readonly canUndo: boolean
+  readonly canShuffle: boolean
+  readonly onMenu: () => void
+  readonly onHint: () => void
+  readonly onUndo: () => void
+  readonly onShuffle: () => void
+}
+
+export function ToolBar(p: Props) {
+  return (
+    <nav className="tools" aria-label={t('menu')}>
+      <ToolButton icon="menu" label={t('menu')} onPress={p.onMenu} />
+      <ToolButton icon="hint" label={t('hint')} disabled={!p.canHint} onPress={p.onHint} />
+      <ToolButton icon="undo" label={t('undo')} disabled={!p.canUndo} onPress={p.onUndo} />
+      <ToolButton icon="shuffle" label={t('shuffle')} disabled={!p.canShuffle} onPress={p.onShuffle} />
+    </nav>
+  )
+}

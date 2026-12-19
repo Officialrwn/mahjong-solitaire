@@ -1,0 +1,102 @@
+.tile {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.tile .f {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 12% / 9%;
+  background: var(--face);
+  box-shadow:
+    var(--s) var(--s) 0 0 var(--side),
+    var(--s) var(--s) 0 1px var(--side-dark);
+}
+
+.tile svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tile.blk .f {
+  background: var(--face-blk);
+}
+
+.tile.sel {
+  transform: translateY(-5px);
+}
+
+.tile.sel .f {
+  background: var(--sel-face);
+  outline: 5px solid var(--sel);
+  outline-offset: 0;
+}
+
+.tile.hint .f {
+  outline: 5px solid var(--hint);
+  outline-offset: 0;
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    outline-color: var(--hint-glow);
+  }
+}
+
+.tile.going {
+  pointer-events: none;
+  animation: going 0.24s ease-out forwards;
+}
+
+@keyframes going {
+  to {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+}
+
+/* Two identical animations so a second blocked tap restarts the shake. */
+.tile.shake-a {
+  animation: shake-a 0.32s;
+}
+
+.tile.shake-b {
+  animation: shake-b 0.32s;
+}
+
+@keyframes shake-a {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes shake-b {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile.going {
+    animation-name: fade;
+  }
+
+  .tile.shake-a,
+  .tile.shake-b,
+  .tile.hint .f {
+    animation: none;
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
