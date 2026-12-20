@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { newGame, shuffle } from './core/game.ts'
 import { seededRng } from './core/rng.ts'
 import {
-  GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, loadGame, loadSettings, memoryStore, readGameText, saveGame, saveSettings,
+  CARDS_KEY, GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, loadCardProgress, loadGame, loadSettings, memoryStore, readGameText,
+  saveCardProgress, saveGame, saveSettings,
   type KeyValueStore,
 } from './storage.ts'
 import { DEFAULT_SETTINGS } from './ui/settings.ts'
+import { EMPTY_PROGRESS } from './core/cards.ts'
 
 const game = () => newGame('easy', seededRng(4))
 const throwing: KeyValueStore = {
@@ -94,6 +96,27 @@ describe('saved settings', () => {
     const store = memoryStore()
     store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, settings: { language: 'vi', table: 'purple', timer: 'yes', sound: false } }))
     expect(loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, language: 'vi', sound: false })
+  })
+})
+
+describe('family card progress', () => {
+  it('round-trips the rotation and this game\'s people, versioned', () => {
+    const store = memoryStore()
+    expect(loadCardProgress(store)).toEqual(EMPTY_PROGRESS)
+    const cards = { rotation: { shown: ['minh', 'lan'] }, met: ['lan'] }
+    saveCardProgress(store, cards)
+    expect(loadCardProgress(store)).toEqual(cards)
+    expect(JSON.parse(store.getItem(CARDS_KEY) ?? '')).toEqual({ v: 1, cards })
+  })
+
+  it('is empty for broken JSON, another version or shape, and survives a store that throws', () => {
+    const store = memoryStore()
+    for (const raw of ['{', JSON.stringify({ v: 2, cards: { met: ['a'] } }), '[]', 'null']) {
+      store.setItem(CARDS_KEY, raw)
+      expect(loadCardProgress(store)).toEqual(EMPTY_PROGRESS)
+    }
+    expect(loadCardProgress(throwing)).toEqual(EMPTY_PROGRESS)
+    expect(() => saveCardProgress(throwing, EMPTY_PROGRESS)).not.toThrow()
   })
 })
 
