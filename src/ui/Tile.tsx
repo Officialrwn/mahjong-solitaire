@@ -25,6 +25,7 @@ export function Tile({ view, rect, z, highlightFree, bigNumbers, shake, onTap, t
     view.selected ? 'sel' : '',
     view.hint ? 'hint' : '',
     view.going ? 'going' : '',
+    view.flown ? 'flown' : '',
     shake ? `shake-${shake}` : '',
   ]
   const style: CSSProperties = { left: rect.left, top: rect.top, width: rect.width, height: rect.height, zIndex: z }

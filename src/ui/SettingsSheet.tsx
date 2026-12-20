@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { LANGUAGES, useT, type Language, type StringKey } from '../i18n/index.ts'
 import { TABLE_COLOURS, type Settings, type SettingsAction, type Switch as SwitchKey } from './settings.ts'
+import { Icon } from './icons.tsx'
 import { Sheet } from './Sheet.tsx'
 import { SheetButton } from './SheetButton.tsx'
 
@@ -64,11 +65,12 @@ const SWITCHES: readonly (readonly [SwitchKey, StringKey, StringKey])[] = [
 interface Props {
   readonly settings: Settings
   readonly onChange: (action: SettingsAction) => void
+  readonly onFamily: () => void
   readonly onClose: () => void
 }
 
 /** Every setting takes effect at once. */
-export function SettingsSheet({ settings, onChange, onClose }: Props) {
+export function SettingsSheet({ settings, onChange, onFamily, onClose }: Props) {
   const t = useT()
   const toggle = (key: SwitchKey) => (labelId: string) => (
     <Switch on={settings[key]} labelId={labelId} onToggle={() => onChange({ type: 'toggle', key })} />
@@ -101,6 +103,13 @@ export function SettingsSheet({ settings, onChange, onClose }: Props) {
         )}
       />
       <SettingRow name={t('timer')} about={t('timerD')} control={toggle('timer')} />
+      <button type="button" className="navrow" onClick={onFamily}>
+        <span className="nm">
+          {t('family')}
+          <small>{t('familyD')}</small>
+        </span>
+        <Icon name="chev" />
+      </button>
       <SheetButton kind="primary" label={t('done')} onPress={onClose} />
     </Sheet>
   )

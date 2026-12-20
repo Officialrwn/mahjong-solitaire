@@ -13,6 +13,8 @@ interface Props {
   readonly seq: number
   /** Just-matched ids still playing their animation. */
   readonly leaving: readonly number[]
+  /** Of those, the ones flying into a family card (hidden on the board). */
+  readonly flown: readonly number[]
   readonly highlightFree: boolean
   readonly bigNumbers: boolean
   readonly onTap: (id: number) => void
@@ -40,7 +42,7 @@ function boardStyle(g: BoardGeometry): CSSProperties & { '--s': string } {
   return { left: g.left, top: g.top, width: g.width, height: g.height, '--s': `${g.side}px` }
 }
 
-export function Board({ game, event, seq, leaving, highlightFree, bigNumbers, onTap, children }: Props) {
+export function Board({ game, event, seq, leaving, flown, highlightFree, bigNumbers, onTap, children }: Props) {
   const t = useT()
   const [ref, area] = useArea()
   const geom = area && game.tiles.length > 0 ? fitBoard(game.tiles, area) : null
@@ -49,7 +51,7 @@ export function Board({ game, event, seq, leaving, highlightFree, bigNumbers, on
     <div className="boardwrap" ref={ref}>
       {geom && (
         <div className="board" data-testid="board" style={boardStyle(geom)}>
-          {boardView(game, leaving).map((view, i) => (
+          {boardView(game, leaving, flown).map((view, i) => (
             <Tile
               key={view.tile.id}
               view={view}
