@@ -12,6 +12,7 @@ import './ui/styles/tokens.css'
 import './ui/styles/app.css'
 import './ui/styles/tile.css'
 import './ui/styles/sheet.css'
+import './ui/styles/controls.css'
 
 blockPinchZoom(document)
 const root = document.getElementById('root')
