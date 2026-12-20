@@ -12,6 +12,14 @@ export interface StartOptions {
   readonly language: Language
 }
 
+/** What the address asks for beyond a normal start: a test game, which wins over the saved one, and a language. */
+export interface UrlOverrides {
+  /** `?layout=`, `?seed=` or `?board=` is set: start that game, not the saved one. */
+  readonly game: boolean
+  /** `?lang=`, which wins over the saved language; null when absent. */
+  readonly language: Language | null
+}
+
 const isLayout = (v: string | null): v is LayoutId => v !== null && Object.hasOwn(LAYOUTS, v)
 
 /** Reads `?layout=easy|medium|turtle` (default easy), `?seed=N`, `?board=` and `?lang=` from a query string. */
@@ -27,4 +35,11 @@ export function readOptions(search: string): StartOptions {
     board: isTestBoard(board) ? board : null,
     language: isLanguage(lang) ? lang : 'en',
   }
+}
+
+export function readOverrides(search: string): UrlOverrides {
+  const qs = new URLSearchParams(search)
+  const { seed, board } = readOptions(search)
+  const lang = qs.get('lang')
+  return { game: isLayout(qs.get('layout')) || seed !== null || board !== null, language: isLanguage(lang) ? lang : null }
 }

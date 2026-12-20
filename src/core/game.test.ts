@@ -154,6 +154,17 @@ describe('undo', () => {
     expect(back.undosUsed).toBe(1)
   })
 
+  it('takes back back-to-back shuffles in one step, so history stays small', () => {
+    const { game, order } = dealt(8)
+    const before = replay(game, order.slice(0, 2))
+    let s = before
+    for (let i = 0; i < 50; i++) s = shuffle(s, seededRng(100 + i)).state
+    expect(s.history).toHaveLength(before.history.length + 1)
+    const back = undo(s).state
+    expect(back.tiles).toEqual(before.tiles)
+    expect(back.history).toEqual(before.history)
+  })
+
   it('reports nothingToUndo on a fresh game', () => {
     const g = board(['d1', 'd1'])
     expect(undo(g)).toEqual({ state: g, result: 'nothingToUndo' })

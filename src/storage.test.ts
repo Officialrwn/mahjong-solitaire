@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest'
+import { newGame, shuffle } from './core/game.ts'
+import { seededRng } from './core/rng.ts'
+import {
+  GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, loadGame, loadSettings, memoryStore, readGameText, saveGame, saveSettings,
+  type KeyValueStore,
+} from './storage.ts'
+import { DEFAULT_SETTINGS } from './ui/settings.ts'
+
+const game = () => newGame('easy', seededRng(4))
+const throwing: KeyValueStore = {
+  getItem: () => {
+    throw new Error('SecurityError')
+  },
+  setItem: () => {
+    throw new Error('QuotaExceededError')
+  },
+}
+
+describe('saved game', () => {
+  it('round-trips through the store, dropping the selection and hint', () => {
+    const store = memoryStore()
+    const g = { ...game(), selected: 3, hint: [1, 2] }
+    saveGame(store, { game: g, elapsedMs: 4321.6 })
+    expect(loadGame(store)).toEqual({ game: { ...g, selected: null, hint: [] }, elapsedMs: 4322 })
+    expect(JSON.parse(store.getItem(GAME_KEY) ?? '')).toMatchObject({ v: 1 })
+  })
+
+  it('returns the text it stored, or null when the store refuses it', () => {
+    const store = memoryStore()
+    const text = saveGame(store, { game: game(), elapsedMs: 5 })
+    expect(text).toBe(store.getItem(GAME_KEY))
+    expect(saveGame(throwing, { game: game(), elapsedMs: 5 })).toBeNull()
+    expect(readGameText(store)).toBe(text)
+    expect(readGameText(throwing)).toBeNull()
+  })
+
+  it('is null when nothing is saved, the JSON is broken or cut off, or the version is unknown', () => {
+    const store = memoryStore()
+    expect(loadGame(store)).toBeNull()
+    saveGame(store, { game: game(), elapsedMs: 0 })
+    const good = store.getItem(GAME_KEY) ?? ''
+    for (const raw of ['{', good.slice(0, good.length / 2), 'null', '[]', '"x"', good.replace('"v":1', '"v":2'), good.replace('"v":1', '"v":0'), good.replace('"v":1', '"v":"1"')]) {
+      store.setItem(GAME_KEY, raw)
+      expect(loadGame(store), raw.slice(0, 20)).toBeNull()
+    }
+  })
+
+  it('is null when the play time is not a whole count of ms', () => {
+    const store = memoryStore()
+    for (const elapsedMs of [-1, 'soon', null, 1e300]) {
+      store.setItem(GAME_KEY, JSON.stringify({ v: 1, game: game(), elapsedMs }))
+      expect(loadGame(store)).toBeNull()
+    }
+  })
+
+  it('loads a game after 2,000 shuffles', () => {
+    const store = memoryStore()
+    const rng = seededRng(2)
+    let g = newGame('easy', seededRng(1))
+    for (let i = 0; i < 2000; i++) g = shuffle(g, rng).state
+    saveGame(store, { game: g, elapsedMs: 0 })
+    expect(loadGame(store)?.game).toEqual(g)
+  })
+
+  it('does not parse an oversized entry', () => {
+    const store = memoryStore()
+    store.setItem(GAME_KEY, JSON.stringify({ v: 1, game: game(), elapsedMs: 0, pad: 'x'.repeat(MAX_SAVED_CHARS) }))
+    expect(loadGame(store)).toBeNull()
+  })
+
+  it('a store that throws on read or write loses nothing but the save', () => {
+    expect(loadGame(throwing)).toBeNull()
+    expect(() => saveGame(throwing, { game: game(), elapsedMs: 1 })).not.toThrow()
+    expect(loadSettings(throwing)).toEqual(DEFAULT_SETTINGS)
+    expect(() => saveSettings(throwing, DEFAULT_SETTINGS)).not.toThrow()
+  })
+})
+
+describe('saved settings', () => {
+  it('round-trip, and default when missing, broken or another version', () => {
+    const store = memoryStore()
+    expect(loadSettings(store)).toEqual(DEFAULT_SETTINGS)
+    const mine = { ...DEFAULT_SETTINGS, language: 'vi', table: 'blue', timer: true } as const
+    saveSettings(store, mine)
+    expect(loadSettings(store)).toEqual(mine)
+    for (const raw of ['{', JSON.stringify({ v: 2, settings: mine }), JSON.stringify(mine), 'null']) {
+      store.setItem(SETTINGS_KEY, raw)
+      expect(loadSettings(store)).toEqual(DEFAULT_SETTINGS)
+    }
+  })
+
+  it('keep the good fields when some are bad', () => {
+    const store = memoryStore()
+    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, settings: { language: 'vi', table: 'purple', timer: 'yes', sound: false } }))
+    expect(loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, language: 'vi', sound: false })
+  })
+})
+
+describe('browserStore', () => {
+  it('uses localStorage, or a memory store when reading it throws', () => {
+    const local = memoryStore()
+    expect(browserStore({ localStorage: { ...local, length: 0, clear: () => {}, key: () => null, removeItem: () => {} } })).toMatchObject({ getItem: local.getItem })
+    const blocked = {
+      get localStorage(): Storage {
+        throw new Error('SecurityError')
+      },
+    }
+    const fallback = browserStore(blocked)
+    fallback.setItem('k', 'v')
+    expect(fallback.getItem('k')).toBe('v')
+  })
+})
