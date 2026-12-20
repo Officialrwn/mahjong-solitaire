@@ -4,5 +4,5 @@ dist/
 test-results/
 playwright-report/
 .claude/worktrees/
-family/
-public/family/
+/family/
+/public/family/
