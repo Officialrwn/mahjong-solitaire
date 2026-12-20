@@ -145,7 +145,7 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
         onShuffle={game.shuffle}
       />
       {ui.toast && <Toast key={ui.toast.seq} message={t(ui.toast.key)} />}
-          <AppSheets
+      <AppSheets
         sheet={sheet}
         onSheet={setSheet}
         layout={ui.game.layout}
