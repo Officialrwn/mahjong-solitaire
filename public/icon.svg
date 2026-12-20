@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- One five-of-dots tile on the felt, in the game's tokens: felt, jade side, ivory face, suit inks. -->
+  <rect width="512" height="512" fill="#1f5a45"/>
+  <rect x="157" y="118" width="212" height="290" rx="26" fill="#1a4f3e"/>
+  <rect x="152" y="113" width="212" height="290" rx="26" fill="#2f8a6c"/>
+  <rect x="143" y="104" width="212" height="290" rx="26" fill="#fffcf2" stroke="#8f8670" stroke-width="4"/>
+  <g id="dots">
+    <circle cx="203" cy="173" r="34" fill="#1f4e99"/><circle cx="203" cy="173" r="21" fill="#fffcf2"/><circle cx="203" cy="173" r="12" fill="#1f4e99"/>
+    <circle cx="295" cy="173" r="34" fill="#1e7a3c"/><circle cx="295" cy="173" r="21" fill="#fffcf2"/><circle cx="295" cy="173" r="12" fill="#1e7a3c"/>
+    <circle cx="249" cy="249" r="34" fill="#c0262d"/><circle cx="249" cy="249" r="21" fill="#fffcf2"/><circle cx="249" cy="249" r="12" fill="#c0262d"/>
+    <circle cx="203" cy="325" r="34" fill="#1e7a3c"/><circle cx="203" cy="325" r="21" fill="#fffcf2"/><circle cx="203" cy="325" r="12" fill="#1e7a3c"/>
+    <circle cx="295" cy="325" r="34" fill="#1f4e99"/><circle cx="295" cy="325" r="21" fill="#fffcf2"/><circle cx="295" cy="325" r="12" fill="#1f4e99"/>
+  </g>
+</svg>
