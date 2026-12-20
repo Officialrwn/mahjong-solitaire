@@ -10,8 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test --project='chromium-*'",
-    "e2e:webkit": "playwright test --project='iphone-*'"
+    "e2e": "playwright test --project='chromium-*' --output=\"${TMPDIR:-/tmp}/mahjong-e2e-$(date +%s)-$$\"",
+    "e2e:webkit": "playwright test --project='iphone-*' --output=\"${TMPDIR:-/tmp}/mahjong-e2e-$(date +%s)-$$\""
   },
   "dependencies": {
     "i18next": "27.2.15",

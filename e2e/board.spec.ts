@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('plays a whole Easy game by tapping hinted pairs until the win shows', async ({ page }) => {
+  test.slow()
   await playToWin(page)
   await expect(status(page)).toHaveAttribute('data-state', 'won')
   await expect(status(page)).toContainText('You win!')

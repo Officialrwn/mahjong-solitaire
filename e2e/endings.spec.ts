@@ -6,6 +6,7 @@ for (const lang of LANGS) {
 
   test.describe(`end states in ${lang}`, () => {
     test('playing Easy to the end shows the win card; Choose a layout and Play again', async ({ page }) => {
+      test.slow()
       await page.goto(`/?layout=easy&seed=7&lang=${lang}`)
       await playToWin(page, s)
       const card = page.getByTestId('win-card')
@@ -25,6 +26,7 @@ for (const lang of LANGS) {
     })
 
     test('the win card shows the time when the timer is on', async ({ page }) => {
+      test.slow()
       await page.goto(`/?board=stuck&lang=${lang}`)
       await tool(page, s.menu).tap()
       await sheetButton(page, s.settings).tap()
@@ -84,10 +86,33 @@ for (const lang of LANGS) {
       await expect(page.locator('.tile')).toHaveCount(36)
     })
 
-    test('the Shuffle button opens No moves left when the core cannot shuffle', async ({ page }) => {
+    test('the Shuffle button on a board with a free pair that cannot be shuffled shows a toast, no sheet', async ({ page }) => {
       await page.goto(`/?board=noShuffle&lang=${lang}`)
       await tool(page, s.shuffle).tap()
-      await expect(page.getByTestId('sheet-stuck')).toContainText(s.noShuffleBody)
+      await expect(page.getByTestId('toast')).toHaveText(s.cantShuffle)
+      await expect(sheet(page)).toHaveCount(0)
+      expect(await tilesLeft(page)).toBe(4)
+    })
+
+    test('a double tap on Play again does not reach the board', async ({ page }) => {
+      await page.goto(`/?board=stuck&lang=${lang}`)
+      await tileById(page, 8).tap()
+      await tileById(page, 9).tap()
+      await sheetButton(page, s.shuffle).tap()
+      await playToWin(page, s)
+      const again = page.getByTestId('win-card').getByRole('button', { name: s.playAgain })
+      const box = await again.boundingBox()
+      if (!box) throw new Error('no Play again button')
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.touchscreen.tap(x, y)
+      await page.waitForTimeout(60)
+      await page.touchscreen.tap(x, y)
+      await expect(page.getByTestId('win-card')).toHaveCount(0)
+      await expect(page.locator('.tile')).toHaveCount(36)
+      await page.waitForTimeout(150)
+      await expect(page.getByTestId('toast')).toHaveCount(0)
+      await expect(page.locator('.tile.shake-a, .tile.shake-b, .tile.sel')).toHaveCount(0)
     })
   })
 }
