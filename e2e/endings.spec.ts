@@ -103,6 +103,15 @@ for (const lang of LANGS) {
       await expect(page.locator('.tile')).toHaveCount(36)
     })
 
+    test('Restart from No moves left puts focus on Menu', async ({ page }) => {
+      await page.goto(`/?board=noShuffle&lang=${lang}`)
+      await tileById(page, 2).tap()
+      await tileById(page, 3).tap()
+      await sheetButton(page, s.restart).tap()
+      await expect(page.getByTestId('sheet-stuck')).toHaveCount(0)
+      await expect(tool(page, s.menu)).toBeFocused()
+    })
+
     test('the Shuffle button on a board with a free pair that cannot be shuffled shows a toast, no sheet', async ({ page }) => {
       await page.goto(`/?board=noShuffle&lang=${lang}`)
       await tool(page, s.shuffle).tap()

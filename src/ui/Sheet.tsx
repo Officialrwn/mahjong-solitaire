@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 
 const FOCUSABLE = 'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+/** Where focus goes when the opener is gone or can't take it (a matched tile): the Menu button. */
+const FOCUS_HOME = '.tools .tbtn'
 
 interface Props {
   readonly title: string
@@ -10,14 +12,17 @@ interface Props {
   readonly children: ReactNode
 }
 
-/** Moves focus into the sheet on open and back to the element that had it on close. */
+/** Moves focus into the sheet on open and back to the element that had it (else to Menu) on close. */
 function useFocusReturn(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const active = document.activeElement
+    const opener = active instanceof HTMLElement && active !== document.body ? active : null
     const first = ref.current?.querySelector<HTMLElement>(FOCUSABLE)
     first?.focus()
     return () => {
       if (opener?.isConnected) opener.focus()
+      if (document.activeElement === opener) return
+      document.querySelector<HTMLElement>(FOCUS_HOME)?.focus()
     }
   }, [ref])
 }
