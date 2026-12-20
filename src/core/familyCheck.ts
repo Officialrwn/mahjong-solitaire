@@ -57,6 +57,9 @@ export function imageSize(b: Uint8Array): Size | null {
   return null
 }
 
+/** An AVIF file (its size is not read: the check only makes sure it is an image). */
+const isAvif = (b: Uint8Array) => ascii(b, 4, 4) === 'ftyp' && ['avif', 'avis'].includes(ascii(b, 8, 4))
+
 function checkPhoto(name: string, who: string, files: ReadonlyMap<string, Uint8Array>, errors: string[], warnings: string[]) {
   const bytes = files.get(name)
   if (!bytes) {
@@ -65,8 +68,9 @@ function checkPhoto(name: string, who: string, files: ReadonlyMap<string, Uint8A
     return
   }
   if (bytes.length > PHOTO_WARN_BYTES) warnings.push(`${who}: "${name}" is ${Math.round(bytes.length / 1024)} KB; about 600 × 600 px at quality 80 keeps it near 100 KB`)
+  if (isAvif(bytes)) return
   const size = imageSize(bytes)
-  if (!size) warnings.push(`${who}: could not read the size of "${name}"`)
+  if (!size) errors.push(`${who}: "${name}" is not a JPEG, PNG, GIF, WebP or AVIF image; the game would show the first letter`)
   else if (size.w !== size.h) warnings.push(`${who}: "${name}" is ${size.w} × ${size.h}, not square; the game crops it to the middle`)
 }
 
@@ -76,7 +80,8 @@ export function checkFamilyFolder(json: string | null, files: ReadonlyMap<string
   if (json.length > MAX_FAMILY_CHARS) return { errors: [`family.json is over ${MAX_FAMILY_CHARS} characters`], warnings: [], people: 0 }
   let data: unknown
   try {
-    data = JSON.parse(json)
+    // A BOM (Windows Notepad's "UTF-8 with BOM") is dropped, as the browser does when the game reads it.
+    data = JSON.parse(json.replace(/^\uFEFF/, ''))
   } catch (e) {
     return { errors: [`family.json is not valid JSON: ${e instanceof Error ? e.message : String(e)}`], warnings: [], people: 0 }
   }

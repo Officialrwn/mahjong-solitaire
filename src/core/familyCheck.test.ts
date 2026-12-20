@@ -49,6 +49,18 @@ describe('checkFamilyFolder', () => {
     expect(out.errors.join('\n')).toContain('there is "minh.png"')
   })
 
+  it('reads a family.json saved with a BOM, as the game does', () => {
+    const out = checkFamilyFolder(`\uFEFF${json([{ id: 'minh', name: 'Minh', relation: 'son' }])}`, new Map())
+    expect(out).toEqual({ errors: [], warnings: [], people: 1 })
+  })
+
+  it('fails on a photo that is not an image', () => {
+    const out = checkFamilyFolder(json([{ id: 'minh', name: 'Minh', relation: 'son', photo: 'minh.jpg' }]), new Map([['minh.jpg', bytes('<!doctype html>')]]))
+    expect(out.errors).toEqual(['minh: "minh.jpg" is not a JPEG, PNG, GIF, WebP or AVIF image; the game would show the first letter'])
+    const avif = bytes([0, 0, 0, 28], 'ftypavif', Array(8).fill(0))
+    expect(checkFamilyFolder(json([{ id: 'minh', name: 'Minh', relation: 'son', photo: 'minh.avif' }]), new Map([['minh.avif', avif]])).errors).toEqual([])
+  })
+
   it('warns about big and not square photos', () => {
     const big = new Uint8Array(PHOTO_WARN_BYTES + 1)
     big.set(jpeg(800, 600))
