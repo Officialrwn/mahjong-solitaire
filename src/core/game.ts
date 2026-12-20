@@ -107,17 +107,24 @@ export function undo(state: GameState): Outcome<UndoResult> {
   }
 }
 
-/** Re-deals the faces left on the board onto the same positions so the board stays winnable. */
+/**
+ * Re-deals the faces left on the board onto the same positions so the board stays winnable.
+ * A shuffle right after a shuffle joins it: one undo goes back to before the first, so history
+ * holds at most one shuffle between matches.
+ */
 export function shuffle(state: GameState, rng: Rng): Outcome<ShuffleResult> {
   const live = liveTiles(state)
   const deal = live.length < 2 ? null : reshuffle(live, live.map((t) => t.face), rng)
   if (!deal) return { state, result: 'cannotShuffle' }
   const newFace = new Map(live.map((t, i) => [t.id, deal.faces[i] ?? t.face]))
+  const last = state.history.at(-1)
+  const history: readonly UndoEntry[] =
+    last?.kind === 'shuffle' ? state.history : [...state.history, { kind: 'shuffle', faces: state.tiles.map((t) => t.face) }]
   return {
     state: {
       ...state,
       tiles: state.tiles.map((t) => ({ ...t, face: newFace.get(t.id) ?? t.face })),
-      history: [...state.history, { kind: 'shuffle', faces: state.tiles.map((t) => t.face) }],
+      history,
       selected: null,
       hint: [],
     },

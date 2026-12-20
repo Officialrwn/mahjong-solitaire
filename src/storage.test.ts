@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { newGame } from './core/game.ts'
+import { newGame, shuffle } from './core/game.ts'
 import { seededRng } from './core/rng.ts'
 import {
   GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, loadGame, loadSettings, memoryStore, saveGame, saveSettings,
@@ -43,6 +43,15 @@ describe('saved game', () => {
       store.setItem(GAME_KEY, JSON.stringify({ v: 1, game: game(), elapsedMs }))
       expect(loadGame(store)).toBeNull()
     }
+  })
+
+  it('loads a game after 2,000 shuffles', () => {
+    const store = memoryStore()
+    const rng = seededRng(2)
+    let g = newGame('easy', seededRng(1))
+    for (let i = 0; i < 2000; i++) g = shuffle(g, rng).state
+    saveGame(store, { game: g, elapsedMs: 0 })
+    expect(loadGame(store)?.game).toEqual(g)
   })
 
   it('does not parse an oversized entry', () => {

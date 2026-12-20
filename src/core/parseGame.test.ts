@@ -168,6 +168,15 @@ describe('parseGameState', () => {
     expect(parseGameState(movedGone)).toBeNull()
   })
 
+  it('rejects two shuffles in a row, which the game merges into one', () => {
+    const g = midGame()
+    const at = g.history.map((e) => e.kind).lastIndexOf('shuffle')
+    const entry = g.history[at]
+    if (entry?.kind !== 'shuffle') throw new Error('no shuffle')
+    const doubled = tamper(g, (r) => (r.history = [...g.history.slice(0, at), entry, { kind: 'shuffle', faces: entry.faces }, ...g.history.slice(at + 1)]))
+    expect(parseGameState(doubled)).toBeNull()
+  })
+
   it('rejects oversized input without walking it', () => {
     const g = midGame()
     const huge = Array.from({ length: MAX_HISTORY + 1 }, () => ({ kind: 'shuffle', faces: g.initialFaces }))
