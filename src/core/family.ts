@@ -115,7 +115,7 @@ function checkLinks(people: readonly Person[], warn: (w: string) => void): Perso
 
 /**
  * Reads family.json (already JSON-parsed) without casts. Bad people are skipped and bad fields
- * fall back, each with a warning; only a wrong shape or version, or too many people, gives no family.
+ * fall back, each with a warning; past MAX_PEOPLE only the first are kept. Only a wrong shape or version gives no family.
  */
 export function parseFamily(v: unknown): ParsedFamily {
   const warnings: string[] = []
@@ -123,8 +123,10 @@ export function parseFamily(v: unknown): ParsedFamily {
   if (!isRecord(v) || field(v, 'version') !== FAMILY_VERSION) {
     return { family: null, warnings: [`family.json must be an object with "version": ${FAMILY_VERSION}`] }
   }
-  const list = listOf(field(v, 'people'), MAX_PEOPLE)
-  if (!list) return { family: null, warnings: [`family.json needs a "people" list of at most ${MAX_PEOPLE}`] }
+  const all = listOf(field(v, 'people'), Infinity)
+  if (!all) return { family: null, warnings: ['family.json needs a "people" list'] }
+  if (all.length > MAX_PEOPLE) warn(`family.json has ${all.length} people; only the first ${MAX_PEOPLE} are used`)
+  const list = all.slice(0, MAX_PEOPLE)
   const seen = new Set<string>()
   const people: Person[] = []
   list.forEach((item, at) => {

@@ -36,15 +36,22 @@ describe('parseFamily', () => {
     expect(out.family?.people[6]?.label).toEqual({ en: 'Your niece', vi: 'Cháu gái' })
   })
 
-  it('gives no family for another shape or version, or more than the cap', () => {
+  it('gives no family for another shape or version', () => {
     for (const v of [null, [], 'x', {}, { version: 2, people: [] }, { version: '1', people: [] }, { version: 1 }, { version: 1, people: {} }]) {
       const out = parse(v)
       expect(out.family).toBeNull()
       expect(out.warnings.length).toBe(1)
     }
-    const many = Array.from({ length: MAX_PEOPLE + 1 }, (_, i) => ({ id: `p${i}`, name: `P${i}`, relation: 'son' }))
-    expect(parse({ version: 1, people: many }).family).toBeNull()
-    expect(parse({ version: 1, people: many.slice(1) }).family?.people).toHaveLength(MAX_PEOPLE)
+  })
+
+  it('keeps the first people up to the cap, with a warning, when there are more', () => {
+    const many = Array.from({ length: MAX_PEOPLE + 2 }, (_, i) => ({ id: `p${i}`, name: `P${i}`, relation: 'son' }))
+    const over = parse({ version: 1, people: many })
+    expect(over.family?.people.map((p) => p.id)).toEqual(many.slice(0, MAX_PEOPLE).map((p) => p.id))
+    expect(over.warnings).toEqual([`family.json has ${MAX_PEOPLE + 2} people; only the first ${MAX_PEOPLE} are used`])
+    const full = parse({ version: 1, people: many.slice(2) })
+    expect(full.family?.people).toHaveLength(MAX_PEOPLE)
+    expect(full.warnings).toEqual([])
   })
 
   it('shows a grandchild with a missing or wrong parent with the name only', () => {
