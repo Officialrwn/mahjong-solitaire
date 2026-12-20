@@ -27,7 +27,9 @@ export default defineConfig({
     { name: 'chromium-iphone-sideways', use: chromiumAs(iphoneSideways) },
   ],
   webServer: {
-    command: 'npm run build && npm run preview',
+    // The test family folder (drawn portraits, one photo missing) sits next to the built game at
+    // e2e-family/; only the family specs route the game's family/ to it, so the others play without cards.
+    command: 'npm run build && cp -r e2e/fixtures/family dist/e2e-family && npm run preview',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
   },
