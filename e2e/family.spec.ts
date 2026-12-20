@@ -16,6 +16,7 @@ test.describe('family cards', () => {
 
   test('the 5th match flies into a card that ignores the board, opens, and closes on a tap', async ({ page }) => {
     const s = STRINGS.en
+    await nextCardIs(page, 'Minh')
     await page.goto(`${EASY}&lang=en`)
     await playPairs(page, 4, s)
     await expect(card(page)).toHaveCount(0)

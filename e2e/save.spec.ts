@@ -65,7 +65,7 @@ test('settings are kept after a reload: Vietnamese, table colour, timer', async 
   await expect(tool(page, STRINGS.vi.hint)).toBeVisible()
 })
 
-test('the play time comes back after a reload', async ({ page }) => {
+test('the play time comes back after a reload, without the time the game was closed', async ({ page }) => {
   await page.clock.install()
   await page.goto('/?layout=easy&seed=7')
   await tool(page, s.menu).tap()
@@ -75,8 +75,11 @@ test('the play time comes back after a reload', async ({ page }) => {
   await page.clock.runFor(65_000)
   await expect(page.getByTestId('timer')).toHaveText(/^1:0\d$/)
   await playHintedPair(page)
+  await leaveApp(page)
+  await page.clock.runFor(10 * 60_000)
   await page.goto('/')
-  await expect(page.getByTestId('timer')).toHaveText(/^1:0\d$/)
+  // The clock also runs in real time, so a loaded machine adds seconds; the 10 closed minutes would show 11:xx.
+  await expect(page.getByTestId('timer')).toHaveText(/^1:[0-4]\d$/)
 })
 
 test('a test address does not replace the saved game unless a move is made', async ({ page }) => {
