@@ -15,7 +15,8 @@ import './ui/styles/app.css'
 import './ui/styles/tile.css'
 import './ui/styles/sheet.css'
 import './ui/styles/controls.css'
-import './ui/styles/family.css'
+import './ui/styles/family-card.css'
+import './ui/styles/family-lists.css'
 
 // Offline: a new version installs in the background at launch and reloads the page once it takes over
 // (the game is saved on every move and on pagehide, so the reload resumes it).

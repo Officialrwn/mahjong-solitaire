@@ -1,0 +1,191 @@
+/* Family on the win card and in Settings, Your family (mockup family-cards-v5). */
+
+/* ---------- win card: who she matched today ---------- */
+.card .met {
+  margin: 4px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.metrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.metrow li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 58px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.mpic {
+  width: 52px;
+  height: 52px;
+  margin: 0 0 3px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+/* With people on it the card is taller: tighter spacing so an Easy game's row still fits upright. */
+.card.withmet {
+  padding-top: 14px;
+  padding-bottom: 12px;
+}
+
+.card.withmet .metrow {
+  margin-bottom: 2px;
+}
+
+.card.withmet .sub {
+  margin-bottom: 6px;
+}
+
+.card.withmet .rcpt dt,
+.card.withmet .rcpt dd {
+  padding: 4px 0;
+}
+
+.card.withmet .btn {
+  min-height: 56px;
+}
+
+/* ---------- Settings: the Family row and Your family ---------- */
+.navrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.navrow:focus-visible {
+  outline: 3px solid var(--sel);
+  outline-offset: 2px;
+}
+
+.navrow .nm {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.navrow .nm small {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.navrow svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.sheet p.privacy {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.privacy svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+}
+
+.famlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fam {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 76px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.av {
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.fam b {
+  display: block;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.fam small {
+  display: block;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.sheet p.nofam {
+  margin: 8px 0 4px;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.sheet p.famnote {
+  margin-top: 12px;
+}
+
+/* ---------- sideways ---------- */
+@media (orientation: landscape) and (max-height: 559px) {
+  .metrow li {
+    width: 48px;
+    font-size: 14px;
+  }
+
+  .mpic {
+    width: 42px;
+    height: 42px;
+  }
+
+  .card .met {
+    margin: 2px 0 4px;
+  }
+
+  .card.withmet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    align-items: start;
+    max-width: 700px;
+  }
+
+  .card.withmet .btnrow {
+    grid-column: 1 / -1;
+  }
+}
