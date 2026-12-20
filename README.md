@@ -80,7 +80,7 @@ At most 50 people. A person with a bad `id` or `name` is left out; an unknown `r
   FAMILY_PATH=family-8f3k2q9x7v/ npm run build
   ```
 
-- **Offline:** the game fetches `family.json` and every photo at launch and the service worker keeps them, so the cards work offline after the first visit. A changed `family.json` shows on the next launch; a changed photo with the same file name one launch later (give a new photo a new name to show it at once).
+- **Offline:** after the first visit the service worker keeps `family.json` and every photo, so the cards work offline. Each launch reads `family.json` once; photos already kept are not downloaded again. A changed `family.json` shows on the next launch; a changed photo with the same file name only within a week, so give a new photo a new file name to show it at once.
 - Serve `family.json` without long-lived caching headers (`Cache-Control: no-cache`), like `sw.js`.
 
 ### Check before uploading

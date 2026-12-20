@@ -15,16 +15,22 @@ export const NAMES = Object.keys(PEOPLE)
 
 const FIXTURE = 'e2e/fixtures/family/'
 
-/** Serves the fixture family from disk at the game's family/ folder (page and service worker requests alike); 404 for a missing file. */
-export async function serveFamily(context: BrowserContext) {
+/**
+ * Serves the fixture family from disk at the game's family/ folder (page and service worker requests
+ * alike); 404 for a missing file. Returns the file names served from the network, in order.
+ */
+export async function serveFamily(context: BrowserContext): Promise<string[]> {
+  const served: string[] = []
   await context.route(/\/family\/[^/?]+/, async (route) => {
     const file = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() ?? '')
+    served.push(file)
     try {
       await route.fulfill({ path: `${FIXTURE}${file}` })
     } catch {
       await route.fulfill({ status: 404, body: '' })
     }
   })
+  return served
 }
 
 /** Makes the next card go to `name`: everyone else has been shown this round. */

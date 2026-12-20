@@ -28,7 +28,10 @@ async function openFamilySheet(page: Page, s: Strings) {
 }
 
 test.describe('family cards', () => {
-  test.beforeEach(async ({ context }) => serveFamily(context))
+  let served: string[] = []
+  test.beforeEach(async ({ context }) => {
+    served = await serveFamily(context)
+  })
 
   test('the 5th match flies into a card that ignores the board, opens, and closes on a tap', async ({ page }) => {
     const s = STRINGS.en
@@ -143,6 +146,24 @@ test.describe('family cards', () => {
       await expect(page.getByTestId('sheet-settings')).toBeVisible()
     })
   }
+
+  test('a later launch reads family.json once and takes the photos from the cache', async ({ page }) => {
+    await page.goto(`${EASY}&lang=en`)
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+    const photos = Object.values(PEOPLE).flatMap((p) => (p.id === 'tu' ? [] : [`family/${p.id === 'co-ba' ? 'coba' : p.id}.png`]))
+    const cached = () => page.evaluate(async (urls) => (await Promise.all(urls.map((u) => caches.match(new URL(u, location.href).href)))).every(Boolean), photos)
+    await expect.poll(cached, { timeout: 10_000 }).toBe(true)
+    served.length = 0
+    await page.reload()
+    await openFamilySheet(page, STRINGS.en)
+    const shown = page.getByTestId('sheet-family').locator('.av img')
+    await expect(shown).toHaveCount(photos.length)
+    await expect.poll(() => shown.evaluateAll((imgs) => imgs.every((img) => img instanceof HTMLImageElement && img.complete))).toBe(true)
+    await page.waitForTimeout(500)
+    expect(served.filter((f) => f === 'family.json')).toHaveLength(1)
+    // tu.png is missing (404, never cached), so only it may be asked for again.
+    expect(served.filter((f) => f.endsWith('.png') && f !== 'tu.png')).toEqual([])
+  })
 
   test('after one visit the cards and photos work offline', async ({ page, context }) => {
     await page.goto(`${EASY}&lang=en`)

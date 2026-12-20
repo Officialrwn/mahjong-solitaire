@@ -1,6 +1,6 @@
 import { MAX_FAMILY_CHARS, parseFamily, type Family } from './core/family.ts'
 
-type Fetch = (url: string, init?: RequestInit) => Promise<Pick<Response, 'ok' | 'status' | 'text'>>
+type Fetch = (url: string, init?: RequestInit) => Promise<Pick<Response, 'ok' | 'status' | 'headers' | 'text'>>
 type Warn = (message: string) => void
 
 /** A photo's address in the family folder. */
@@ -19,8 +19,10 @@ export async function loadFamily(fetchFn: Fetch, folder: string, warn: Warn): Pr
       warn(`Family cards are off: ${url} answered ${res.status}`)
       return null
     }
-    const text = await res.text()
-    if (text.length > MAX_FAMILY_CHARS) {
+    // A UTF-8 byte is at most one character, and a character at most 3 bytes: refuse a far bigger body unread.
+    const announced = Number(res.headers.get('content-length') ?? 0)
+    const text = announced > MAX_FAMILY_CHARS * 3 ? null : await res.text()
+    if (text === null || text.length > MAX_FAMILY_CHARS) {
       warn(`Family cards are off: ${url} is over ${MAX_FAMILY_CHARS} characters`)
       return null
     }
@@ -33,8 +35,13 @@ export async function loadFamily(fetchFn: Fetch, folder: string, warn: Warn): Pr
   }
 }
 
-/** Fetches family.json and every photo once, so the service worker keeps them for offline play. */
-export function warmFamily(fetchFn: Fetch, folder: string, family: Family): Promise<unknown> {
-  const urls = [`${folder}family.json`, ...family.people.flatMap((p) => (p.photo ? [photoUrl(folder, p.photo)] : []))]
+/**
+ * Fetches the photos `cached` says the service worker lacks (and family.json too when `json`: it was
+ * read before the worker took over), so the cards work offline without fetching everything each launch.
+ */
+export async function warmFamily(fetchFn: Fetch, folder: string, family: Family, cached: (url: string) => Promise<boolean>, json: boolean): Promise<unknown> {
+  const photos = family.people.flatMap((p) => (p.photo ? [photoUrl(folder, p.photo)] : []))
+  const missing = await Promise.all(photos.map(async (url) => ((await cached(url).catch(() => false)) ? [] : [url])))
+  const urls = [...(json ? [`${folder}family.json`] : []), ...missing.flat()]
   return Promise.allSettled(urls.map((url) => fetchFn(url)))
 }

@@ -3,7 +3,12 @@ import { loadFamily, photoUrl, warmFamily } from './familyLoader.ts'
 import { MAX_FAMILY_CHARS } from './core/family.ts'
 import { familyFolder, urlUnder } from './core/familyPath.ts'
 
-const answer = (status: number, body: string) => async () => ({ ok: status >= 200 && status < 300, status, text: async () => body })
+const answer = (status: number, body: string, headers: Record<string, string> = {}) => async () => ({
+  ok: status >= 200 && status < 300,
+  status,
+  headers: new Headers(headers),
+  text: async () => body,
+})
 const FAMILY = JSON.stringify({ version: 1, people: [{ id: 'minh', name: 'Minh', relation: 'son', photo: 'minh 1.jpg' }, { id: 'tu', name: 'Tú', relation: 'cousin' }] })
 
 describe('loadFamily', () => {
@@ -40,6 +45,22 @@ describe('loadFamily', () => {
       expect(warnings).toHaveLength(1)
     }
   })
+
+  it('refuses a body announced as far too big without reading it', async () => {
+    let read = false
+    const warnings: string[] = []
+    const huge = async () => ({
+      ...(await answer(200, '', { 'content-length': String(MAX_FAMILY_CHARS * 3 + 1) })()),
+      text: async () => {
+        read = true
+        return FAMILY
+      },
+    })
+    expect(await loadFamily(huge, 'f/', (w) => warnings.push(w))).toBeNull()
+    expect(read).toBe(false)
+    expect(warnings).toEqual([`Family cards are off: f/family.json is over ${MAX_FAMILY_CHARS} characters`])
+    expect(await loadFamily(answer(200, FAMILY, { 'content-length': String(FAMILY.length) }), 'f/', () => {})).not.toBeNull()
+  })
 })
 
 describe('family folder', () => {
@@ -65,15 +86,22 @@ describe('family folder', () => {
     expect(photo.test('http://127.0.0.1:4173/assets/index.png')).toBe(false)
   })
 
-  it('encodes photo names and warms the json and every photo', async () => {
+  it('encodes photo names and warms only what the cache lacks, family.json only when asked', async () => {
     expect(photoUrl('family/', 'minh 1.jpg')).toBe('family/minh%201.jpg')
-    const asked: string[] = []
-    const family = await loadFamily(answer(200, FAMILY), 'f/', () => {})
+    const two = JSON.stringify({ version: 1, people: [{ id: 'minh', name: 'Minh', photo: 'minh 1.jpg' }, { id: 'lan', name: 'Lan', photo: 'lan.png' }] })
+    const family = await loadFamily(answer(200, two), 'f/', () => {})
     if (!family) throw new Error('no family')
-    await warmFamily(async (url) => {
-      asked.push(url)
-      return answer(200, '')()
-    }, 'f/', family)
-    expect(asked).toEqual(['f/family.json', 'f/minh%201.jpg'])
+    const warm = async (json: boolean, cached: readonly string[]) => {
+      const asked: string[] = []
+      const fetchFn = async (url: string) => {
+        asked.push(url)
+        return answer(200, '')()
+      }
+      await warmFamily(fetchFn, 'f/', family, async (url) => cached.includes(url), json)
+      return asked
+    }
+    expect(await warm(true, [])).toEqual(['f/family.json', 'f/minh%201.jpg', 'f/lan.png'])
+    expect(await warm(false, ['f/lan.png'])).toEqual(['f/minh%201.jpg'])
+    expect(await warm(false, ['f/lan.png', 'f/minh%201.jpg'])).toEqual([])
   })
 })

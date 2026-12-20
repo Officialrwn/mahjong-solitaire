@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
           globIgnores: [`${family}**`],
           cleanupOutdatedCaches: true,
           // Not precached (not in the build): family.json network first, so a change shows on the next
-          // launch, and the photos from the cache while they refresh; both still work offline.
+          // launch; the photos from the cache, not downloaded again each launch (kept up to a week).
           runtimeCaching: [
             {
               urlPattern: urlUnder(familyUrl, 'family\\.json'),
@@ -53,8 +53,12 @@ export default defineConfig(({ mode }) => {
             },
             {
               urlPattern: urlUnder(familyUrl, '[^/?]+\\.(jpe?g|png|webp|gif|avif)', 'i'),
-              handler: 'StaleWhileRevalidate',
-              options: { cacheName: 'family-photos', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 60 } },
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'family-photos',
+                cacheableResponse: { statuses: [200] },
+                expiration: { maxEntries: 60, maxAgeSeconds: 7 * 24 * 3600 },
+              },
             },
           ],
         },

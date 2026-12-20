@@ -33,12 +33,14 @@ const settings = { ...savedSettings, language: overrides.language ?? savedSettin
 const familyFolder = `${import.meta.env.BASE_URL}${__FAMILY_PATH__}`
 const net = (url: string, init?: RequestInit) => fetch(url, init)
 const family = loadFamily(net, familyFolder, (w) => console.warn(w))
+const cached = async (url: string) => (await caches.match(new URL(url, location.href).href)) !== undefined
 void family.then((f) => {
-  if (!f) return
-  // Fetch the photos now (and again once the service worker first takes over) so they work offline.
-  void warmFamily(net, familyFolder, f)
-  if (!navigator.serviceWorker || navigator.serviceWorker.controller) return
-  navigator.serviceWorker.addEventListener('controllerchange', () => void warmFamily(net, familyFolder, f), { once: true })
+  if (!f || !navigator.serviceWorker) return
+  // The service worker keeps the photos for offline play: fetch those it lacks once it controls the page
+  // (and family.json too on the first visit, read before it took over).
+  const sw = navigator.serviceWorker
+  if (sw.controller) void warmFamily(net, familyFolder, f, cached, false)
+  else sw.addEventListener('controllerchange', () => void warmFamily(net, familyFolder, f, cached, true), { once: true })
 })
 const familySource = {
   load: family,
