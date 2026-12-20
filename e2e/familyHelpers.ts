@@ -13,9 +13,18 @@ export const PEOPLE: Readonly<Record<string, { readonly id: string; readonly en:
 }
 export const NAMES = Object.keys(PEOPLE)
 
-/** Serves the fixture family at the game's family/ folder (page and service worker requests alike). */
+const FIXTURE = 'e2e/fixtures/family/'
+
+/** Serves the fixture family from disk at the game's family/ folder (page and service worker requests alike); 404 for a missing file. */
 export async function serveFamily(context: BrowserContext) {
-  await context.route(/\/family\//, (route) => route.continue({ url: route.request().url().replace('/family/', '/e2e-family/') }))
+  await context.route(/\/family\/[^/?]+/, async (route) => {
+    const file = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() ?? '')
+    try {
+      await route.fulfill({ path: `${FIXTURE}${file}` })
+    } catch {
+      await route.fulfill({ status: 404, body: '' })
+    }
+  })
 }
 
 /** Makes the next card go to `name`: everyone else has been shown this round. */
