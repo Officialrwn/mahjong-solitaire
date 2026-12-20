@@ -246,6 +246,29 @@
   border-radius: 8px;
 }
 
+/* With people on it the card is taller: tighter spacing so an Easy game's row still fits upright. */
+.card.withmet {
+  padding-top: 14px;
+  padding-bottom: 12px;
+}
+
+.card.withmet .metrow {
+  margin-bottom: 2px;
+}
+
+.card.withmet .sub {
+  margin-bottom: 6px;
+}
+
+.card.withmet .rcpt dt,
+.card.withmet .rcpt dd {
+  padding: 4px 0;
+}
+
+.card.withmet .btn {
+  min-height: 56px;
+}
+
 /* ---------- Settings: the Family row and Your family ---------- */
 .navrow {
   display: flex;
