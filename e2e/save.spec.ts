@@ -113,6 +113,33 @@ test('the game is saved when the page is hidden', async ({ page }) => {
   expect(saved?.elapsedMs).toBeGreaterThanOrEqual(3_000)
 })
 
+test('an idle second tab does not overwrite the progress made in another tab', async ({ context }) => {
+  const a = await context.newPage()
+  await a.goto('/?layout=easy&seed=7')
+  await playHintedPair(a)
+  await settled(a)
+  await a.goto('/')
+  await expect(a.locator('.tile')).toHaveCount(34)
+  const b = await context.newPage()
+  await b.goto('/')
+  await expect(b.locator('.tile')).toHaveCount(34)
+  await playHintedPair(b)
+  await playHintedPair(b)
+  await settled(b)
+  const progress = await board(b)
+  await a.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    window.dispatchEvent(new Event('pagehide'))
+  })
+  await a.close({ runBeforeUnload: true })
+  const live = await b.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null')?.game.tiles.filter((t: { gone: boolean }) => !t.gone).length, GAME_KEY)
+  expect(live).toBe(30)
+  await b.reload()
+  await expect(b.locator('.tile')).toHaveCount(30)
+  expect(await board(b)).toEqual(progress)
+})
+
 test('corrupt or unknown saves start a fresh game with default settings and no console error', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/?layout=easy&seed=7')

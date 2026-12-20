@@ -59,7 +59,7 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
   const t = useT()
   const [ui, game] = useGame(options, now, saved)
   const [settings, changeSettings] = useReducer(settingsReducer, initialSettings)
-  useSaveGame(store, ui.game, ui.clock, now, fromUrl)
+  useSaveGame(store, ui.game, ui.clock, now, !fromUrl && saved === null)
   useSaveSettings(store, settings)
   const [sheet, setSheet] = useState<SheetId | null>(null)
   useMatchClick(ui.event, ui.seq, settings.sound, sound)

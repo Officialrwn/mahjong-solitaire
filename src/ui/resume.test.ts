@@ -6,7 +6,7 @@ import { loadGame, memoryStore, saveGame } from '../storage.ts'
 import { readClock } from './clock.ts'
 import { gameReducer, initUi, resumeUi, type GameAction, type UiState } from './gameReducer.ts'
 import { TEST_BOARDS } from './testBoards.ts'
-import { sameProgress } from './useSave.ts'
+import { sameProgress, writesOnHide } from './useSave.ts'
 
 const run = (ui: UiState, ...actions: GameAction[]) => actions.reduce(gameReducer, ui)
 const MIN = 60_000
@@ -60,6 +60,17 @@ describe('sameProgress', () => {
     expect(sameProgress(g, run(ui, { type: 'hint' }).game)).toBe(false)
     expect(sameProgress(g, run(ui, { type: 'restart', now: 0 }).game)).toBe(false)
     expect(sameProgress(g, run(ui, { type: 'shuffle', seed: 1 }).game)).toBe(false)
+  })
+})
+
+describe('writesOnHide', () => {
+  it('writes a deal nothing saved yet, or progress since load or the last write; never an idle tab', () => {
+    const g = newGame('easy', seededRng(2))
+    const ui = initUi(g, 0)
+    expect(writesOnHide(null, g)).toBe(true)
+    expect(writesOnHide(g, g)).toBe(false)
+    expect(writesOnHide(g, run(ui, { type: 'tap', id: 0, now: 0 }).game)).toBe(false)
+    expect(writesOnHide(g, run(ui, { type: 'hint' }).game)).toBe(true)
   })
 })
 
