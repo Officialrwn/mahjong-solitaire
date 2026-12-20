@@ -4,6 +4,22 @@ import { NAMES, PEOPLE, card, expectCardOf, matchHinted, nextCardIs, playPairs, 
 
 const EASY = '/?layout=easy&seed=7'
 
+/** Whether the card lies wholly inside the screen. */
+async function cardFits(page: Page): Promise<boolean> {
+  const box = await card(page).boundingBox()
+  const size = page.viewportSize()
+  return !!box && !!size && box.y >= 0 && box.x >= 0 && box.y + box.height <= size.height && box.x + box.width <= size.width
+}
+
+/** Hides or shows the page as the browser does when she switches apps. */
+async function setHidden(page: Page, hidden: boolean) {
+  await page.evaluate((h) => {
+    Object.defineProperty(document, 'hidden', { value: h, configurable: true })
+    Object.defineProperty(document, 'visibilityState', { value: h ? 'hidden' : 'visible', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
+}
+
 async function openFamilySheet(page: Page, s: Strings) {
   await tool(page, s.menu).tap()
   await sheetButton(page, s.settings).tap()
@@ -42,6 +58,33 @@ test.describe('family cards', () => {
     await playPairs(page, 4, STRINGS.en)
     await matchHinted(page, STRINGS.en)
     await expect(card(page)).toHaveAttribute('data-phase', 'open', { timeout: 5000 })
+    await expect(card(page)).toHaveCount(0, { timeout: 3000 })
+  })
+
+  test('turning the phone during the flight or the hold: the card fits the new screen', async ({ page }) => {
+    const size = page.viewportSize()
+    if (!size) throw new Error('no viewport')
+    await page.goto(`${EASY}&lang=en`)
+    await playPairs(page, 4, STRINGS.en)
+    await matchHinted(page, STRINGS.en)
+    await expect(card(page)).toHaveAttribute('data-phase', 'flying')
+    await page.setViewportSize({ width: size.height, height: size.width })
+    await expect(card(page)).toHaveAttribute('data-phase', 'open', { timeout: 5000 })
+    await expect(page.locator('.fly, .spark, .fback')).toHaveCount(0)
+    await expect.poll(() => cardFits(page)).toBe(true)
+    await page.setViewportSize(size)
+    await expect.poll(() => cardFits(page)).toBe(true)
+  })
+
+  test('the open card waits while the page is hidden, then closes after its hold', async ({ page }) => {
+    await page.goto(`${EASY}&lang=en`)
+    await playPairs(page, 4, STRINGS.en)
+    await matchHinted(page, STRINGS.en)
+    await expect(card(page)).toHaveAttribute('data-phase', 'open', { timeout: 5000 })
+    await setHidden(page, true)
+    await page.waitForTimeout(2500)
+    await expect(card(page)).toHaveAttribute('data-phase', 'open')
+    await setHidden(page, false)
     await expect(card(page)).toHaveCount(0, { timeout: 3000 })
   })
 

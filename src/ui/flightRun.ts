@@ -120,7 +120,10 @@ export function playFlight(parts: FlightParts, tiles: readonly HTMLElement[], on
     burst(run, c)
     flip(run, parts.card, origin, onOpen)
   })
-  return run.stop
+  return () => {
+    run.stop()
+    parts.card.style.visibility = ''
+  }
 }
 
 /** Reduced motion: the scrim and card cross-fade in. */
