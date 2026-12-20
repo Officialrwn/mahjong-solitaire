@@ -66,7 +66,7 @@
   display: block;
   max-width: calc(var(--pw) + 20px);
   font: 700 40px/1.25 var(--font);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .frel {

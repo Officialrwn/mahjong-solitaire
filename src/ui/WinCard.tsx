@@ -26,7 +26,8 @@ export function WinCard({ layoutName, tiles, hintsUsed, undosUsed, clock, now, m
   const titleId = useId()
   const again = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    again.current?.querySelector('button')?.focus()
+    // Without scrolling: a long card opens at its top, the title in view.
+    again.current?.querySelector('button')?.focus({ preventScroll: true })
   }, [])
   return (
     <div className="done">
