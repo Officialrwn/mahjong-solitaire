@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // The icons are already in globPatterns; listing them again would duplicate precache entries.
+      includeManifestIcons: false,
       manifest: {
         name: 'Mahjong Solitaire',
         short_name: 'Mahjong',
