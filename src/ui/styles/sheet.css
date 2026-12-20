@@ -99,9 +99,11 @@
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .card {
@@ -165,16 +167,28 @@
     border-radius: 14px;
   }
 
+  .done {
+    padding: 8px;
+  }
+
   .card {
-    padding: 14px 18px;
+    padding: 12px 18px;
   }
 
   .card h2 {
     font-size: 26px;
   }
 
+  .card .sub {
+    margin-bottom: 6px;
+  }
+
+  .rcpt {
+    font-size: 17px;
+  }
+
   .rcpt dt,
   .rcpt dd {
-    padding: 4px 0;
+    padding: 3px 0;
   }
 }
