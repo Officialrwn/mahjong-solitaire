@@ -26,7 +26,7 @@ The manifest's `start_url` and `scope` are relative, and the service worker regi
 
 ## Offline and updates
 
-`vite-plugin-pwa` precaches the hashed build files, fonts and icons. A new version is fetched in the background on the next launch and used from the launch after that; old caches are removed. Serve `sw.js` without long-lived caching headers (`Cache-Control: no-cache`).
+`vite-plugin-pwa` precaches the hashed build files, fonts and icons. On each launch the browser checks for a new version; when one has installed it takes over and the page reloads once (the game is saved, so it resumes where it was). Old caches are removed. Serve `sw.js` without long-lived caching headers (`Cache-Control: no-cache`).
 
 ## Test hooks
 
