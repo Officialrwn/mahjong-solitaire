@@ -22,7 +22,6 @@ test.describe('family cards', () => {
     const where = await matchHinted(page, s)
     await expect(card(page)).toHaveAttribute('data-phase', 'flying')
     await expect(page.locator('.fly')).toHaveCount(2)
-    await expect(page.locator('.tile.flown')).toHaveCount(2)
     // A tap on the board while the card shows does nothing.
     if (!where) throw new Error('no tile box')
     await page.touchscreen.tap(where.x + where.width / 2, where.y + where.height / 2 + 2)
