@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cornerIndex, faceName } from './faceText.ts'
-import { readOptions } from './options.ts'
+import { readOptions, readOverrides } from './options.ts'
 import { createI18n, type Translate } from '../i18n/index.ts'
 import type { Face } from '../core/tiles.ts'
 
@@ -44,5 +44,16 @@ describe('readOptions', () => {
     expect(readOptions('?lang=vi&board=stuck')).toMatchObject({ language: 'vi', board: 'stuck' })
     expect(readOptions('?lang=fr&board=noShuffle')).toMatchObject({ language: 'en', board: 'noShuffle' })
     expect(readOptions('?board=toString')).toMatchObject({ board: null })
+  })
+})
+
+describe('readOverrides', () => {
+  it('flags a test game from a valid layout, seed or board, and reads the language', () => {
+    expect(readOverrides('')).toEqual({ game: false, language: null })
+    expect(readOverrides('?lang=vi')).toEqual({ game: false, language: 'vi' })
+    expect(readOverrides('?layout=medium')).toEqual({ game: true, language: null })
+    expect(readOverrides('?seed=7&lang=en')).toEqual({ game: true, language: 'en' })
+    expect(readOverrides('?board=stuck').game).toBe(true)
+    expect(readOverrides('?layout=toString&seed=x&board=no&lang=fr')).toEqual({ game: false, language: null })
   })
 })

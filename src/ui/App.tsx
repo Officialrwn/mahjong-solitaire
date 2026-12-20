@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { liveTiles, pairsLeft, status } from '../core/game.ts'
 import { useT } from '../i18n/index.ts'
+import type { KeyValueStore, SavedGame } from '../storage.ts'
 import { Board } from './Board.tsx'
 import { LAYOUT_TEXT } from './layoutText.ts'
 import type { StartOptions } from './options.ts'
@@ -16,6 +17,7 @@ import { useGame } from './useGame.ts'
 import { useOpener } from './useOpener.ts'
 import { usePageHidden } from './usePageHidden.ts'
 import { useQuiet } from './useQuiet.ts'
+import { useSaveGame, useSaveSettings } from './useSave.ts'
 import { WinCard } from './WinCard.tsx'
 
 interface Props {
@@ -24,6 +26,12 @@ interface Props {
   readonly sound: Sound
   /** Wall clock in ms, for the play timer. */
   readonly now: () => number
+  /** Where the game and settings are saved. */
+  readonly store: KeyValueStore
+  /** The saved game to resume, or null to deal from `options`. */
+  readonly saved: SavedGame | null
+  /** The game comes from a test address (`?layout=`, `?seed=`, `?board=`): not saved until a move. */
+  readonly fromUrl: boolean
 }
 
 type SheetId = 'menu' | 'newGame' | 'settings'
@@ -47,10 +55,12 @@ function useLanguage(language: Settings['language']) {
   }, [i18n, language])
 }
 
-export function App({ options, settings: initialSettings, sound, now }: Props) {
+export function App({ options, settings: initialSettings, sound, now, store, saved, fromUrl }: Props) {
   const t = useT()
-  const [ui, game] = useGame(options, now)
+  const [ui, game] = useGame(options, now, saved)
   const [settings, changeSettings] = useReducer(settingsReducer, initialSettings)
+  useSaveGame(store, ui.game, ui.clock, now, fromUrl)
+  useSaveSettings(store, settings)
   const [sheet, setSheet] = useState<SheetId | null>(null)
   useMatchClick(ui.event, ui.seq, settings.sound, sound)
   useLanguage(settings.language)

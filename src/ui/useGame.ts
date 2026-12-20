@@ -3,9 +3,10 @@ import { newGame, type GameState } from '../core/game.ts'
 import type { LayoutId } from '../core/layouts.ts'
 import { seededRng, type Rng } from '../core/rng.ts'
 import { MATCH_MS } from './Board.tsx'
-import { gameReducer, initUi, type GameAction, type UiState } from './gameReducer.ts'
+import { gameReducer, initUi, resumeUi, type GameAction, type UiState } from './gameReducer.ts'
 import type { StartOptions } from './options.ts'
 import { TEST_BOARDS } from './testBoards.ts'
+import type { SavedGame } from '../storage.ts'
 
 export const HINT_MS = 3200
 
@@ -49,12 +50,15 @@ function useLeftTimers(leaving: UiState['leaving'], dispatch: (action: GameActio
 
 /**
  * The game state through the core reducer, plus the hint and match-animation timers. A seed makes the
- * deal, later deals and shuffles repeatable; `now` is the clock (ms) for the play timer.
+ * deal, later deals and shuffles repeatable; `now` is the clock (ms) for the play timer. A saved game,
+ * when given, comes back in place of a new deal.
  */
-export function useGame(options: StartOptions, now: () => number): [UiState, GameControls] {
+export function useGame(options: StartOptions, now: () => number, saved: SavedGame | null): [UiState, GameControls] {
   const { seed } = options
   const rng = useRef<Rng>(seed === null ? Math.random : seededRng(seed + 1))
-  const [ui, dispatch] = useReducer(gameReducer, null, () => initUi(firstGame(options), now()))
+  const [ui, dispatch] = useReducer(gameReducer, null, () =>
+    saved ? resumeUi(saved.game, saved.elapsedMs) : initUi(firstGame(options), now()),
+  )
   const shownHint = ui.game.hint
   const { hintSeq } = ui
   useEffect(() => {

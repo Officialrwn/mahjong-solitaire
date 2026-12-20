@@ -21,6 +21,7 @@ export function MenuSheet({ onNewGame, onRestart, onSettings, onClose }: MenuPro
       <SheetButton icon="plus" label={t('newGame')} onPress={onNewGame} />
       <SheetButton icon="restart" label={t('restart')} onPress={onRestart} />
       <SheetButton icon="gear" label={t('settings')} onPress={onSettings} />
+      <p className="note saved">{t('saved')}</p>
       <SheetButton kind="quiet" label={t('close')} onPress={onClose} />
     </Sheet>
   )

@@ -122,6 +122,16 @@ function withEvent(ui: UiState, game: GameState, event: GameEvent): UiState {
   }
 }
 
+/**
+ * A saved game coming back: the clock holds the saved play time and starts running only with play,
+ * and the No moves left sheet shows again if the board is stuck.
+ */
+export const resumeUi = (game: GameState, elapsedMs: number): UiState => ({
+  ...initUi(game, 0),
+  clock: { base: elapsedMs, since: null },
+  stuck: status(game) === 'stuck' ? stuckSheetFor(game) : null,
+})
+
 /** A fresh game: keeps seq counting up so a match timer still running from the old game can't clear a new pair. */
 const fresh = (ui: UiState, game: GameState, now: number): UiState => ({ ...initUi(game, now), seq: ui.seq, paused: ui.paused })
 

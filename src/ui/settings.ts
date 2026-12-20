@@ -1,9 +1,10 @@
-import type { Language } from '../i18n/index.ts'
+import { field, isBoolean, isRecord } from '../core/json.ts'
+import { isLanguage, type Language } from '../i18n/index.ts'
 
 export type TableColour = 'green' | 'blue' | 'light'
 export const TABLE_COLOURS: readonly TableColour[] = ['green', 'blue', 'light']
 
-/** Player settings, editable in the Settings sheet (phase 5 saves them). */
+/** Player settings, editable in the Settings sheet and saved on the device. */
 export interface Settings {
   readonly language: Language
   readonly sound: boolean
@@ -37,5 +38,23 @@ export function settingsReducer(s: Settings, action: SettingsAction): Settings {
       return s.language === action.value ? s : { ...s, language: action.value }
     case 'table':
       return s.table === action.value ? s : { ...s, table: action.value }
+  }
+}
+
+const isLanguageValue = (v: unknown): v is Language => typeof v === 'string' && isLanguage(v)
+const isTableColour = (v: unknown): v is TableColour => TABLE_COLOURS.some((c) => c === v)
+const pick = <T>(v: unknown, ok: (v: unknown) => v is T, fallback: T): T => (ok(v) ? v : fallback)
+
+/** Saved settings, or null when they aren't an object; a bad or missing field falls back to its default. */
+export function parseSettings(v: unknown): Settings | null {
+  if (!isRecord(v)) return null
+  const d = DEFAULT_SETTINGS
+  return {
+    language: pick(field(v, 'language'), isLanguageValue, d.language),
+    sound: pick(field(v, 'sound'), isBoolean, d.sound),
+    highlightFree: pick(field(v, 'highlightFree'), isBoolean, d.highlightFree),
+    bigNumbers: pick(field(v, 'bigNumbers'), isBoolean, d.bigNumbers),
+    table: pick(field(v, 'table'), isTableColour, d.table),
+    timer: pick(field(v, 'timer'), isBoolean, d.timer),
   }
 }
