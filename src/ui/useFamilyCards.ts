@@ -45,7 +45,7 @@ export function useFamilyCards(family: Family | null, { game, event, seq }: Mome
   const [dealt, setDealt] = useState(game.initialFaces)
   if (dealt !== game.initialFaces) {
     setDealt(game.initialFaces)
-    setProgress((p) => ({ ...p, game: key, met: [] }))
+    setProgress((p) => ({ ...p, game: key, met: [], lastCard: 0 }))
   }
   const [heard, setHeard] = useState(seq)
   if (heard !== seq) {

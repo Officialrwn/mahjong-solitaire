@@ -62,7 +62,7 @@ describe('card progress', () => {
     expect(key).toBe(gameKey('easy', ['d1', 'd2']))
     expect(key).not.toBe(gameKey('easy', ['d2', 'd1']))
     expect(key).not.toBe(gameKey('medium', ['d1', 'd2']))
-    const progress = { rotation: EMPTY_ROTATION, game: key, met: ['a'] }
+    const progress = { rotation: EMPTY_ROTATION, game: key, met: ['a'], lastCard: 5 }
     expect(metFor(progress, key)).toEqual(['a'])
     expect(metFor(progress, gameKey('easy', ['d3']))).toEqual([])
   })
@@ -72,8 +72,9 @@ describe('card progress', () => {
   })
 
   it('reads saved progress, falling back to empty for bad shapes', () => {
-    expect(parseProgress({ rotation: { shown: ['a', 'b', 'a', 3] }, game: 'g', met: ['b'] })).toEqual({ rotation: { shown: ['a', 'b'] }, game: 'g', met: ['b'] })
-    for (const v of [null, 'x', [], { rotation: 'x', met: 'y' }, { rotation: { shown: Array(51).fill('a') } }, { game: 'x'.repeat(65) }]) {
+    expect(parseProgress({ rotation: { shown: ['a', 'b', 'a', 3] }, game: 'g', met: ['b'], lastCard: 10 })).toEqual({ rotation: { shown: ['a', 'b'] }, game: 'g', met: ['b'], lastCard: 10 })
+    expect(parseProgress({ rotation: { shown: ['a'] }, game: 'g', met: ['a'] })).toEqual({ rotation: { shown: ['a'] }, game: 'g', met: ['a'], lastCard: 0 })
+    for (const v of [null, 'x', [], { rotation: 'x', met: 'y' }, { rotation: { shown: Array(51).fill('a') } }, { game: 'x'.repeat(65) }, { lastCard: -1 }, { lastCard: 1.5 }, { lastCard: '5' }]) {
       expect(parseProgress(v)).toEqual(EMPTY_PROGRESS)
     }
   })
@@ -85,15 +86,23 @@ describe('cardOnMatch', () => {
   it('brings a card on the 5th match and the last pair only, moving the rotation on', () => {
     expect(cardOnMatch(EMPTY_PROGRESS, 'g1', ids, 4, 14, seededRng(1))).toBeNull()
     const first = cardOnMatch(EMPTY_PROGRESS, 'g1', ids, 5, 13, seededRng(1))
-    expect(first?.progress).toEqual({ rotation: { shown: [first?.id] }, game: 'g1', met: [first?.id] })
+    expect(first?.progress).toEqual({ rotation: { shown: [first?.id] }, game: 'g1', met: [first?.id], lastCard: 5 })
     const last = first && cardOnMatch(first.progress, 'g1', ids, 18, 0, seededRng(2))
     expect(last?.progress.met).toEqual([first?.id, last?.id])
     expect(last?.id).not.toBe(first?.id)
   })
 
   it('starts this game\'s list afresh for another deal but keeps the rotation', () => {
-    const before = { rotation: { shown: ['a', 'b'] }, game: 'old', met: ['a', 'b'] }
-    expect(cardOnMatch(before, 'new', ids, 5, 13, seededRng(1))).toEqual({ id: 'c', progress: { rotation: { shown: ['a', 'b', 'c'] }, game: 'new', met: ['c'] } })
+    const before = { rotation: { shown: ['a', 'b'] }, game: 'old', met: ['a', 'b'], lastCard: 10 }
+    expect(cardOnMatch(before, 'new', ids, 5, 13, seededRng(1))).toEqual({ id: 'c', progress: { rotation: { shown: ['a', 'b', 'c'] }, game: 'new', met: ['c'], lastCard: 5 } })
+  })
+
+  it('brings one card per match number in a game: undo and match again brings none', () => {
+    const first = cardOnMatch(EMPTY_PROGRESS, 'g1', ids, 5, 13, seededRng(1))
+    if (!first) throw new Error('no card')
+    expect(cardOnMatch(first.progress, 'g1', ids, 5, 13, seededRng(2))).toBeNull()
+    expect(cardOnMatch(first.progress, 'g1', ids, 10, 8, seededRng(2))?.progress.lastCard).toBe(10)
+    expect(cardOnMatch(first.progress, 'g2', ids, 5, 13, seededRng(2))).not.toBeNull()
   })
 
   it('brings no card without a family', () => {

@@ -44,9 +44,11 @@ export interface CardProgress {
   readonly game: string
   /** Ids shown in that game, in order, without repeats (for the win card). */
   readonly met: readonly string[]
+  /** The match number of that game's last card (0 for none), so an undo and a rematch bring no second card. */
+  readonly lastCard: number
 }
 
-export const EMPTY_PROGRESS: CardProgress = { rotation: EMPTY_ROTATION, game: '', met: [] }
+export const EMPTY_PROGRESS: CardProgress = { rotation: EMPTY_ROTATION, game: '', met: [], lastCard: 0 }
 
 /** A short fingerprint of a deal (FNV-1a of its layout and first faces). */
 export function gameKey(layout: string, faces: readonly string[]): string {
@@ -63,15 +65,16 @@ export const addMet = (met: readonly string[], id: string): readonly string[] =>
 
 /**
  * After a match: whether it brings a card, who, and the progress after it (rotation moved on, the
- * person added to this game's list). Null for no card. `game` is this deal's gameKey.
+ * person added to this game's list). Null for no card, also for a match number that already brought
+ * one in this game. `game` is this deal's gameKey.
  */
 export function cardOnMatch(
   progress: CardProgress, game: string, ids: readonly string[], matchNumber: number, pairsLeft: number, rng: Rng,
 ): { id: string; progress: CardProgress } | null {
-  if (!isCardMatch(matchNumber, pairsLeft)) return null
+  if (!isCardMatch(matchNumber, pairsLeft) || matchNumber <= (progress.game === game ? progress.lastCard : 0)) return null
   const next = nextPerson(progress.rotation, ids, rng)
   if (!next) return null
-  return { id: next.id, progress: { rotation: next.rotation, game, met: addMet(metFor(progress, game), next.id) } }
+  return { id: next.id, progress: { rotation: next.rotation, game, met: addMet(metFor(progress, game), next.id), lastCard: matchNumber } }
 }
 
 /** Up to MAX_PEOPLE distinct id-like strings, or none for any other shape. */
@@ -86,9 +89,11 @@ export function parseProgress(v: unknown): CardProgress {
   if (!isRecord(v)) return EMPTY_PROGRESS
   const rotation = field(v, 'rotation')
   const game = field(v, 'game')
+  const lastCard = field(v, 'lastCard')
   return {
     rotation: { shown: isRecord(rotation) ? idList(field(rotation, 'shown')) : [] },
     game: typeof game === 'string' && game.length <= 64 ? game : '',
     met: idList(field(v, 'met')),
+    lastCard: Number.isSafeInteger(lastCard) && typeof lastCard === 'number' && lastCard >= 0 ? lastCard : 0,
   }
 }
