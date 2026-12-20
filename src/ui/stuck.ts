@@ -8,7 +8,8 @@ const PROBE_SEEDS = [1, 2, 3] as const
 
 /**
  * Asks the core whether the board left can be re-dealt winnably. A few fixed seeds keep this pure and
- * bounded; noShuffle means none of them found a deal, not a proof that none exists.
+ * bounded; noShuffle means none of them found a deal, not a proof that none exists. `reshuffle` is the
+ * core's shuffle, passed in for tests.
  */
-export const stuckSheetFor = (game: GameState): StuckSheet =>
-  PROBE_SEEDS.some((seed) => shuffle(game, seededRng(seed)).result === 'shuffled') ? 'shuffle' : 'noShuffle'
+export const stuckSheetFor = (game: GameState, reshuffle: typeof shuffle = shuffle): StuckSheet =>
+  PROBE_SEEDS.some((seed) => reshuffle(game, seededRng(seed)).result === 'shuffled') ? 'shuffle' : 'noShuffle'
