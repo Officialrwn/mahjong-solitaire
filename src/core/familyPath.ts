@@ -21,3 +21,18 @@ export function urlUnder(path: string, rest: string, flags = ''): RegExp {
   const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(`^https?://[^/]+${escaped}${rest}(\\?.*)?$`, flags)
 }
+
+/**
+ * The folders that hold a family among `files` (paths under public/): family/, the FAMILY_PATH folder
+ * `family`, and any folder with a family.json ("./" for public/ itself). Sorted, no repeats.
+ */
+export function familyFoldersIn(files: readonly string[], family: string): string[] {
+  const found = new Set<string>()
+  for (const raw of files) {
+    const path = raw.replaceAll('\\', '/')
+    const slash = path.lastIndexOf('/')
+    if (path.slice(slash + 1) === 'family.json') found.add(slash < 0 ? './' : path.slice(0, slash + 1))
+    for (const root of [DEFAULT_FAMILY_PATH, family]) if (path.startsWith(root)) found.add(root)
+  }
+  return [...found].sort()
+}

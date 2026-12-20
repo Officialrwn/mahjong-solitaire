@@ -73,7 +73,7 @@ At most 50 people. A person with a bad `id` or `name` is left out; an unknown `r
 
 ### Hosting and privacy
 
-- **Keep it out of git.** `family/` and `public/family/` are in `.gitignore`; upload the folder to the server on its own. The build never contains it.
+- **Keep it out of git.** `family/` and `public/family/` are in `.gitignore`; upload the folder to the server on its own. The build never contains it: `npm run build` stops with an error when `public/` holds a family folder (`public/family/`, the `FAMILY_PATH` folder or any folder with a `family.json`), so a test copy kept there for `npm run dev` cannot be shipped.
 - **The folder's name** comes from `FAMILY_PATH` at build time (default `family/`, relative to the base path). The photos are reachable by anyone who knows the address, so use a long random name, and serve the folder without directory listings:
 
   ```sh

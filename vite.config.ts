@@ -3,6 +3,7 @@ import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { familyFolder, urlUnder } from './src/core/familyPath.ts'
+import { noFamilyInBuild } from './scripts/no-family-in-build.mjs'
 
 const FELT = '#1f5a45'
 const BAR = '#173f31'
@@ -19,6 +20,7 @@ export default defineConfig(({ mode }) => {
     define: { __FAMILY_PATH__: JSON.stringify(family) },
     plugins: [
       react(),
+      noFamilyInBuild(family),
       VitePWA({
         registerType: 'autoUpdate',
         // The icons are already in globPatterns; listing them again would duplicate precache entries.
@@ -60,6 +62,6 @@ export default defineConfig(({ mode }) => {
     ],
     server: { host: '127.0.0.1', port: 5173, strictPort: true },
     preview: { host: '127.0.0.1', port: 4173, strictPort: true },
-    test: { include: ['src/**/*.test.ts'] },
+    test: { include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'] },
   }
 })
