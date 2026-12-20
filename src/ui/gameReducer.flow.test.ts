@@ -25,15 +25,34 @@ describe('stuck sheet', () => {
     expect(liveTiles(undone.game)).toHaveLength(4)
   })
 
-  it('closes after a successful shuffle, and the Shuffle button opens it when the core cannot shuffle', () => {
+  it('closes after a successful shuffle', () => {
     const stuck = matchFree(initUi(TEST_BOARDS.stuck(), 0), freePairIds)
     expect(gameReducer(stuck, { type: 'shuffle', seed: 4 }).stuck).toBeNull()
+  })
+
+  it('a Shuffle the core refuses on a board with a free pair raises a toast, not the sheet', () => {
     const start = initUi(TEST_BOARDS.noShuffle(), 0)
     expect(status(start.game)).toBe('playing')
     const pressed = gameReducer(start, { type: 'shuffle', seed: 4 })
-    expect(pressed.stuck).toBe('noShuffle')
+    expect(pressed.stuck).toBeNull()
     expect(pressed.game).toBe(start.game)
-    expect(pressed.toast).toBeNull()
+    expect(pressed.toast).toEqual({ key: 'cantShuffle', seq: 1 })
+  })
+
+  it('a Shuffle the core refuses on a stuck board shows the noShuffle sheet', () => {
+    const ui = matchFree(initUi(TEST_BOARDS.noShuffle(), 0), [2, 3])
+    expect(status(ui.game)).toBe('stuck')
+    const pressed = gameReducer({ ...ui, stuck: 'shuffle' }, { type: 'shuffle', seed: 4 })
+    expect(pressed.stuck).toBe('noShuffle')
+  })
+
+  it('undoing a shuffle back onto a stuck board brings the sheet back', () => {
+    const stuck = matchFree(initUi(TEST_BOARDS.stuck(), 0), freePairIds)
+    const shuffled = gameReducer(stuck, { type: 'shuffle', seed: 4 })
+    expect(shuffled.stuck).toBeNull()
+    const undone = gameReducer(shuffled, { type: 'undo', now: 0 })
+    expect(status(undone.game)).toBe('stuck')
+    expect(undone.stuck).toBe('shuffle')
   })
 
   it('stays closed while pairs remain', () => {
@@ -74,5 +93,31 @@ describe('clock', () => {
     expect(readClock(won.clock, 99_000)).toBe(5000)
     const back = gameReducer(won, { type: 'undo', now: 10_000 })
     expect(readClock(back.clock, 11_000)).toBe(6000)
+  })
+
+  it('pauses while paused (a sheet open or the page hidden) and resumes after', () => {
+    const start = initUi(TEST_BOARDS.stuck(), 0)
+    const paused = gameReducer(start, { type: 'pause', paused: true, now: 3000 })
+    expect(paused.clock.since).toBeNull()
+    expect(readClock(paused.clock, 60_000)).toBe(3000)
+    const back = gameReducer(paused, { type: 'pause', paused: false, now: 60_000 })
+    expect(readClock(back.clock, 61_000)).toBe(4000)
+    expect(gameReducer(back, { type: 'pause', paused: false, now: 62_000 })).toBe(back)
+  })
+
+  it('a restart or new game while paused starts at 0:00 and stays paused until resumed', () => {
+    const paused = gameReducer(initUi(TEST_BOARDS.stuck(), 0), { type: 'pause', paused: true, now: 3000 })
+    const again = gameReducer(paused, { type: 'restart', now: 5000 })
+    expect(readClock(again.clock, 9000)).toBe(0)
+    const fresh = gameReducer(paused, { type: 'newGame', layout: 'easy', seed: 1, now: 5000 })
+    expect(readClock(fresh.clock, 9000)).toBe(0)
+    expect(readClock(gameReducer(fresh, { type: 'pause', paused: false, now: 9000 }).clock, 10_000)).toBe(1000)
+  })
+
+  it('an undo while paused does not restart the clock', () => {
+    const stuck = matchFree(initUi(TEST_BOARDS.noShuffle(), 0), [2, 3], 1000)
+    const paused = gameReducer(stuck, { type: 'pause', paused: true, now: 2000 })
+    const undone = gameReducer(paused, { type: 'undo', now: 5000 })
+    expect(readClock(undone.clock, 9000)).toBe(2000)
   })
 })

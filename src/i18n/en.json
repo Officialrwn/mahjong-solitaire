@@ -17,6 +17,7 @@
   "noHint": "No pairs left to show.",
   "undoEmpty": "Nothing to undo yet.",
   "shuffled": "Tiles shuffled. This board can still be won.",
+  "cantShuffle": "Shuffling can't help this board.",
   "win": "You win!",
   "winSub": "The board is clear.",
   "layout": "Layout",

@@ -18,6 +18,8 @@ export type GameAction =
   | { readonly type: 'leftDone'; readonly seq: number }
   | { readonly type: 'newGame'; readonly layout: LayoutId; readonly seed: number; readonly now: number }
   | { readonly type: 'restart'; readonly now: number }
+  /** A sheet or the win card opened or closed, or the page was hidden or shown. */
+  | { readonly type: 'pause'; readonly paused: boolean; readonly now: number }
 
 /** Something the board shows once: a toast, a shake, the match animation and click. */
 export type GameEvent =
@@ -27,6 +29,7 @@ export type GameEvent =
   | { readonly kind: 'noHint' }
   | { readonly kind: 'undoEmpty' }
   | { readonly kind: 'shuffled' }
+  | { readonly kind: 'cantShuffle' }
 
 export interface UiState {
   readonly game: GameState
@@ -43,6 +46,8 @@ export interface UiState {
   readonly stuck: StuckSheet | null
   /** Play time of this game. */
   readonly clock: Clock
+  /** The clock is held: a sheet is open or the page is hidden. */
+  readonly paused: boolean
 }
 
 export const TOASTS: Readonly<Partial<Record<GameEvent['kind'], StringKey>>> = {
@@ -51,10 +56,11 @@ export const TOASTS: Readonly<Partial<Record<GameEvent['kind'], StringKey>>> = {
   noHint: 'noHint',
   undoEmpty: 'undoEmpty',
   shuffled: 'shuffled',
+  cantShuffle: 'cantShuffle',
 }
 
 export const initUi = (game: GameState, now: number): UiState => ({
-  game, event: null, seq: 0, toast: null, leaving: [], hintSeq: 0, stuck: null, clock: startClock(now),
+  game, event: null, seq: 0, toast: null, leaving: [], hintSeq: 0, stuck: null, clock: startClock(now), paused: false,
 })
 
 function tapEvent(result: TapResult, id: number, selected: number | null): GameEvent | null {
@@ -85,19 +91,20 @@ function step(game: GameState, action: GameAction): Step {
     }
     case 'undo': {
       const out = undo(game)
-      return out.result === 'nothingToUndo' ? { game, event: { kind: 'undoEmpty' } } : { game: out.state, event: null, stuck: null }
+      if (out.result === 'nothingToUndo') return { game, event: { kind: 'undoEmpty' } }
+      return { game: out.state, event: null, stuck: status(out.state) === 'stuck' ? stuckSheetFor(out.state) : null }
     }
     case 'shuffle': {
       const out = shuffle(game, seededRng(action.seed))
-      return out.result === 'shuffled'
-        ? { game: out.state, event: { kind: 'shuffled' }, stuck: null }
-        : { game, event: null, stuck: 'noShuffle' }
+      if (out.result === 'shuffled') return { game: out.state, event: { kind: 'shuffled' }, stuck: null }
+      return status(game) === 'stuck' ? { game, event: null, stuck: 'noShuffle' } : { game, event: { kind: 'cantShuffle' } }
     }
     case 'clearHint':
       return { game: clearHint(game), event: null }
     case 'leftDone':
     case 'newGame':
     case 'restart':
+    case 'pause':
       return { game, event: null }
   }
 }
@@ -116,7 +123,7 @@ function withEvent(ui: UiState, game: GameState, event: GameEvent): UiState {
 }
 
 /** A fresh game: keeps seq counting up so a match timer still running from the old game can't clear a new pair. */
-const fresh = (ui: UiState, game: GameState, now: number): UiState => ({ ...initUi(game, now), seq: ui.seq })
+const fresh = (ui: UiState, game: GameState, now: number): UiState => ({ ...initUi(game, now), seq: ui.seq, paused: ui.paused })
 
 function applyStep(ui: UiState, action: GameAction): UiState {
   const { game, event, stuck } = step(ui.game, action)
@@ -124,16 +131,24 @@ function applyStep(ui: UiState, action: GameAction): UiState {
   return stuck === undefined || stuck === next.stuck ? next : { ...next, stuck }
 }
 
-/** Applies an action through the core; keeps the previous event when the action raises none. */
-export function gameReducer(ui: UiState, action: GameAction): UiState {
+function reduce(ui: UiState, action: GameAction): UiState {
   if (action.type === 'newGame') return fresh(ui, newGame(action.layout, seededRng(action.seed)), action.now)
   if (action.type === 'restart') return fresh(ui, restart(ui.game), action.now)
   if (action.type === 'leftDone') return { ...ui, leaving: ui.leaving.filter((l) => l.seq !== action.seq) }
+  if (action.type === 'pause') return ui.paused === action.paused ? ui : { ...ui, paused: action.paused }
   const next = applyStep(ui, action)
   if (action.type === 'hint' && next.game.hint.length > 0) return { ...next, hintSeq: ui.hintSeq + 1 }
-  if (action.type === 'tap' || action.type === 'undo') {
-    const clock = syncClock(next.clock, status(next.game) === 'won', action.now)
-    return clock === next.clock ? next : { ...next, clock }
-  }
   return next
+}
+
+/** Runs the clock only while the game is in progress and not paused. */
+function withClock(ui: UiState, now: number): UiState {
+  const clock = syncClock(ui.clock, ui.paused || status(ui.game) === 'won', now)
+  return clock === ui.clock ? ui : { ...ui, clock }
+}
+
+/** Applies an action through the core; keeps the previous event when the action raises none. */
+export function gameReducer(ui: UiState, action: GameAction): UiState {
+  const next = reduce(ui, action)
+  return 'now' in action ? withClock(next, action.now) : next
 }

@@ -31,4 +31,12 @@ describe('clock', () => {
     const running = startClock(0)
     expect(syncClock(running, false, 5)).toBe(running)
   })
+
+  it('banks time across pauses and counts none while stopped', () => {
+    let c = startClock(0)
+    c = syncClock(c, true, 2000)
+    c = syncClock(c, true, 50_000)
+    c = syncClock(c, false, 50_000)
+    expect(readClock(c, 51_000)).toBe(3000)
+  })
 })

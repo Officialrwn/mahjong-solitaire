@@ -12,8 +12,8 @@ export const stopClock = (c: Clock, now: number): Clock => (c.since === null ? c
 
 export const resumeClock = (c: Clock, now: number): Clock => (c.since === null ? { base: c.base, since: now } : c)
 
-/** Runs the clock only while the game is in progress (stopped once the board is clear). */
-export const syncClock = (c: Clock, won: boolean, now: number): Clock => (won ? stopClock(c, now) : resumeClock(c, now))
+/** Holds the clock while `stop` (the board is clear, a sheet is open, the page is hidden), else runs it. */
+export const syncClock = (c: Clock, stop: boolean, now: number): Clock => (stop ? stopClock(c, now) : resumeClock(c, now))
 
 /** Elapsed time as m:ss (minutes keep counting past 59). */
 export function formatClock(ms: number): string {

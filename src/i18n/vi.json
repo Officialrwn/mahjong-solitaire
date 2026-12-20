@@ -16,6 +16,7 @@
   "noHint": "Không còn cặp nào để gợi ý.",
   "undoEmpty": "Chưa có gì để hoàn tác.",
   "shuffled": "Đã xáo bài. Ván này vẫn có thể thắng.",
+  "cantShuffle": "Xáo bài không giúp được ván này.",
   "win": "Bạn đã thắng!",
   "winSub": "Bàn đã được dọn sạch.",
   "layout": "Kiểu bàn",

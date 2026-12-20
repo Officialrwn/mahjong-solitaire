@@ -98,6 +98,6 @@ describe('gameReducer', () => {
   })
 
   it('has a toast string for every event but the match', () => {
-    expect(Object.keys(TOASTS).sort()).toEqual(['blocked', 'mismatch', 'noHint', 'shuffled', 'undoEmpty'])
+    expect(Object.keys(TOASTS).sort()).toEqual(['blocked', 'cantShuffle', 'mismatch', 'noHint', 'shuffled', 'undoEmpty'])
   })
 })
