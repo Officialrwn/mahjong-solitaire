@@ -18,20 +18,22 @@ describe('stuck sheet', () => {
   })
 
   it('opens without Shuffle when no shuffle can help, and Undo closes it', () => {
-    const ui = matchFree(initUi(TEST_BOARDS.noShuffle(), 0), [4, 5])
+    const ui = matchFree(initUi(TEST_BOARDS.noShuffle(), 0), [2, 3])
     expect(ui.stuck).toBe('noShuffle')
     const undone = gameReducer(ui, { type: 'undo', now: 0 })
     expect(undone.stuck).toBeNull()
-    expect(liveTiles(undone.game)).toHaveLength(6)
+    expect(liveTiles(undone.game)).toHaveLength(4)
   })
 
   it('closes after a successful shuffle, and the Shuffle button opens it when the core cannot shuffle', () => {
     const stuck = matchFree(initUi(TEST_BOARDS.stuck(), 0), freePairIds)
     expect(gameReducer(stuck, { type: 'shuffle', seed: 4 }).stuck).toBeNull()
-    const blocked = matchFree(initUi(TEST_BOARDS.noShuffle(), 0), [4, 5])
-    const pressed = gameReducer({ ...blocked, stuck: null }, { type: 'shuffle', seed: 4 })
+    const start = initUi(TEST_BOARDS.noShuffle(), 0)
+    expect(status(start.game)).toBe('playing')
+    const pressed = gameReducer(start, { type: 'shuffle', seed: 4 })
     expect(pressed.stuck).toBe('noShuffle')
-    expect(pressed.toast).toBe(blocked.toast)
+    expect(pressed.game).toBe(start.game)
+    expect(pressed.toast).toBeNull()
   })
 
   it('stays closed while pairs remain', () => {

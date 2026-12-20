@@ -8,7 +8,8 @@ const freePair: Position[] = [{ x: 2, y: 4, layer: 0 }, { x: 10, y: 4, layer: 0 
 
 /**
  * Test hooks (`?board=`): small boards with one free pair whose match leaves no free pair.
- * `stuck` can then be shuffled; `noShuffle` cannot (a three-high stack next to one tile).
+ * `stuck` can then be shuffled. `noShuffle` (a three-high stack next to one tile) can never be
+ * shuffled, before or after the match: any re-deal is left with one free tile.
  */
 export const TEST_BOARDS = {
   stuck: (): GameState =>
@@ -18,7 +19,7 @@ export const TEST_BOARDS = {
       ['d5', 'd5', 'b3', 'b3', 'c7', 'c7', 'wE', 'wE', 'rG', 'rG'] satisfies Face[],
     ),
   noShuffle: (): GameState =>
-    createGame('easy', [...stack(0, 0, 3), ...stack(4, 0, 1), ...freePair], ['b4', 'c2', 'c2', 'b4', 'rG', 'rG'] satisfies Face[]),
+    createGame('easy', [...stack(0, 0, 3), ...stack(4, 0, 1)], ['c2', 'c2', 'b4', 'b4'] satisfies Face[]),
 } as const
 
 export type TestBoard = keyof typeof TEST_BOARDS

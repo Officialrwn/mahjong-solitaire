@@ -38,3 +38,31 @@ for (const size of SIZES) {
     })
   }
 }
+
+const SHEETS: readonly [string, (page: import('@playwright/test').Page) => Promise<void>][] = [
+  ['menu', async (page) => { await page.locator('.tbtn').first().tap() }],
+  ['settings', async (page) => { await page.locator('.tbtn').first().tap(); await page.locator('.sheet .btn').nth(2).tap() }],
+  ['new game', async (page) => { await page.locator('.tbtn').first().tap(); await page.locator('.sheet .btn').first().tap() }],
+]
+
+for (const size of SIZES) {
+  for (const [name, open] of SHEETS) {
+    test(`the ${name} sheet at ${size.width}×${size.height} keeps the page from scrolling`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await page.goto('/?layout=turtle&seed=7&lang=vi')
+      await open(page)
+      await expect(page.getByRole('dialog')).toBeVisible()
+      const fits = await page.evaluate(`(() => {
+        const s = document.scrollingElement
+        return s.scrollHeight <= innerHeight && s.scrollWidth <= innerWidth
+      })()`)
+      expect(fits).toBe(true)
+      await page.evaluate('window.scrollTo(200, 400)')
+      expect(await page.evaluate('[scrollX, scrollY]')).toEqual([0, 0])
+      const box = await page.getByRole('dialog').boundingBox()
+      if (!box) throw new Error('no sheet')
+      expect(box.y).toBeGreaterThanOrEqual(0)
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height)
+    })
+  }
+}
