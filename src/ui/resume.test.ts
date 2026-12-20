@@ -64,13 +64,20 @@ describe('sameProgress', () => {
 })
 
 describe('writesOnHide', () => {
-  it('writes a deal nothing saved yet, or progress since load or the last write; never an idle tab', () => {
-    const g = newGame('easy', seededRng(2))
-    const ui = initUi(g, 0)
-    expect(writesOnHide(null, g)).toBe(true)
-    expect(writesOnHide(g, g)).toBe(false)
-    expect(writesOnHide(g, run(ui, { type: 'tap', id: 0, now: 0 }).game)).toBe(false)
-    expect(writesOnHide(g, run(ui, { type: 'hint' }).game)).toBe(true)
+  it('writes only over what this window last wrote, or over the save it found when dealing anew', () => {
+    const mine = '{"v":1,"mine":true}'
+    const theirs = '{"v":1,"theirs":true}'
+    expect(writesOnHide(mine, mine)).toBe(true)
+    expect(writesOnHide(theirs, mine)).toBe(false)
+    expect(writesOnHide(null, mine)).toBe(false)
+    expect(writesOnHide(null, null)).toBe(true)
+    expect(writesOnHide(theirs, null)).toBe(false)
+    expect(writesOnHide('{broken', '{broken')).toBe(true)
+  })
+
+  it('never writes for a window that has not written and did not deal anew (resumed, or a test address)', () => {
+    expect(writesOnHide(null, undefined)).toBe(false)
+    expect(writesOnHide('{"v":1}', undefined)).toBe(false)
   })
 })
 

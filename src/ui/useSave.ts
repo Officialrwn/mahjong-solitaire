@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { GameState } from '../core/game.ts'
-import { saveGame, saveSettings, type KeyValueStore } from '../storage.ts'
+import { readGameText, saveGame, saveSettings, type KeyValueStore } from '../storage.ts'
 import { readClock, type Clock } from './clock.ts'
 import type { Settings } from './settings.ts'
 
@@ -9,34 +9,35 @@ export const sameProgress = (a: GameState, b: GameState): boolean =>
   a.layout === b.layout && a.tiles === b.tiles && a.history === b.history && a.hintsUsed === b.hintsUsed && a.undosUsed === b.undosUsed
 
 /**
- * Whether hiding the page writes the game: only a deal nothing saved yet (`hidden` null) or progress
- * this tab made since it loaded or last wrote on hide. An idle tab never writes, so it can't
- * overwrite a newer save from another tab.
+ * Whether hiding the page writes the game: only if the stored save is still `mine`, the text this
+ * window last wrote (or, for a new deal it has not written yet, what was stored when it dealt).
+ * `mine` undefined: a resumed or test-address game this window has not written, which never writes
+ * on hide. Anything else stored means another window has saved since, so this one leaves it.
  */
-export const writesOnHide = (hidden: GameState | null, game: GameState): boolean => hidden === null || !sameProgress(hidden, game)
+export const writesOnHide = (stored: string | null, mine: string | null | undefined): boolean => mine !== undefined && stored === mine
 
 /**
  * Saves the game after every change of position or counters, and when the page is hidden or left
- * (iOS can end a Home Screen app without warning) if this tab has progress of its own.
+ * (iOS can end a Home Screen app without warning) unless another window has saved since.
  * `dealtNew`: the game at launch is a new deal, not a saved game or one from a test address
  * (which is not saved until a move, so it doesn't replace the saved game).
  */
 export function useSaveGame(store: KeyValueStore, game: GameState, clock: Clock, now: () => number, dealtNew: boolean) {
   const latest = useRef({ game, clock })
   const saved = useRef(game)
-  const hidden = useRef(dealtNew ? null : game)
+  const [atLaunch] = useState(() => (dealtNew ? readGameText(store) : undefined))
+  const mine = useRef(atLaunch)
   useEffect(() => {
     latest.current = { game, clock }
     if (sameProgress(game, saved.current)) return
     saved.current = game
-    saveGame(store, { game, elapsedMs: readClock(clock, now()) })
+    mine.current = saveGame(store, { game, elapsedMs: readClock(clock, now()) })
   }, [store, game, clock, now])
   useEffect(() => {
     const save = () => {
       const { game: g, clock: c } = latest.current
-      if (!writesOnHide(hidden.current, g)) return
-      hidden.current = g
-      saveGame(store, { game: g, elapsedMs: readClock(c, now()) })
+      if (!writesOnHide(readGameText(store), mine.current)) return
+      mine.current = saveGame(store, { game: g, elapsedMs: readClock(c, now()) })
     }
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') save()
