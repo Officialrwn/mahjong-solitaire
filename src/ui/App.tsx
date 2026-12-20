@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { liveTiles, pairsLeft, status } from '../core/game.ts'
 import { useT } from '../i18n/index.ts'
 import { Board } from './Board.tsx'
-import { formatClock, readClock } from './clock.ts'
 import { LAYOUT_TEXT } from './layoutText.ts'
 import type { StartOptions } from './options.ts'
 import { settingsReducer, type Settings } from './settings.ts'
@@ -14,7 +13,9 @@ import { StatusBar } from './StatusBar.tsx'
 import { Toast } from './Toast.tsx'
 import { ToolBar } from './ToolBar.tsx'
 import { useGame } from './useGame.ts'
-import { useNow } from './useNow.ts'
+import { useOpener } from './useOpener.ts'
+import { usePageHidden } from './usePageHidden.ts'
+import { useQuiet } from './useQuiet.ts'
 import { WinCard } from './WinCard.tsx'
 
 interface Props {
@@ -57,9 +58,14 @@ export function App({ options, settings: initialSettings, sound, now }: Props) {
   const settled = ui.leaving.length === 0
   const won = left === 0 && settled
   const stuck = sheet === null && settled ? ui.stuck : null
-  const tick = useNow(settings.timer && ui.clock.since !== null, now)
-  const time = settings.timer ? formatClock(readClock(ui.clock, tick)) : null
+  const clock = settings.timer ? ui.clock : null
   const covered = sheet !== null || stuck !== null
+  const hidden = usePageHidden()
+  const paused = covered || hidden
+  const { pause } = game
+  useEffect(() => pause(paused), [pause, paused])
+  const remember = useOpener(sheet !== null)
+  const quiet = useQuiet(covered || won)
   const close = () => setSheet(null)
   const restart = () => {
     game.restart()
@@ -74,8 +80,8 @@ export function App({ options, settings: initialSettings, sound, now }: Props) {
       onPointerUp={sound.unlock}
       onClick={sound.unlock}
     >
-      <main className="main" inert={covered}>
-        <StatusBar layout={ui.game.layout} tilesLeft={left} pairs={pairsLeft(ui.game)} status={status(ui.game)} time={time} />
+      <main className={quiet ? 'main quiet' : 'main'} inert={covered}>
+        <StatusBar layout={ui.game.layout} tilesLeft={left} pairs={pairsLeft(ui.game)} status={status(ui.game)} clock={clock} now={now} />
         <Board
           game={ui.game}
           event={ui.event}
@@ -91,9 +97,13 @@ export function App({ options, settings: initialSettings, sound, now }: Props) {
               tiles={ui.game.tiles.length}
               hintsUsed={ui.game.hintsUsed}
               undosUsed={ui.game.undosUsed}
-              time={time}
+              clock={clock}
+              now={now}
               onAgain={() => game.newGame(ui.game.layout)}
-              onChoose={() => setSheet('newGame')}
+              onChoose={(e) => {
+                remember(e)
+                setSheet('newGame')
+              }}
             />
           )}
         </Board>
@@ -103,7 +113,10 @@ export function App({ options, settings: initialSettings, sound, now }: Props) {
         canHint={left > 0}
         canUndo={ui.game.history.length > 0}
         canShuffle={left >= 2}
-        onMenu={() => setSheet('menu')}
+        onMenu={(e) => {
+          remember(e)
+          setSheet('menu')
+        }}
         onHint={game.hint}
         onUndo={game.undo}
         onShuffle={game.shuffle}

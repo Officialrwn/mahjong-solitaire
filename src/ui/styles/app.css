@@ -52,6 +52,11 @@ button {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
+/* Just after a sheet or the win card closes: a second tap of a double tap must not reach a tile. */
+.main.quiet {
+  pointer-events: none;
+}
+
 /* ---------- status ---------- */
 .status {
   display: flex;

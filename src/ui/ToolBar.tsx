@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import { ToolButton } from './ToolButton.tsx'
 import { useT } from '../i18n/index.ts'
 
@@ -7,7 +8,7 @@ interface Props {
   readonly canHint: boolean
   readonly canUndo: boolean
   readonly canShuffle: boolean
-  readonly onMenu: () => void
+  readonly onMenu: (e: MouseEvent<HTMLButtonElement>) => void
   readonly onHint: () => void
   readonly onUndo: () => void
   readonly onShuffle: () => void

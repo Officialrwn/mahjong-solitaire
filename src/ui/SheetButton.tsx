@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import { Icon, type IconName } from './icons.tsx'
 
 interface Props {
@@ -5,7 +6,7 @@ interface Props {
   readonly icon?: IconName
   readonly kind?: 'primary' | 'quiet'
   readonly disabled?: boolean
-  readonly onPress: () => void
+  readonly onPress: (e: MouseEvent<HTMLButtonElement>) => void
 }
 
 /** A full-width 62 px sheet button; one primary per sheet, quiet for Close-like actions. */

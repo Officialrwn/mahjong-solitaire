@@ -1,5 +1,7 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type MouseEvent } from 'react'
 import { useT, type StringKey } from '../i18n/index.ts'
+import type { Clock } from './clock.ts'
+import { PlayTime } from './PlayTime.tsx'
 import { SheetButton } from './SheetButton.tsx'
 
 interface Props {
@@ -7,14 +9,15 @@ interface Props {
   readonly tiles: number
   readonly hintsUsed: number
   readonly undosUsed: number
-  /** Play time as m:ss, or null when the timer is off. */
-  readonly time: string | null
+  /** Play time, or null when the timer is off. */
+  readonly clock: Clock | null
+  readonly now: () => number
   readonly onAgain: () => void
-  readonly onChoose: () => void
+  readonly onChoose: (e: MouseEvent<HTMLButtonElement>) => void
 }
 
 /** Shown on the table once the board is clear. No confetti. */
-export function WinCard({ layoutName, tiles, hintsUsed, undosUsed, time, onAgain, onChoose }: Props) {
+export function WinCard({ layoutName, tiles, hintsUsed, undosUsed, clock, now, onAgain, onChoose }: Props) {
   const t = useT()
   const titleId = useId()
   const again = useRef<HTMLDivElement>(null)
@@ -35,10 +38,12 @@ export function WinCard({ layoutName, tiles, hintsUsed, undosUsed, time, onAgain
           <dd>{hintsUsed}</dd>
           <dt>{t('undosUsed')}</dt>
           <dd>{undosUsed}</dd>
-          {time !== null && (
+          {clock !== null && (
             <>
               <dt>{t('time')}</dt>
-              <dd data-testid="win-time">{time}</dd>
+              <PlayTime clock={clock} now={now}>
+                {(time) => <dd data-testid="win-time">{time}</dd>}
+              </PlayTime>
             </>
           )}
         </dl>

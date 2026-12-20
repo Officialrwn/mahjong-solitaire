@@ -16,6 +16,8 @@ export interface GameControls {
   readonly shuffle: () => void
   readonly newGame: (layout: LayoutId) => void
   readonly restart: () => void
+  /** Holds or runs the play clock (a sheet is open, the page is hidden). */
+  readonly pause: (paused: boolean) => void
 }
 
 function firstGame({ layout, seed, board }: StartOptions): GameState {
@@ -71,6 +73,7 @@ export function useGame(options: StartOptions, now: () => number): [UiState, Gam
         shuffle: () => dispatch({ type: 'shuffle', seed: draw() }),
         newGame: (layout) => dispatch({ type: 'newGame', layout, seed: draw(), now: now() }),
         restart: () => dispatch({ type: 'restart', now: now() }),
+        pause: (paused) => dispatch({ type: 'pause', paused, now: now() }),
       }
     },
     [now],
