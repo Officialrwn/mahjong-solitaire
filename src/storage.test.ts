@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { newGame, shuffle } from './core/game.ts'
 import { seededRng } from './core/rng.ts'
 import {
-  GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, loadGame, loadSettings, memoryStore, saveGame, saveSettings,
+  GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, loadGame, loadSettings, memoryStore, readGameText, saveGame, saveSettings,
   type KeyValueStore,
 } from './storage.ts'
 import { DEFAULT_SETTINGS } from './ui/settings.ts'
@@ -24,6 +24,15 @@ describe('saved game', () => {
     saveGame(store, { game: g, elapsedMs: 4321.6 })
     expect(loadGame(store)).toEqual({ game: { ...g, selected: null, hint: [] }, elapsedMs: 4322 })
     expect(JSON.parse(store.getItem(GAME_KEY) ?? '')).toMatchObject({ v: 1 })
+  })
+
+  it('returns the text it stored, or null when the store refuses it', () => {
+    const store = memoryStore()
+    const text = saveGame(store, { game: game(), elapsedMs: 5 })
+    expect(text).toBe(store.getItem(GAME_KEY))
+    expect(saveGame(throwing, { game: game(), elapsedMs: 5 })).toBeNull()
+    expect(readGameText(store)).toBe(text)
+    expect(readGameText(throwing)).toBeNull()
   })
 
   it('is null when nothing is saved, the JSON is broken or cut off, or the version is unknown', () => {

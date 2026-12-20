@@ -18,20 +18,32 @@ export interface SavedGame {
   readonly elapsedMs: number
 }
 
+function readText(store: KeyValueStore, key: string): string | null {
+  try {
+    return store.getItem(key)
+  } catch {
+    return null
+  }
+}
+
 function readJson(store: KeyValueStore, key: string): unknown {
   try {
-    const raw = store.getItem(key)
+    const raw = readText(store, key)
     return raw === null || raw.length > MAX_SAVED_CHARS ? null : JSON.parse(raw)
   } catch {
     return null
   }
 }
 
-function writeJson(store: KeyValueStore, key: string, value: unknown): void {
+/** Writes the value as JSON and returns the text written, or null when the store refuses it. */
+function writeJson(store: KeyValueStore, key: string, value: unknown): string | null {
+  const text = JSON.stringify(value)
   try {
-    store.setItem(key, JSON.stringify(value))
+    store.setItem(key, text)
+    return text
   } catch {
     // Storage full or blocked (private mode): the game goes on unsaved.
+    return null
   }
 }
 
@@ -46,14 +58,20 @@ export function parseSavedGame(v: unknown): SavedGame | null {
 
 export const loadGame = (store: KeyValueStore): SavedGame | null => parseSavedGame(readJson(store, GAME_KEY))
 
-export function saveGame(store: KeyValueStore, { game, elapsedMs }: SavedGame): void {
+/** The saved game exactly as stored, to tell whether another window has saved since. */
+export const readGameText = (store: KeyValueStore): string | null => readText(store, GAME_KEY)
+
+/** Saves the game and returns the text written, or null when the store refuses it. */
+export function saveGame(store: KeyValueStore, { game, elapsedMs }: SavedGame): string | null {
   const kept: GameState = { ...game, selected: null, hint: [] }
-  writeJson(store, GAME_KEY, { v: VERSION, game: kept, elapsedMs: Math.max(0, Math.round(elapsedMs)) })
+  return writeJson(store, GAME_KEY, { v: VERSION, game: kept, elapsedMs: Math.max(0, Math.round(elapsedMs)) })
 }
 
 export const loadSettings = (store: KeyValueStore): Settings => parseSettings(body(readJson(store, SETTINGS_KEY), 'settings')) ?? DEFAULT_SETTINGS
 
-export const saveSettings = (store: KeyValueStore, settings: Settings): void => writeJson(store, SETTINGS_KEY, { v: VERSION, settings })
+export function saveSettings(store: KeyValueStore, settings: Settings): void {
+  writeJson(store, SETTINGS_KEY, { v: VERSION, settings })
+}
 
 /** A store that lives only as long as the page (tests, and a browser that blocks localStorage). */
 export function memoryStore(): KeyValueStore {
