@@ -40,14 +40,39 @@ export function nextPerson(rotation: Rotation, ids: readonly string[], rng: Rng)
 /** The family part of what is saved: the rotation, and who has had a card in the game in progress. */
 export interface CardProgress {
   readonly rotation: Rotation
-  /** Ids shown in this game, in order, without repeats (for the win card). */
+  /** The game `met` belongs to (gameKey), so a saved list never shows on another game's win card. */
+  readonly game: string
+  /** Ids shown in that game, in order, without repeats (for the win card). */
   readonly met: readonly string[]
 }
 
-export const EMPTY_PROGRESS: CardProgress = { rotation: EMPTY_ROTATION, met: [] }
+export const EMPTY_PROGRESS: CardProgress = { rotation: EMPTY_ROTATION, game: '', met: [] }
+
+/** A short fingerprint of a deal (FNV-1a of its layout and first faces). */
+export function gameKey(layout: string, faces: readonly string[]): string {
+  let h = 0x811c9dc5
+  for (const ch of `${layout}:${faces.join(',')}`) h = Math.imul(h ^ (ch.codePointAt(0) ?? 0), 0x01000193) >>> 0
+  return `${layout}-${h.toString(36)}`
+}
+
+/** This game's people: the saved list when it belongs to this deal, else none. */
+export const metFor = (progress: CardProgress, game: string): readonly string[] => (progress.game === game ? progress.met : [])
 
 /** Adds a person to this game's list, once. */
 export const addMet = (met: readonly string[], id: string): readonly string[] => (met.includes(id) ? met : [...met, id])
+
+/**
+ * After a match: whether it brings a card, who, and the progress after it (rotation moved on, the
+ * person added to this game's list). Null for no card. `game` is this deal's gameKey.
+ */
+export function cardOnMatch(
+  progress: CardProgress, game: string, ids: readonly string[], matchNumber: number, pairsLeft: number, rng: Rng,
+): { id: string; progress: CardProgress } | null {
+  if (!isCardMatch(matchNumber, pairsLeft)) return null
+  const next = nextPerson(progress.rotation, ids, rng)
+  if (!next) return null
+  return { id: next.id, progress: { rotation: next.rotation, game, met: addMet(metFor(progress, game), next.id) } }
+}
 
 /** Up to MAX_PEOPLE distinct id-like strings, or none for any other shape. */
 function idList(v: unknown): string[] {
@@ -60,5 +85,10 @@ function idList(v: unknown): string[] {
 export function parseProgress(v: unknown): CardProgress {
   if (!isRecord(v)) return EMPTY_PROGRESS
   const rotation = field(v, 'rotation')
-  return { rotation: { shown: isRecord(rotation) ? idList(field(rotation, 'shown')) : [] }, met: idList(field(v, 'met')) }
+  const game = field(v, 'game')
+  return {
+    rotation: { shown: isRecord(rotation) ? idList(field(rotation, 'shown')) : [] },
+    game: typeof game === 'string' && game.length <= 64 ? game : '',
+    met: idList(field(v, 'met')),
+  }
 }

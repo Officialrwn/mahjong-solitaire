@@ -103,7 +103,7 @@ describe('family card progress', () => {
   it('round-trips the rotation and this game\'s people, versioned', () => {
     const store = memoryStore()
     expect(loadCardProgress(store)).toEqual(EMPTY_PROGRESS)
-    const cards = { rotation: { shown: ['minh', 'lan'] }, met: ['lan'] }
+    const cards = { rotation: { shown: ['minh', 'lan'] }, game: 'easy-abc', met: ['lan'] }
     saveCardProgress(store, cards)
     expect(loadCardProgress(store)).toEqual(cards)
     expect(JSON.parse(store.getItem(CARDS_KEY) ?? '')).toEqual({ v: 1, cards })
