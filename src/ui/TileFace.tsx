@@ -1,10 +1,11 @@
 import type { Face } from '../core/tiles.ts'
 import { faceArt } from './tileArt.tsx'
 import { cornerIndex } from './faceText.ts'
+import type { Translate } from '../i18n/index.ts'
 
 /** The SVG face of a tile: art plus corner index; large numbers make the index 24 px bold and shrink the art. */
-export function TileFace({ face, bigNumbers }: { face: Face; bigNumbers: boolean }) {
-  const index = cornerIndex(face)
+export function TileFace({ face, bigNumbers, t }: { face: Face; bigNumbers: boolean; t: Translate }) {
+  const index = cornerIndex(face, t)
   const big = bigNumbers && index !== ''
   return (
     <svg viewBox="0 0 60 80" aria-hidden="true">

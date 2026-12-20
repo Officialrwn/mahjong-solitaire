@@ -1,31 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { hintPair, playHintedPair, playToWin, status, tileById, tool } from './helpers.ts'
 
 const SEED = 7
-const status = (page: Page) => page.getByTestId('status')
-const tool = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
-const tileById = (page: Page, id: string) => page.locator(`.tile[data-id="${id}"]`)
-
-async function tilesLeft(page: Page): Promise<number> {
-  const m = /(\d+) tiles left/.exec(await status(page).innerText())
-  return m ? Number(m[1]) : 0
-}
-
-/** Shows a hint and returns the two ids it rings. */
-async function hintPair(page: Page): Promise<[string, string]> {
-  await tool(page, 'Hint').tap()
-  const ringed = page.locator('.tile.hint')
-  await expect(ringed).toHaveCount(2)
-  const [a, b] = await ringed.evaluateAll((els) => els.map((el) => el.getAttribute('data-id') ?? ''))
-  return [a ?? '', b ?? '']
-}
-
-async function playHintedPair(page: Page) {
-  const before = await tilesLeft(page)
-  const [a, b] = await hintPair(page)
-  await tileById(page, a).tap()
-  await tileById(page, b).tap()
-  await expect(status(page)).not.toContainText(`${before} tiles left`)
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/?layout=easy&seed=${SEED}`)
@@ -33,10 +9,8 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('plays a whole Easy game by tapping hinted pairs until the win shows', async ({ page }) => {
-  for (let turn = 0; turn < 60 && (await status(page).getAttribute('data-state')) !== 'won'; turn++) {
-    if ((await status(page).getAttribute('data-state')) === 'stuck') await tool(page, 'Shuffle').tap()
-    else await playHintedPair(page)
-  }
+  test.slow()
+  await playToWin(page)
   await expect(status(page)).toHaveAttribute('data-state', 'won')
   await expect(status(page)).toContainText('You win!')
   await expect(page.locator('.tile')).toHaveCount(0)

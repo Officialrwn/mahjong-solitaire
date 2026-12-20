@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useT } from '../i18n/index.ts'
 import { boardView, type BoardInput } from './boardView.ts'
 import { fitBoard, tileRect, type Area, type BoardGeometry } from './sizing.ts'
 import type { GameEvent } from './gameReducer.ts'
@@ -15,6 +16,8 @@ interface Props {
   readonly highlightFree: boolean
   readonly bigNumbers: boolean
   readonly onTap: (id: number) => void
+  /** Shown over the table, such as the win card. */
+  readonly children?: ReactNode
 }
 
 /** Measures its box and recomputes on resize or rotation. */
@@ -37,7 +40,8 @@ function boardStyle(g: BoardGeometry): CSSProperties & { '--s': string } {
   return { left: g.left, top: g.top, width: g.width, height: g.height, '--s': `${g.side}px` }
 }
 
-export function Board({ game, event, seq, leaving, highlightFree, bigNumbers, onTap }: Props) {
+export function Board({ game, event, seq, leaving, highlightFree, bigNumbers, onTap, children }: Props) {
+  const t = useT()
   const [ref, area] = useArea()
   const geom = area && game.tiles.length > 0 ? fitBoard(game.tiles, area) : null
   const shakeId = event?.kind === 'blocked' ? event.id : null
@@ -55,10 +59,12 @@ export function Board({ game, event, seq, leaving, highlightFree, bigNumbers, on
               bigNumbers={bigNumbers}
               shake={shakeId === view.tile.id ? (seq % 2 ? 'a' : 'b') : null}
               onTap={onTap}
+              t={t}
             />
           ))}
         </div>
       )}
+      {children}
     </div>
   )
 }
