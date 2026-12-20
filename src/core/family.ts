@@ -31,6 +31,8 @@ export interface ParsedFamily {
 }
 
 export const FAMILY_VERSION = 1
+/** A family.json is a few KB; anything far bigger is not one and is not parsed. */
+export const MAX_FAMILY_CHARS = 200_000
 export const MAX_PEOPLE = 50
 export const MAX_NAME = 40
 export const MAX_LABEL = 60
