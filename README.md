@@ -10,10 +10,14 @@ Single-player mahjong solitaire for the iPhone (Safari and Home Screen), in Engl
 | `npm run build` | Type-check and build to `dist/` (with the service worker and web manifest) |
 | `npm run preview` | Serve `dist/` at http://127.0.0.1:4173 |
 | `npm test` | Unit tests (Vitest) |
-| `npm run e2e` | End-to-end tests on Chromium with iPhone viewports (builds and previews first) |
+| `npm run e2e` | End-to-end tests on Chromium with iPhone viewports (builds and previews first: the default build on port 4173, and a family-on build in `dist-family/` on 4174 for the family tests) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `node scripts/render-icons.mjs` | Render `public/icon.svg` to the PNG icons (after changing the SVG) |
 | `npm run family:check <folder>` | Check a family folder before uploading it (see Family cards) |
+
+## Tile cards
+
+Every match brings a short card of the matched tile: the two tiles fly together and pop into one large tile with its name under it, in the current language ("3 Bamboo" / "3 Trúc"; dragons, flowers and seasons show their own name with the group under it). It takes 1.2 s and the board plays again as soon as the card fades. A tap anywhere skips it, and that tap does nothing else. With reduced motion (iOS Settings → Accessibility → Motion) nothing flies: the card fades in and out in the same 1.2 s. When the family feature is on, family cards come instead (below).
 
 ## Base path
 
@@ -29,13 +33,28 @@ The manifest's `start_url` and `scope` are relative, and the service worker regi
 
 `vite-plugin-pwa` precaches the hashed build files, fonts and icons. On each launch the browser checks for a new version; when one has installed it takes over and the page reloads once (the game is saved, so it resumes where it was). Old caches are removed. Serve `sw.js` without long-lived caching headers (`Cache-Control: no-cache`).
 
+## Publish on GitHub Pages
+
+`.github/workflows/pages.yml` runs on every push to `main` (and from the Actions tab, **Run workflow**): `npm ci`, lint, typecheck, unit tests, a build, then it publishes `dist/` to GitHub Pages. The e2e tests are not run there (they need browsers and are timing-sensitive); run `npm run e2e` before pushing. The family feature stays off in this build (no `FAMILY_PATH`): GitHub Pages is public.
+
+1. **Enable Pages:** in the repository, Settings → Pages → Build and deployment → Source: **GitHub Actions**. (Pages on a free account needs a public repository.)
+2. **Push to `main`.** The site is at `https://<user>.github.io/<repo>/`. The workflow builds with `BASE_PATH=/<repo>/` by default; the service worker and the manifest work under that sub-path.
+3. **Custom domain (optional):**
+   1. At your DNS provider, add a `CNAME` record from e.g. `mahjong.example.com` to `<user>.github.io`.
+   2. Settings → Pages → Custom domain: enter `mahjong.example.com` and save; once the DNS check passes, tick **Enforce HTTPS**.
+   3. Settings → Secrets and variables → Actions → Variables: add `BASE_PATH` with the value `/`, then run the workflow again (Actions → Pages → Run workflow). The game is now served from the root of your domain.
+
+   No `public/CNAME` file is needed: when Pages is published by a GitHub Actions workflow, the custom domain lives in the Pages settings and a `CNAME` file is ignored.
+
 ## Family cards
 
-Every 5th pair matched, and the last pair, the two tiles fly into a card with a family member's photo, name and relation; the win card lists everyone shown in that game. The family takes turns: nobody comes back until everyone has been shown, across games. The family is set up by you, not on the phone: Settings → Family only lists it. Without a family folder the game plays as before, with no cards.
+**Off unless the build sets `FAMILY_PATH`** (see The folder's name, below). Off, the game never asks for `family.json`, the service worker has no family route, Settings has no Family row, the win card has no "Today you matched", and every match brings a tile card. The GitHub Pages workflow never sets it.
+
+With it on, every 5th pair matched, and the last pair, the two tiles fly into a card with a family member's photo, name and relation; the win card lists everyone shown in that game. The family takes turns: nobody comes back until everyone has been shown, across games. The family is set up by you, not on the phone: Settings → Family only lists it. Without a family folder the game plays without cards.
 
 ### The folder
 
-Put a `family` folder next to the game on your server (beside `index.html`), with `family.json` and the photos:
+Build with `FAMILY_PATH` set to the folder's name (`FAMILY_PATH=family/ npm run build`, also for `npm run dev`), and put that folder next to the game on your server (beside `index.html`), with `family.json` and the photos:
 
 ```
 family/
@@ -74,7 +93,7 @@ At most 50 people. A person with a bad `id` or `name` is left out; an unknown `r
 ### Hosting and privacy
 
 - **Keep it out of git.** `family/` and `public/family/` are in `.gitignore`; upload the folder to the server on its own. The build never contains it: `npm run build` stops with an error when `public/` holds a family folder (`public/family/`, the `FAMILY_PATH` folder or any folder with a `family.json`), so a test copy kept there for `npm run dev` cannot be shipped.
-- **The folder's name** comes from `FAMILY_PATH` at build time (default `family/`, relative to the base path). The photos are reachable by anyone who knows the address, so use a long random name, and serve the folder without directory listings:
+- **The folder's name** comes from `FAMILY_PATH` at build time (relative to the base path); setting it is what turns the family feature on. The photos are reachable by anyone who knows the address, so use a long random name, and serve the folder without directory listings:
 
   ```sh
   FAMILY_PATH=family-8f3k2q9x7v/ npm run build
