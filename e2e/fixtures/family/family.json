@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "people": [
+    { "id": "minh", "name": "Minh", "relation": "son", "photo": "minh.png" },
+    { "id": "lan", "name": "Lan", "relation": "daughter", "photo": "lan.png" },
+    { "id": "bao", "name": "Bảo", "relation": "grandson", "parent": "minh", "photo": "bao.png" },
+    { "id": "an", "name": "An", "relation": "granddaughter", "parent": "lan", "photo": "an.png" },
+    { "id": "hoa", "name": "Hoa", "relation": "daughter-in-law", "partner": "minh", "photo": "hoa.png" },
+    { "id": "co-ba", "name": "Cô Ba", "relation": "other", "label": { "en": "Your niece", "vi": "Cháu gái" }, "photo": "coba.png" },
+    { "id": "tu", "name": "Tú", "relation": "granddaughter", "parent": "minh", "photo": "tu.png" }
+  ]
+}

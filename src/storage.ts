@@ -1,3 +1,4 @@
+import { parseProgress, type CardProgress } from './core/cards.ts'
 import type { GameState } from './core/game.ts'
 import { field, isCount, isRecord } from './core/json.ts'
 import { parseGameState } from './core/parseGame.ts'
@@ -9,6 +10,7 @@ export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>
 const VERSION = 1
 export const GAME_KEY = `mahjong.game.v${VERSION}`
 export const SETTINGS_KEY = `mahjong.settings.v${VERSION}`
+export const CARDS_KEY = `mahjong.cards.v${VERSION}`
 /** A saved game is far smaller; anything bigger is not ours and is not parsed. */
 export const MAX_SAVED_CHARS = 2_000_000
 
@@ -71,6 +73,13 @@ export const loadSettings = (store: KeyValueStore): Settings => parseSettings(bo
 
 export function saveSettings(store: KeyValueStore, settings: Settings): void {
   writeJson(store, SETTINGS_KEY, { v: VERSION, settings })
+}
+
+/** The family card rotation and this game's cards; empty when nothing (or something else) is saved. */
+export const loadCardProgress = (store: KeyValueStore): CardProgress => parseProgress(body(readJson(store, CARDS_KEY), 'cards'))
+
+export function saveCardProgress(store: KeyValueStore, cards: CardProgress): void {
+  writeJson(store, CARDS_KEY, { v: VERSION, cards })
 }
 
 /** A store that lives only as long as the page (tests, and a browser that blocks localStorage). */

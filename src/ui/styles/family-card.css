@@ -1,0 +1,210 @@
+/* The family card (mockup family-cards-v5): the overlay, the card and the Spiral + glow flight. */
+
+/* A matched tile flying into a card: a copy flies, the tile itself hides at once. */
+.tile.flown {
+  visibility: hidden;
+}
+
+/* ---------- the overlay: above sheets, covers the whole game ---------- */
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 6000;
+  overflow: hidden;
+}
+
+.fxscrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(8 20 14 / 62%);
+}
+
+.fxstage {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+/* Not a stacking context: the flying parts below share .fx's, so the card back sits over the card. */
+.fxfly {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 18px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 7px 0 0 var(--side),
+    0 7px 0 1px var(--side-dark);
+  font-family: var(--font);
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  backface-visibility: hidden;
+}
+
+.fcard:focus-visible {
+  outline: 3px solid var(--sel);
+  outline-offset: 3px;
+}
+
+.fname {
+  display: block;
+  max-width: calc(var(--pw) + 20px);
+  font: 700 40px/1.25 var(--font);
+  overflow-wrap: break-word;
+}
+
+.frel {
+  display: block;
+  max-width: calc(var(--pw) + 20px);
+  margin: 0 0 10px;
+  font: 500 18px/1.3 var(--font);
+  color: var(--ink-2);
+}
+
+.frel > span {
+  display: block;
+}
+
+.fpic {
+  position: relative;
+  flex: none;
+  width: var(--pw);
+  height: var(--pw);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+/* A photo of any shape is cropped to the middle of the square. */
+.fpic img,
+.fpic svg,
+.av img,
+.av svg,
+.mpic img,
+.mpic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fpic text,
+.av text,
+.mpic text {
+  font-family: var(--font);
+}
+
+/* ---------- the flight: transforms and opacity only ---------- */
+.fly {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+
+.fly .f {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 12% / 9%;
+  background: var(--face);
+  box-shadow:
+    4px 4px 0 0 var(--side),
+    4px 4px 0 1px var(--side-dark);
+}
+
+.fly svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fly .glow {
+  position: absolute;
+  inset: -62%;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgb(255 226 140 / 95%) 0, rgb(255 196 70 / 45%) 42%, rgb(255 196 70 / 0%) 70%);
+}
+
+.spark,
+.burst,
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  opacity: 0;
+}
+
+.spark {
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+}
+
+.spark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.burst {
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 244 205) 0, rgb(255 206 90 / 60%) 35%, rgb(255 206 90 / 0%) 70%);
+}
+
+.ring {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border: 4px solid #ffd86b;
+  border-radius: 50%;
+}
+
+/* The card's back (green, gold star) turns first, then the face: both share one rotation. */
+.fback {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--side-dark);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle, rgb(255 226 140 / 55%) 0, rgb(255 226 140 / 0%) 45%),
+    repeating-linear-gradient(45deg, var(--side) 0 10px, #2a7c61 10px 20px);
+  box-shadow:
+    inset 0 0 0 8px var(--side-dark),
+    inset 0 0 0 10px #ffd86b,
+    0 7px 0 0 var(--side-dark);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+
+.fback svg {
+  width: 34%;
+  height: auto;
+}

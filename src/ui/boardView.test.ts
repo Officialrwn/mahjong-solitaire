@@ -29,5 +29,7 @@ describe('boardView', () => {
     expect(v.filter((x) => x.going).map((x) => x.tile.id)).toEqual([1, 0])
     expect(v.filter((x) => x.going).some((x) => x.free)).toBe(false)
     expect(boardView(matched, []).map((x) => x.tile.id)).toEqual([2, 3])
+    expect(boardView(matched, [0, 1], [0, 1]).filter((x) => x.flown).map((x) => x.tile.id)).toEqual([1, 0])
+    expect(boardView(matched, [0, 1], [2]).some((x) => x.flown)).toBe(false)
   })
 })

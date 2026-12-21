@@ -11,7 +11,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "e2e": "playwright test --project='chromium-*' --output=\"${TMPDIR:-/tmp}/mahjong-e2e-$(date +%s)-$$\"",
-    "e2e:webkit": "playwright test --project='iphone-*' --output=\"${TMPDIR:-/tmp}/mahjong-e2e-$(date +%s)-$$\""
+    "e2e:webkit": "playwright test --project='iphone-*' --output=\"${TMPDIR:-/tmp}/mahjong-e2e-$(date +%s)-$$\"",
+    "family:check": "node scripts/family-check.mjs"
   },
   "dependencies": {
     "i18next": "27.2.15",

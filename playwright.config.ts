@@ -27,6 +27,8 @@ export default defineConfig({
     { name: 'chromium-iphone-sideways', use: chromiumAs(iphoneSideways) },
   ],
   webServer: {
+    // The test family (e2e/fixtures/family: drawn portraits, one photo missing) is never in dist/: only the
+    // family specs serve it at the game's family/ folder from disk, so the others play without cards.
     command: 'npm run build && npm run preview',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
