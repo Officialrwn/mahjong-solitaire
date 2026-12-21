@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { hintPair, playHintedPair, playToWin, status, tileById, tool } from './helpers.ts'
+import { hintPair, playHintedPair, playToWin, skipTileCard, status, tileById, tool } from './helpers.ts'
 
 const SEED = 7
 
@@ -96,9 +96,12 @@ test.describe('timers', () => {
     const [a, b] = await hintPair(page)
     await tileById(page, a).tap()
     await tileById(page, b).tap()
+    // The tile card's skip fade runs on the real clock; the pairs' 240 ms fades wait for the fake one.
+    await skipTileCard(page)
     const [c, d] = await hintPair(page)
     await tileById(page, c).tap()
     await tileById(page, d).tap()
+    await skipTileCard(page)
     await page.locator('.tile[data-free="false"]').first().tap({ position: { x: 6, y: 6 } })
     await expect(page.getByTestId('toast')).toHaveText(/This tile is blocked/)
     await expect(page.locator('.tile.going')).toHaveCount(4)

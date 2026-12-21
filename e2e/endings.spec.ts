@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LANGS, STRINGS, hintPair, playHintedPair, playToWin, sheet, sheetButton, status, tileById, tilesLeft, tool, type Strings } from './helpers.ts'
+import {
+  LANGS, STRINGS, hintPair, playHintedPair, playToWin, sheet, sheetButton, skipTileCard, status, tileById, tilesLeft, tool, type Strings,
+} from './helpers.ts'
 
 /** Stops the installed fake clock (a little ahead, so hint rings and toasts have run out). */
 async function pauseClock(page: Page) {
@@ -162,6 +164,8 @@ for (const lang of LANGS) {
       await pauseClock(page)
       await tileById(page, a).tap()
       await tileById(page, b).tap()
+      // The tile card's skip fade runs on the real clock; the pair's 240 ms fade waits for the fake one.
+      await skipTileCard(page)
       await tool(page, s.menu).tap()
       await page.keyboard.press('Escape')
       await expect(sheet(page)).toHaveCount(0)

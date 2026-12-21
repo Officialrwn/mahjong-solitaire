@@ -15,6 +15,9 @@ export const NAMES = Object.keys(PEOPLE)
 
 const FIXTURE = 'e2e/fixtures/family/'
 
+/** The family-on build (FAMILY_PATH=family/, playwright.config.ts): family specs run against it. */
+export const FAMILY_URL = 'http://127.0.0.1:4174'
+
 /**
  * Serves the fixture family from disk at the game's family/ folder (page and service worker requests
  * alike); 404 for a missing file. Returns the file names served from the network, in order.

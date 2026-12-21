@@ -29,12 +29,20 @@ export async function hintPair(page: Page, hint = en.hint): Promise<[string, str
   return [a ?? '', b ?? '']
 }
 
+/** Skips the tile card a match brings (family feature off) with a tap on its scrim, if it still shows. */
+export async function skipTileCard(page: Page) {
+  const layer = page.getByTestId('tile-card-layer')
+  if ((await layer.count()) > 0) await layer.tap({ position: { x: 4, y: 4 }, timeout: 1500 }).catch(() => {})
+  await expect(layer).toHaveCount(0)
+}
+
 export async function playHintedPair(page: Page, hint = en.hint) {
   const before = await tilesLeft(page)
   const [a, b] = await hintPair(page, hint)
   await tileById(page, a).tap()
   await tileById(page, b).tap()
   await expect.poll(() => tilesLeft(page)).toBe(before - 2)
+  await skipTileCard(page)
 }
 
 /** Plays hinted pairs (shuffling from the No moves left sheet if it comes) until the win card shows. */

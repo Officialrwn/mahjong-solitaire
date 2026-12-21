@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { STRINGS, playHintedPair, sheetButton, status } from './helpers.ts'
-import { card, matchHinted, playPairs, serveFamily } from './familyHelpers.ts'
+import { FAMILY_URL, card, matchHinted, playPairs, serveFamily } from './familyHelpers.ts'
+
+// The family feature is on only in a build with FAMILY_PATH set.
+test.use({ baseURL: FAMILY_URL })
 
 const s = STRINGS.vi
 const NAMES = [

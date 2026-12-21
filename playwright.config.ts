@@ -26,11 +26,17 @@ export default defineConfig({
     { name: 'chromium-iphone-upright', use: chromiumAs(iphone) },
     { name: 'chromium-iphone-sideways', use: chromiumAs(iphoneSideways) },
   ],
-  webServer: {
-    // The test family (e2e/fixtures/family: drawn portraits, one photo missing) is never in dist/: only the
-    // family specs serve it at the game's family/ folder from disk, so the others play without cards.
-    command: 'npm run build && npm run preview',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: false,
-  },
+  webServer: [
+    // The default build: the family feature is off, every match brings a tile card.
+    { command: 'npm run build && npm run preview', url: 'http://127.0.0.1:4173', reuseExistingServer: false, timeout: 180_000 },
+    // A family-on build (FAMILY_PATH set) for the family specs (FAMILY_URL). The test family
+    // (e2e/fixtures/family: drawn portraits, one photo missing) is never in a build: those specs serve it
+    // at the game's family/ folder from disk.
+    {
+      command: 'FAMILY_PATH=family/ vite build --outDir dist-family --emptyOutDir && vite preview --outDir dist-family --port 4174 --bypass-lock',
+      url: 'http://127.0.0.1:4174',
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
 })
