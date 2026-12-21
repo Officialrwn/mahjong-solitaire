@@ -5,7 +5,6 @@ import { useT } from '../i18n/index.ts'
 import type { KeyValueStore, SavedGame } from '../storage.ts'
 import { AppSheets, type SheetId } from './AppSheets.tsx'
 import { Board } from './Board.tsx'
-import { FamilyCard } from './FamilyCard.tsx'
 import { LAYOUT_TEXT } from './layoutText.ts'
 import type { StartOptions } from './options.ts'
 import { settingsReducer, type Settings } from './settings.ts'
@@ -14,7 +13,8 @@ import type { Sound } from './sound.ts'
 import { StatusBar } from './StatusBar.tsx'
 import { Toast } from './Toast.tsx'
 import { ToolBar } from './ToolBar.tsx'
-import { useFamily, type FamilySource } from './useFamily.ts'
+import { MatchCards, useMatchCards } from './MatchCards.tsx'
+import type { FamilySource } from './useFamily.ts'
 import { useGame } from './useGame.ts'
 import type { UiState } from './gameReducer.ts'
 import { useOpener } from './useOpener.ts'
@@ -57,34 +57,44 @@ function useLanguage(language: Settings['language']) {
   }, [i18n, language])
 }
 
+/** The cards shown over the board: a family card, or a tile card that covers it until it starts to fade. */
+interface Cards {
+  readonly family: boolean
+  readonly tile: boolean
+  readonly tileCovers: boolean
+}
+
 /**
- * What covers the board: a sheet, the No moves left sheet or a family card (which pause the clock, as a
- * hidden page does), and the win card once the last pair has gone and its card has closed.
+ * What covers the board: a sheet, the No moves left sheet or a card (which pause the clock, as a hidden
+ * page does), and the win card once the last pair has gone and its card has closed. A tile card leaves
+ * no quiet time behind: the tap after the one that skipped it plays.
  */
-function useCover(ui: UiState, sheetOpen: boolean, cardShown: boolean, pause: (paused: boolean) => void) {
+function useCover(ui: UiState, sheetOpen: boolean, cards: Cards, pause: (paused: boolean) => void) {
   const left = liveTiles(ui.game).length
   const settled = ui.leaving.length === 0
+  const cardShown = cards.family || cards.tile
   const won = left === 0 && settled && !cardShown
-  const stuck = !sheetOpen && settled && !cardShown ? ui.stuck : null
-  const covered = sheetOpen || stuck !== null || cardShown
+  const stuck = !sheetOpen && settled && !cards.family && !cards.tileCovers ? ui.stuck : null
+  const guarded = sheetOpen || stuck !== null || cards.family
+  const covered = guarded || cards.tileCovers
   const hidden = usePageHidden()
   const paused = covered || hidden
   useEffect(() => pause(paused), [pause, paused])
-  return { left, won, stuck, covered, quiet: useQuiet(covered || won) }
+  return { left, won, stuck, covered, quiet: useQuiet(guarded || won) && !covered }
 }
 
 export function App({ options, settings: initialSettings, sound, now, store, saved, fromUrl, family: source }: Props) {
   const t = useT()
   const [ui, game] = useGame(options, now, saved)
   const [settings, changeSettings] = useReducer(settingsReducer, initialSettings)
-  const fam = useFamily(source, ui, store, settings.language)
-  const { card } = fam
+  const cards = useMatchCards(source, ui, store, settings.language)
+  const { fam } = cards
   useSaveGame(store, ui.game, ui.clock, now, !fromUrl && saved === null)
   useSaveSettings(store, settings)
   const [sheet, setSheet] = useState<SheetId | null>(null)
   useMatchClick(ui.event, ui.seq, settings.sound, sound)
   useLanguage(settings.language)
-  const { left, won, stuck, covered, quiet } = useCover(ui, sheet !== null, card !== null, game.pause)
+  const { left, won, stuck, covered, quiet } = useCover(ui, sheet !== null, cards.cover, game.pause)
   const clock = settings.timer ? ui.clock : null
   const remember = useOpener(sheet !== null)
   const close = () => setSheet(null)
@@ -108,7 +118,7 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
           event={ui.event}
           seq={ui.seq}
           leaving={ui.leaving.flatMap((l) => l.ids)}
-          flown={card && !card.reduced ? card.ids : []}
+          flown={cards.flown}
           highlightFree={settings.highlightFree}
           bigNumbers={settings.bigNumbers}
           onTap={game.tap}
@@ -152,6 +162,7 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
         inProgress={left > 0}
         settings={settings}
         onSettings={changeSettings}
+        familyOn={source.on}
         people={fam.people}
         onNewGame={(layout) => {
           game.newGame(layout)
@@ -169,7 +180,7 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
           onNewGame={() => setSheet('newGame')}
         />
       )}
-      {card && <FamilyCard key={card.seq} face={card.face} ids={card.ids} reduced={card.reduced} onClosed={fam.close} />}
+      <MatchCards cards={cards} bigNumbers={settings.bigNumbers} />
     </div>
   )
 }

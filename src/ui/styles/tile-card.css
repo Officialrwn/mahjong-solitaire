@@ -1,0 +1,68 @@
+/* The tile card (mockup tile-cards-anim-v1): the matched tile, large, with its name, on every match. */
+
+/* Lighter than the family card's scrim: it comes on every pair. */
+.fx[data-kind='tile'] .fxscrim {
+  background: rgb(8 20 14 / 45%);
+}
+
+/* Fading out: taps reach the board again. */
+.fx[data-kind='tile'][data-leaving] {
+  pointer-events: none;
+}
+
+.fx[data-kind='tile'][data-leaving] .fcard {
+  pointer-events: none;
+}
+
+.fx[data-kind='tile'] .fcard {
+  padding: 16px 20px 12px;
+}
+
+.ttile {
+  position: relative;
+  flex: none;
+  width: var(--tw);
+  height: var(--th);
+}
+
+.ttile .f {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 12% / 9%;
+  background: var(--face);
+  box-shadow:
+    6px 6px 0 0 var(--side),
+    6px 6px 0 1px var(--side-dark);
+}
+
+.ttile svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tname {
+  display: block;
+  max-width: calc(var(--tw) + 60px);
+  margin: 14px 0 0;
+  font: 700 34px/1.2 var(--font);
+  overflow-wrap: break-word;
+}
+
+.tgrp {
+  display: block;
+  max-width: calc(var(--tw) + 60px);
+  font: 500 18px/1.3 var(--font);
+  color: var(--ink-2);
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .tname {
+    margin-top: 10px;
+    font-size: 30px;
+  }
+}

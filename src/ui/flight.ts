@@ -18,12 +18,22 @@ export const CLOSE_MS = 240
 /** Reduced motion: the card and scrim only cross-fade. */
 export const FADE_MS = 260
 export const SPARKS_PER_TILE = 2
-const STEPS = 36
-const LIFT_PX = 18
-const RISE_SCALE = 1.18
 const SPIN_DEG = 360
-const TURNS = 2.3
-const SWING_PX = 90
+
+/** How a matched pair flies: it lifts (ms, px, scale), then follows an inward spiral (ms, turns, swing in px). */
+export interface FlightPath {
+  readonly rise: number
+  readonly flight: number
+  readonly liftPx: number
+  readonly riseScale: number
+  readonly turns: number
+  readonly swingPx: number
+  /** Keyframes along the spiral. */
+  readonly steps: number
+}
+
+/** The family card's flight. */
+export const FAMILY_FLIGHT: FlightPath = { rise: RISE_MS, flight: FLIGHT_MS, liftPx: 18, riseScale: 1.18, turns: 2.3, swingPx: 90, steps: 36 }
 
 export interface Point {
   readonly x: number
@@ -48,10 +58,10 @@ export interface Box {
 export const easeInOut = (u: number): number => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2)
 
 /** A point on the inward spiral from `p` to the centre `c` (u from 0 to 1), swinging out on the way. */
-export function spiralAt(p: Point, c: Point, u: number): Point {
+export function spiralAt(p: Point, c: Point, u: number, path: Pick<FlightPath, 'turns' | 'swingPx'> = FAMILY_FLIGHT): Point {
   const r0 = Math.hypot(p.x - c.x, p.y - c.y)
-  const a = Math.atan2(p.y - c.y, p.x - c.x) + u * Math.PI * TURNS
-  const r = r0 * (1 - u) + SWING_PX * Math.sin(Math.PI * u)
+  const a = Math.atan2(p.y - c.y, p.x - c.x) + u * Math.PI * path.turns
+  const r = r0 * (1 - u) + path.swingPx * Math.sin(Math.PI * u)
   return { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r }
 }
 
@@ -61,23 +71,23 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * Keyframes for one flying tile (`spark` false) or sparkle: it lifts in place, then follows the eased
  * spiral to `c`, growing to `k`, spinning a full turn (the two tiles of a pair turn opposite ways).
  */
-export function track(j: number, p: Point, c: Point, k: number, spark: boolean, box: Box): Frame[] {
+export function track(j: number, p: Point, c: Point, k: number, spark: boolean, box: Box, path: FlightPath = FAMILY_FLIGHT): Frame[] {
   const sign = j ? -1 : 1
-  const lift = RISE_MS / TRAVEL_MS
-  const start = { x: p.x, y: p.y - LIFT_PX }
+  const lift = path.rise / (path.rise + path.flight)
+  const start = { x: p.x, y: p.y - path.liftPx }
   const frames: Frame[] = [
     { offset: 0, x: p.x, y: p.y, s: 1, r: 0 },
-    { offset: lift, ...start, s: RISE_SCALE, r: sign * 4 },
+    { offset: lift, ...start, s: path.riseScale, r: sign * 4 },
   ]
-  for (let i = 1; i <= STEPS; i++) {
-    const v = i / STEPS
+  for (let i = 1; i <= path.steps; i++) {
+    const v = i / path.steps
     const u = easeInOut(v)
-    const q = spiralAt(start, c, u)
+    const q = spiralAt(start, c, u, path)
     frames.push({
       offset: lift + (1 - lift) * v,
       x: clamp(q.x, box.m, box.w - box.m),
       y: clamp(q.y, box.m, box.h - box.m),
-      s: RISE_SCALE + (k - RISE_SCALE) * u,
+      s: path.riseScale + (k - path.riseScale) * u,
       r: sign * SPIN_DEG * u + (spark ? u * 180 : 0),
     })
   }
@@ -86,11 +96,14 @@ export function track(j: number, p: Point, c: Point, k: number, spark: boolean, 
 
 export const transformOf = (f: Frame): string => `translate(${f.x}px,${f.y}px) rotate(${f.r}deg) scale(${f.s})`
 
-/** How big the flown tiles grow: about 42% of the card's height, never less than 1.3. */
-export const meetScale = (cardHeight: number, tileHeight: number): number => Math.max(1.3, (cardHeight * 0.42) / tileHeight)
+/** How big the flown tiles grow: `share` of what they fly into (42% of the family card), never less than `min`. */
+export const meetScale = (cardHeight: number, tileHeight: number, share = 0.42, min = 1.3): number => Math.max(min, (cardHeight * share) / tileHeight)
 
 /** The card picture's side in px for an app of this size (280 upright, smaller sideways). */
 export const pictureSize = (w: number, h: number): number => Math.round(Math.max(120, Math.min(280, w - 90, h - 190)))
+
+/** The tile card's tile height (3:4) for an app of this size: 280 upright, smaller sideways and on small screens. */
+export const tileCardHeight = (w: number, h: number): number => Math.round(Math.max(110, Math.min(280, h - 200, (w - 120) / 0.75)))
 
 /** The card turning over; `a` 180 for its back, 0 for its face (both share one rotation). */
 export const flipFrames = (a: number): Keyframe[] => [

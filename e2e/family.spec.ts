@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { LANGS, STRINGS, sheet, sheetButton, tilesLeft, tool, type Strings } from './helpers.ts'
-import { NAMES, PEOPLE, card, expectCardOf, matchHinted, nextCardIs, playPairs, playToWinWithCards, serveFamily } from './familyHelpers.ts'
+import { NAMES, PEOPLE, card, expectCardOf, matchHinted, nextCardIs, playPairs, FAMILY_URL, playToWinWithCards, serveFamily } from './familyHelpers.ts'
+
+// The family feature is on only in a build with FAMILY_PATH set.
+test.use({ baseURL: FAMILY_URL })
 
 const EASY = '/?layout=easy&seed=7'
 

@@ -8,6 +8,8 @@ import { useLoaded } from './useLoaded.ts'
 
 /** Where the family cards come from: family.json, loading in the background, and its folder for the photos. */
 export interface FamilySource {
+  /** The build turned the family feature on (FAMILY_PATH set); off, every match brings a tile card instead. */
+  readonly on: boolean
   readonly load: Promise<Family | null>
   readonly folder: string
   /** Picks who comes next in the rotation. */
