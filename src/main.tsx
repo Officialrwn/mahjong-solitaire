@@ -16,6 +16,7 @@ import './ui/styles/tile.css'
 import './ui/styles/sheet.css'
 import './ui/styles/controls.css'
 import './ui/styles/family-card.css'
+import './ui/styles/tile-card.css'
 import './ui/styles/family-lists.css'
 
 // Offline: a new version installs in the background at launch and reloads the page once it takes over
@@ -29,10 +30,12 @@ const overrides = readOverrides(location.search)
 const store = browserStore(window)
 const savedSettings = loadSettings(store)
 const settings = { ...savedSettings, language: overrides.language ?? savedSettings.language }
-// The family folder next to the game (FAMILY_PATH at build time). Loads in the background: the board never waits.
-const familyFolder = `${import.meta.env.BASE_URL}${__FAMILY_PATH__}`
+// The family folder next to the game (FAMILY_PATH at build time; without it the family feature is off and
+// nothing is fetched). Loads in the background: the board never waits.
+const familyOn = __FAMILY_PATH__ !== null
+const familyFolder = `${import.meta.env.BASE_URL}${__FAMILY_PATH__ ?? ''}`
 const net = (url: string, init?: RequestInit) => fetch(url, init)
-const family = loadFamily(net, familyFolder, (w) => console.warn(w))
+const family = familyOn ? loadFamily(net, familyFolder, (w) => console.warn(w)) : Promise.resolve(null)
 const cached = async (url: string) => (await caches.match(new URL(url, location.href).href)) !== undefined
 void family.then((f) => {
   if (!f || !navigator.serviceWorker) return
@@ -43,6 +46,7 @@ void family.then((f) => {
   else sw.addEventListener('controllerchange', () => void warmFamily(net, familyFolder, f, cached, true), { once: true })
 })
 const familySource = {
+  on: familyOn,
   load: family,
   folder: familyFolder,
   rng: Math.random,

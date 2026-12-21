@@ -2,25 +2,47 @@ import { defineConfig } from 'vitest/config'
 import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { familyFolder, urlUnder } from './src/core/familyPath.ts'
+import { DEFAULT_FAMILY_PATH, familyFolderIfOn, urlUnder } from './src/core/familyPath.ts'
 import { noFamilyInBuild } from './scripts/no-family-in-build.mjs'
 
 const FELT = '#1f5a45'
 const BAR = '#173f31'
 
+/**
+ * Not precached (not in the build): family.json network first, so a change shows on the next launch;
+ * the photos from the cache, not downloaded again each launch (kept up to a week).
+ */
+const familyRoutes = (familyUrl: string) => [
+  {
+    urlPattern: urlUnder(familyUrl, 'family\\.json'),
+    handler: 'NetworkFirst' as const,
+    options: { cacheName: 'family-data', networkTimeoutSeconds: 4, cacheableResponse: { statuses: [200] } },
+  },
+  {
+    urlPattern: urlUnder(familyUrl, '[^/?]+\\.(jpe?g|png|webp|gif|avif)', 'i'),
+    handler: 'CacheFirst' as const,
+    options: {
+      cacheName: 'family-photos',
+      cacheableResponse: { statuses: [200] },
+      expiration: { maxEntries: 60, maxAgeSeconds: 7 * 24 * 3600 },
+    },
+  },
+]
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   // Served at the root of its domain; BASE_PATH=/repo-name/ builds it for a GitHub Pages project path.
   const base = env.BASE_PATH || '/'
-  // The family folder (family.json and photos) next to the game, never in the build: FAMILY_PATH, default family/.
-  const family = familyFolder(env.FAMILY_PATH)
-  const familyUrl = `${base.endsWith('/') ? base : `${base}/`}${family}`
+  // The family folder (family.json and photos) next to the game, never in the build. The family feature is
+  // on only when FAMILY_PATH is set; off, there is no family fetch and no family route in the service worker.
+  const family = familyFolderIfOn(env.FAMILY_PATH)
+  const guarded = family ?? DEFAULT_FAMILY_PATH
   return {
     base,
     define: { __FAMILY_PATH__: JSON.stringify(family) },
     plugins: [
       react(),
-      noFamilyInBuild(family),
+      noFamilyInBuild(guarded),
       VitePWA({
         registerType: 'autoUpdate',
         // The icons are already in globPatterns; listing them again would duplicate precache entries.
@@ -41,26 +63,9 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
-          globIgnores: [`${family}**`],
+          globIgnores: [`${guarded}**`],
           cleanupOutdatedCaches: true,
-          // Not precached (not in the build): family.json network first, so a change shows on the next
-          // launch; the photos from the cache, not downloaded again each launch (kept up to a week).
-          runtimeCaching: [
-            {
-              urlPattern: urlUnder(familyUrl, 'family\\.json'),
-              handler: 'NetworkFirst',
-              options: { cacheName: 'family-data', networkTimeoutSeconds: 4, cacheableResponse: { statuses: [200] } },
-            },
-            {
-              urlPattern: urlUnder(familyUrl, '[^/?]+\\.(jpe?g|png|webp|gif|avif)', 'i'),
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'family-photos',
-                cacheableResponse: { statuses: [200] },
-                expiration: { maxEntries: 60, maxAgeSeconds: 7 * 24 * 3600 },
-              },
-            },
-          ],
+          ...(family ? { runtimeCaching: familyRoutes(`${base.endsWith('/') ? base : `${base}/`}${family}`) } : {}),
         },
       }),
     ],

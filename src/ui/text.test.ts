@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cornerIndex, faceName } from './faceText.ts'
+import { cardName, cornerIndex, faceName } from './faceText.ts'
 import { readOptions, readOverrides } from './options.ts'
 import { createI18n, type Translate } from '../i18n/index.ts'
 import type { Face } from '../core/tiles.ts'
@@ -20,6 +20,15 @@ describe('face text', () => {
   it('uses the Vietnamese wind letters', () => {
     const winds: Face[] = ['wE', 'wS', 'wW', 'wN']
     expect(winds.map((f) => cornerIndex(f, vi))).toEqual(['Đ', 'N', 'T', 'B'])
+  })
+
+  it('names the tile card: the tile big, the group under it for dragons, flowers and seasons', () => {
+    expect(cardName('b3', en)).toEqual({ name: '3 Bamboo', group: '' })
+    expect(cardName('b3', vi)).toEqual({ name: '3 Trúc', group: '' })
+    expect(cardName('wW', vi)).toEqual({ name: 'Tây', group: '' })
+    expect(cardName('rR', en)).toEqual({ name: 'Red', group: 'Dragons' })
+    expect(cardName('f1', vi)).toEqual({ name: 'Mai', group: 'Hoa' })
+    expect(cardName('s1', en)).toEqual({ name: 'Spring', group: 'Seasons' })
   })
 
   it('names tiles', () => {

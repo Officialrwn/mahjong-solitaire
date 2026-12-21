@@ -15,6 +15,8 @@ interface Props {
   readonly inProgress: boolean
   readonly settings: Settings
   readonly onSettings: (action: SettingsAction) => void
+  /** The family feature is on: Settings shows the Family row. */
+  readonly familyOn: boolean
   /** The family for Settings → Your family, or null when there is none. */
   readonly people: readonly PersonView[] | null
   readonly onNewGame: (layout: LayoutId) => void
@@ -22,7 +24,7 @@ interface Props {
 }
 
 /** The sheets opened from Menu: Menu, New game, Settings and Settings → Your family. */
-export function AppSheets({ sheet, onSheet, layout, inProgress, settings, onSettings, people, onNewGame, onRestart }: Props) {
+export function AppSheets({ sheet, onSheet, layout, inProgress, settings, onSettings, familyOn, people, onNewGame, onRestart }: Props) {
   const close = () => onSheet(null)
   switch (sheet) {
     case 'menu':
@@ -30,7 +32,7 @@ export function AppSheets({ sheet, onSheet, layout, inProgress, settings, onSett
     case 'newGame':
       return <NewGameSheet current={layout} inProgress={inProgress} onStart={onNewGame} onClose={close} />
     case 'settings':
-      return <SettingsSheet settings={settings} onChange={onSettings} onFamily={() => onSheet('family')} onClose={close} />
+      return <SettingsSheet settings={settings} onChange={onSettings} onFamily={familyOn ? () => onSheet('family') : null} onClose={close} />
     case 'family':
       return <FamilySheet people={people} onBack={() => onSheet('settings')} onClose={close} />
     case null:

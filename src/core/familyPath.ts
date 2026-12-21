@@ -16,6 +16,12 @@ export function familyFolder(raw: string | undefined): string {
   return `${segments.join('/')}/`
 }
 
+/**
+ * The family folder when the build turns the family feature on by setting FAMILY_PATH, else null: the
+ * feature is off (no family.json fetch, no family route in the service worker, a tile card on every match).
+ */
+export const familyFolderIfOn = (raw: string | undefined): string | null => ((raw ?? '').trim() === '' ? null : familyFolder(raw))
+
 /** A RegExp matching a whole same-origin URL under `path` (an absolute path such as "/game/family/"), then `rest`. */
 export function urlUnder(path: string, rest: string, flags = ''): RegExp {
   const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

@@ -15,12 +15,17 @@ export function cornerIndex(face: Face, t: Translate): string {
   return kind === 'r' ? '' : face.slice(1)
 }
 
-/** A spoken name for the tile, e.g. "3 Bamboo", "East", "Flowers: Plum". */
-export function faceName(face: Face, t: Translate): string {
+/** The tile's own name and its group ('' for suits and winds): "3 Bamboo", "East", "Plum" in "Flowers". */
+export function cardName(face: Face, t: Translate): { readonly name: string; readonly group: string } {
   const kind = face[0] ?? ''
   const suit = SUIT_NAME[kind]
-  if (suit) return `${face.slice(1)} ${t(suit)}`
-  const own = isStringKey(face) ? t(face) : face
+  if (suit) return { name: `${face.slice(1)} ${t(suit)}`, group: '' }
   const group = GROUP_NAME[kind]
-  return group ? `${t(group)}: ${own}` : own
+  return { name: isStringKey(face) ? t(face) : face, group: group ? t(group) : '' }
+}
+
+/** A spoken name for the tile, e.g. "3 Bamboo", "East", "Flowers: Plum". */
+export function faceName(face: Face, t: Translate): string {
+  const { name, group } = cardName(face, t)
+  return group ? `${group}: ${name}` : name
 }

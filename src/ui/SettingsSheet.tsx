@@ -65,7 +65,8 @@ const SWITCHES: readonly (readonly [SwitchKey, StringKey, StringKey])[] = [
 interface Props {
   readonly settings: Settings
   readonly onChange: (action: SettingsAction) => void
-  readonly onFamily: () => void
+  /** Opens Settings → Your family; null hides the row (the family feature is off). */
+  readonly onFamily: (() => void) | null
   readonly onClose: () => void
 }
 
@@ -103,13 +104,15 @@ export function SettingsSheet({ settings, onChange, onFamily, onClose }: Props) 
         )}
       />
       <SettingRow name={t('timer')} about={t('timerD')} control={toggle('timer')} />
-      <button type="button" className="navrow" onClick={onFamily}>
-        <span className="nm">
-          {t('family')}
-          <small>{t('familyD')}</small>
-        </span>
-        <Icon name="chev" />
-      </button>
+      {onFamily && (
+        <button type="button" className="navrow" onClick={onFamily}>
+          <span className="nm">
+            {t('family')}
+            <small>{t('familyD')}</small>
+          </span>
+          <Icon name="chev" />
+        </button>
+      )}
       <SheetButton kind="primary" label={t('done')} onPress={onClose} />
     </Sheet>
   )
