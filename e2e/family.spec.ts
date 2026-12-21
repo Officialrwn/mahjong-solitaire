@@ -14,7 +14,7 @@ async function cardFits(page: Page): Promise<boolean> {
   return !!box && !!size && box.y >= 0 && box.x >= 0 && box.y + box.height <= size.height && box.x + box.width <= size.width
 }
 
-/** Hides or shows the page as the browser does when she switches apps. */
+/** Hides or shows the page as the browser does when the player switches apps. */
 async function setHidden(page: Page, hidden: boolean) {
   await page.evaluate((h) => {
     Object.defineProperty(document, 'hidden', { value: h, configurable: true })

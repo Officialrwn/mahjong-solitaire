@@ -86,7 +86,7 @@ family/
 | `label` | `other` only: the line in each language, `{ "en": "…", "vi": "…" }`. |
 | `photo` | Optional: an image file name in the same folder (`.jpg`, `.png`, `.webp`, `.gif`, `.avif`), no sub-folders. |
 
-At most 50 people. A person with a bad `id` or `name` is left out; an unknown `relation`, or a grandchild without a valid `parent`, shows the name only. A missing or broken photo shows the first letter of the name. The browser console lists each problem (she never sees them); `npm run family:check` lists them before you upload.
+At most 50 people. A person with a bad `id` or `name` is left out; an unknown `relation`, or a grandchild without a valid `parent`, shows the name only. A missing or broken photo shows the first letter of the name. The browser console lists each problem (the player never sees them); `npm run family:check` lists them before you upload.
 
 **Photos:** square JPEG, about 600 × 600 px at quality 80 (60 to 120 KB each), face in the middle with a little room above the head. Other shapes are cropped to the middle. 9 to 15 people come to about 1 to 1.5 MB, loaded once.
 
