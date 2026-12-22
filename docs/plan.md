@@ -9,16 +9,16 @@ Draft 2026-12-19, from the approved mockup `mockup/game-v1.html` and `docs/desig
 - No backend. localStorage only.
 
 ## Structure
-- `src/core/` pure, no DOM: `tiles.ts` (kinds, match groups, faces), `layouts.ts` (Easy, Medium, Turtle as data), `rules.ts` (isFree, free pairs), `deal.ts` (solvable deal and shuffle), `game.ts` (reducer: select, match, hint, undo, shuffle, restart, win/stuck).
+- `src/core/` pure, no DOM: `tiles.ts` (kinds, match groups, faces), `layouts.ts` (Easy, Medium, Hard as data), `rules.ts` (isFree, free pairs), `deal.ts` (solvable deal and shuffle), `game.ts` (reducer: select, match, hint, undo, shuffle, restart, win/stuck).
 - `src/ui/`: Board, Tile (SVG faces), ToolBar, Sheet, NewGame, Settings, WinCard, Toast; `sound.ts` (WebAudio, unlocked on the first tap for iOS).
 - `src/storage.ts`: versioned save of the game in progress and the settings.
 
 ## iPhone details
-`touch-action: manipulation` (no double-tap zoom), no hover-only states, safe-area insets, `100dvh`, works upright and sideways, text never below 16 px. Medium becomes 6 wide × 8 tall so its tiles are about 58 px upright (were 42 px). Turtle: see the decision on the approval page.
+`touch-action: manipulation` (no double-tap zoom), no hover-only states, safe-area insets, `100dvh`, works upright and sideways, text never below 16 px. The boards are stacks that fill the screen, so the smallest tiles (Hard) are about 54 px wide upright and 45 px sideways, where the board is drawn in two halves (`docs/design.md`, Boards).
 
 ## Phases (each: build, tests, review, merge)
 1. **Setup:** `git init`, Vite React TS scaffold, lint, Vitest, Playwright WebKit iPhone. Verify: `npm test`, `npm run build`, empty e2e passes.
-2. **Core:** tiles, layouts, free rule, deal, game reducer. Verify: unit tests for the free rule's edge cases (Turtle end tiles, the top tile), 1,000 deals per layout replayed to a win, shuffle stays winnable, undo restores exactly.
+2. **Core:** tiles, layouts, free rule, deal, game reducer. Verify: unit tests for the free rule's edge cases (end tiles, the top tile), 1,000 deals per layout replayed to a win, shuffle stays winnable, undo restores exactly.
 3. **Board:** rendering, sizing, selected/hint/blocked states, match animation, sound, status line. Verify: e2e plays a whole Easy game by tapping, upright and sideways; screenshots at 390 × 844 and 844 × 390.
 4. **Menus and end states:** Menu, New game, Restart, Settings, win card, No moves left. Both languages. Verify: e2e per flow in English and Vietnamese.
 5. **Save and offline:** resume after reload, settings kept, PWA offline. Verify: e2e reload mid-game; offline e2e; steps for you on your iPhone (add to Home Screen, airplane mode, play).
@@ -28,6 +28,6 @@ Draft 2026-12-19, from the approved mockup `mockup/game-v1.html` and `docs/desig
 One Opus builder agent per phase in a worktree, each reviewed by a fresh Opus reviewer (core and board get two reviewers: brief and principles, and "how it breaks"). This session merges each reviewed phase into `main` and reports.
 
 ## Risks
-- Turtle is small on an iPhone (about 24 px wide upright, 27 px sideways).
+- The stacked boards hide more tiles than the first ones, so Hard gets stuck a little more often in random play (68 against 60 in 100 games); Shuffle and Undo help.
 - iOS Safari only plays sound after a tap, and Home Screen apps keep their own storage separate from Safari's.
 - Offline install needs an HTTPS address that the player's iPhone can reach.

@@ -112,4 +112,4 @@ It reads `family.json` the way the game does and checks the ids, parents, partne
 
 ## Test hooks
 
-`?layout=easy|medium|turtle`, `?seed=N` and `?board=stuck|noShuffle` start that game instead of the saved one, and don't replace the saved game until a move is made. `?lang=en|vi` sets the language for that visit.
+`?layout=easy2|medium2|hard2`, `?seed=N` and `?board=stuck|noShuffle` start that game instead of the saved one, and don't replace the saved game until a move is made. `?lang=en|vi` sets the language for that visit.
