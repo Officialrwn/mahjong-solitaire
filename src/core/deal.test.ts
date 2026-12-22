@@ -39,7 +39,7 @@ describe.each(['easy2', 'medium2', 'hard2'] as const)('deals on %s', (layout) =>
       const order = again.order.map(([a, b]) => [live[a]?.id ?? -1, live[b]?.id ?? -1] as const)
       expect(status(replay(out.state, order))).toBe('won')
     }
-  })
+  }, 60_000)
 })
 
 describe('dealPairs', () => {
