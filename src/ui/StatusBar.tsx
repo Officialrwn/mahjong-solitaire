@@ -18,7 +18,7 @@ interface Props {
 export function StatusBar({ layout, tilesLeft, pairs, status, clock, now }: Props) {
   const t = useT()
   return (
-    <div className="status" role="status" data-testid="status" data-state={status}>
+    <div className={clock ? 'status timed' : 'status'} role="status" data-testid="status" data-state={status}>
       <span className="sr-only">{t(LAYOUT_TEXT[layout].name)}</span>
       {status === 'won' ? (
         <b>{t('win')}</b>
