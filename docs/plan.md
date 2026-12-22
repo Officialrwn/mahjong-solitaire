@@ -14,7 +14,7 @@ Draft 2026-12-19, from the approved mockup `mockup/game-v1.html` and `docs/desig
 - `src/storage.ts`: versioned save of the game in progress and the settings.
 
 ## iPhone details
-`touch-action: manipulation` (no double-tap zoom), no hover-only states, safe-area insets, `100dvh`, works upright and sideways, text never below 16 px. The boards are stacks that fill the screen, so the smallest tiles (Hard) are about 54 px wide upright and 45 px sideways, where the board is drawn in two halves (`docs/design.md`, Boards).
+`touch-action: manipulation` (no double-tap zoom), no hover-only states, safe-area insets, `100dvh`, works upright and sideways, text never below 16 px, except on screens under 375 px wide: there the button words go down to 14 px and the status line with the timer on to 14.7 px (both at 320 px wide). The boards are stacks that fill the screen, so the smallest tiles (Hard) are about 54 px wide upright and 45 px sideways, where the board is drawn in two halves (`docs/design.md`, Boards).
 
 ## Phases (each: build, tests, review, merge)
 1. **Setup:** `git init`, Vite React TS scaffold, lint, Vitest, Playwright WebKit iPhone. Verify: `npm test`, `npm run build`, empty e2e passes.
