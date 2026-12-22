@@ -14,7 +14,7 @@ export interface FamilySource {
   readonly folder: string
   /** Picks who comes next in the rotation. */
   readonly rng: Rng
-  /** The player asked for reduced motion: cards only fade in. */
+  /** No animations (Settings, or the device's reduced motion): cards only fade in. */
   readonly reduced: () => boolean
 }
 

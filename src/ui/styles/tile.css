@@ -90,16 +90,15 @@
   75% { transform: translateX(4px); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tile.going {
-    animation-name: fade;
-  }
+/* Animations are off: in Settings, or by the device's reduced motion. */
+.app[data-still] .tile.going {
+  animation-name: fade;
+}
 
-  .tile.shake-a,
-  .tile.shake-b,
-  .tile.hint .f {
-    animation: none;
-  }
+.app[data-still] .tile.shake-a,
+.app[data-still] .tile.shake-b,
+.app[data-still] .tile.hint .f {
+  animation: none;
 }
 
 @keyframes fade {

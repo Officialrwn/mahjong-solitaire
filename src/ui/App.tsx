@@ -87,7 +87,8 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
   const t = useT()
   const [ui, game] = useGame(options, now, saved)
   const [settings, changeSettings] = useReducer(settingsReducer, initialSettings)
-  const cards = useMatchCards(source, ui, store, settings.language)
+  const animations = settings.animations ?? !source.reduced()
+  const cards = useMatchCards({ ...source, reduced: () => !animations }, ui, store, settings.language)
   const { fam } = cards
   useSaveGame(store, ui.game, ui.clock, now, !fromUrl && saved === null)
   useSaveSettings(store, settings)
@@ -107,6 +108,7 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
       className="app"
       data-testid="app-root"
       data-table={settings.table}
+      data-still={!animations || undefined}
       onPointerDown={sound.unlock}
       onPointerUp={sound.unlock}
       onClick={sound.unlock}
@@ -161,6 +163,7 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
         layout={ui.game.layout}
         inProgress={left > 0}
         settings={settings}
+        animations={animations}
         onSettings={changeSettings}
         familyOn={source.on}
         people={fam.people}

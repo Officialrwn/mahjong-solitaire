@@ -12,12 +12,15 @@ export interface Settings {
   readonly bigNumbers: boolean
   readonly table: TableColour
   readonly timer: boolean
+  /** Tiles fly, shake and pulse; null until the player picks: as the device asks (reduced motion). */
+  readonly animations: boolean | null
 }
 
 export type Switch = 'sound' | 'highlightFree' | 'bigNumbers' | 'timer'
 
 export type SettingsAction =
   | { readonly type: 'toggle'; readonly key: Switch }
+  | { readonly type: 'animations'; readonly value: boolean }
   | { readonly type: 'language'; readonly value: Language }
   | { readonly type: 'table'; readonly value: TableColour }
 
@@ -28,12 +31,15 @@ export const DEFAULT_SETTINGS: Settings = {
   bigNumbers: false,
   table: 'green',
   timer: false,
+  animations: null,
 }
 
 export function settingsReducer(s: Settings, action: SettingsAction): Settings {
   switch (action.type) {
     case 'toggle':
       return { ...s, [action.key]: !s[action.key] }
+    case 'animations':
+      return s.animations === action.value ? s : { ...s, animations: action.value }
     case 'language':
       return s.language === action.value ? s : { ...s, language: action.value }
     case 'table':
@@ -43,7 +49,7 @@ export function settingsReducer(s: Settings, action: SettingsAction): Settings {
 
 const isLanguageValue = (v: unknown): v is Language => typeof v === 'string' && isLanguage(v)
 const isTableColour = (v: unknown): v is TableColour => TABLE_COLOURS.some((c) => c === v)
-const pick = <T>(v: unknown, ok: (v: unknown) => v is T, fallback: T): T => (ok(v) ? v : fallback)
+const pick = <T, F extends T | null>(v: unknown, ok: (v: unknown) => v is T, fallback: F): T | F => (ok(v) ? v : fallback)
 
 /** Saved settings, or null when they aren't an object; a bad or missing field falls back to its default. */
 export function parseSettings(v: unknown): Settings | null {
@@ -56,5 +62,6 @@ export function parseSettings(v: unknown): Settings | null {
     bigNumbers: pick(field(v, 'bigNumbers'), isBoolean, d.bigNumbers),
     table: pick(field(v, 'table'), isTableColour, d.table),
     timer: pick(field(v, 'timer'), isBoolean, d.timer),
+    animations: pick(field(v, 'animations'), isBoolean, d.animations),
   }
 }

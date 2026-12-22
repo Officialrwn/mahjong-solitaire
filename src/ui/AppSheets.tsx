@@ -14,6 +14,8 @@ interface Props {
   /** Tiles are still on the board, so a new game ends one. */
   readonly inProgress: boolean
   readonly settings: Settings
+  /** Animations play now: the player's choice, or the device's. */
+  readonly animations: boolean
   readonly onSettings: (action: SettingsAction) => void
   /** The family feature is on: Settings shows the Family row. */
   readonly familyOn: boolean
@@ -24,7 +26,7 @@ interface Props {
 }
 
 /** The sheets opened from Menu: Menu, New game, Settings and Settings → Your family. */
-export function AppSheets({ sheet, onSheet, layout, inProgress, settings, onSettings, familyOn, people, onNewGame, onRestart }: Props) {
+export function AppSheets({ sheet, onSheet, layout, inProgress, settings, animations, onSettings, familyOn, people, onNewGame, onRestart }: Props) {
   const close = () => onSheet(null)
   switch (sheet) {
     case 'menu':
@@ -32,7 +34,7 @@ export function AppSheets({ sheet, onSheet, layout, inProgress, settings, onSett
     case 'newGame':
       return <NewGameSheet current={layout} inProgress={inProgress} onStart={onNewGame} onClose={close} />
     case 'settings':
-      return <SettingsSheet settings={settings} onChange={onSettings} onFamily={familyOn ? () => onSheet('family') : null} onClose={close} />
+      return <SettingsSheet settings={settings} animations={animations} onChange={onSettings} onFamily={familyOn ? () => onSheet('family') : null} onClose={close} />
     case 'family':
       return <FamilySheet people={people} onBack={() => onSheet('settings')} onClose={close} />
     case null:

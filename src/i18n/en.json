@@ -43,6 +43,8 @@
   "language": "Language",
   "sound": "Sound",
   "soundD": "Soft click on a match",
+  "anim": "Animations",
+  "animD": "Matched tiles fly together",
   "big": "Large numbers",
   "bigD": "Big number in the corner of each tile",
   "free": "Highlight free tiles",

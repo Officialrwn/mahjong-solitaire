@@ -76,22 +76,22 @@ async function cardLog(page: Page): Promise<{ phase: string; t: number; flies: n
 
 test.describe('tile cards (family feature off)', () => {
   for (const lang of ['en', 'vi'] as const) {
-    test(`a match flies into the tile's card with its name in ${lang}, gone at about 1.2 s`, async ({ page }) => {
+    test(`a match flies into the tile's card with its name in ${lang}, gone at about 1.9 s`, async ({ page }) => {
       await watchCards(page)
       await page.goto(`${EASY}&lang=${lang}`)
       const { label } = await matchHinted(page, lang)
       await expect(tileCard(page)).toBeVisible()
       await expect(tileCard(page)).toHaveAccessibleName(cardLabel(label))
       await expect(tileCard(page).locator('.tname')).toHaveText(cardLabel(label).split(', ')[0] ?? '')
-      await expect(layer(page)).toHaveCount(0, { timeout: 2000 })
+      await expect(layer(page)).toHaveCount(0, { timeout: 3000 })
       expect(await tilesLeft(page)).toBe(34)
       const log = await cardLog(page)
       expect(log.map((e) => e.phase)).toEqual(['gone', 'flying', 'open', 'closing', 'gone'])
       const at = (phase: string) => log.findLast((e) => e.phase === phase)?.t ?? -1
       expect(log.find((e) => e.phase === 'flying')?.flies).toBe(2)
-      expect(at('open')).toBeGreaterThanOrEqual(600)
-      expect(at('gone')).toBeGreaterThanOrEqual(1150)
-      expect(at('gone')).toBeLessThan(1800)
+      expect(at('open')).toBeGreaterThanOrEqual(1300)
+      expect(at('gone')).toBeGreaterThanOrEqual(1850)
+      expect(at('gone')).toBeLessThan(2500)
     })
   }
 
@@ -128,8 +128,8 @@ test.describe('tile cards (family feature off)', () => {
     await matchHinted(page, 'en')
     await expect(tileCard(page)).toBeVisible()
     const [p, q] = await freePair(page)
-    // The card starts to leave at 1.0 s: the board plays again at once.
-    await expect(layer(page)).toHaveAttribute('data-leaving', 'true', { timeout: 1500 })
+    // The card starts to leave at 1.7 s: the board plays again at once.
+    await expect(layer(page)).toHaveAttribute('data-leaving', 'true', { timeout: 2500 })
     await expect(page.locator('main')).not.toHaveAttribute('inert')
     await page.touchscreen.tap(p.x, p.y)
     await page.touchscreen.tap(q.x, q.y)
@@ -137,13 +137,13 @@ test.describe('tile cards (family feature off)', () => {
     await expect(tileCard(page)).toHaveAttribute('data-phase', /flying|open/)
     await expect(layer(page)).not.toHaveAttribute('data-leaving')
     expect(await tilesLeft(page)).toBe(32)
-    await expect(layer(page)).toHaveCount(0, { timeout: 1500 })
+    await expect(layer(page)).toHaveCount(0, { timeout: 2500 })
   })
 
   test('Undo after the card brings the pair back', async ({ page }) => {
     await page.goto(`${EASY}&lang=en`)
     await matchHinted(page, 'en')
-    // The card lasts 1.2 s; a busy machine takes longer (the tests above check its timing).
+    // The card lasts 1.9 s; a busy machine takes longer (the tests above check its timing).
     await expect(layer(page)).toHaveCount(0, { timeout: 5000 })
     await tool(page, 'Undo').tap()
     expect(await tilesLeft(page)).toBe(36)
@@ -181,6 +181,41 @@ test.describe('tile cards (family feature off)', () => {
     expect(log.find((e) => e.phase === 'open')?.t).toBeLessThan(500)
     expect(log.findLast((e) => e.phase === 'gone')?.t).toBeGreaterThanOrEqual(1150)
   })
+
+  for (const lang of ['en', 'vi'] as const) {
+    test(`Animations in Settings follows the device, then the player, also after a reload, in ${lang}`, async ({ page }) => {
+      const s = STRINGS[lang]
+      const still = page.locator('.app[data-still]')
+      const toggle = page.getByRole('switch', { name: new RegExp(`^${s.anim}`) })
+      const openSettings = async () => {
+        await tool(page, s.menu).tap()
+        await sheetButton(page, s.settings).tap()
+      }
+      const flew = async () => {
+        await matchHinted(page, lang)
+        await expect(layer(page)).toHaveCount(0, { timeout: 5000 })
+        return Math.max(...(await cardLog(page)).map((e) => e.flies))
+      }
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await watchCards(page)
+      await page.goto(`${EASY}&lang=${lang}`)
+      await expect(still).toHaveCount(1)
+      await openSettings()
+      await expect(toggle).toHaveAttribute('aria-checked', 'false')
+      await toggle.tap()
+      await expect(toggle).toHaveAttribute('aria-checked', 'true')
+      await expect(still).toHaveCount(0)
+      await page.reload()
+      expect(await flew()).toBe(2)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await openSettings()
+      await expect(toggle).toHaveAttribute('aria-checked', 'true')
+      await toggle.tap()
+      await page.reload()
+      await expect(still).toHaveCount(1)
+      expect(await flew()).toBe(0)
+    })
+  }
 
   for (const size of [
     { width: 844, height: 390 },

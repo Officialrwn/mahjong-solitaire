@@ -17,7 +17,7 @@ Single-player mahjong solitaire for the iPhone (Safari and Home Screen), in Engl
 
 ## Tile cards
 
-Every match brings a short card of the matched tile: the two tiles fly together and pop into one large tile with its name under it, in the current language ("3 Bamboo" / "3 Trúc"; dragons, flowers and seasons show their own name with the group under it). It takes 1.2 s and the board plays again as soon as the card fades. A tap anywhere skips it, and that tap does nothing else. With reduced motion (iOS Settings → Accessibility → Motion) nothing flies: the card fades in and out in the same 1.2 s. When the family feature is on, family cards come instead (below).
+Every match brings a short card of the matched tile: the two tiles fly together and pop into one large tile with its name under it, in the current language ("3 Bamboo" / "3 Trúc"; dragons, flowers and seasons show their own name with the group under it). It takes 1.9 s and the board plays again as soon as the card fades. A tap anywhere skips it, and that tap does nothing else. With animations off nothing flies: the card fades in and out in 1.2 s. **Settings → Animations** follows the device (iOS Settings → Accessibility → Motion → Reduce Motion) until the player taps it; after that the player's choice counts. When the family feature is on, family cards come instead (below).
 
 ## Base path
 

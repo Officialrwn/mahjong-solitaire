@@ -64,6 +64,8 @@ const SWITCHES: readonly (readonly [SwitchKey, StringKey, StringKey])[] = [
 
 interface Props {
   readonly settings: Settings
+  /** Animations play now: the player's choice, or the device's. */
+  readonly animations: boolean
   readonly onChange: (action: SettingsAction) => void
   /** Opens Settings → Your family; null hides the row (the family feature is off). */
   readonly onFamily: (() => void) | null
@@ -71,7 +73,7 @@ interface Props {
 }
 
 /** Every setting takes effect at once. */
-export function SettingsSheet({ settings, onChange, onFamily, onClose }: Props) {
+export function SettingsSheet({ settings, animations, onChange, onFamily, onClose }: Props) {
   const t = useT()
   const toggle = (key: SwitchKey) => (labelId: string) => (
     <Switch on={settings[key]} labelId={labelId} onToggle={() => onChange({ type: 'toggle', key })} />
@@ -92,6 +94,11 @@ export function SettingsSheet({ settings, onChange, onFamily, onClose }: Props) 
       {SWITCHES.map(([key, name, about]) => (
         <SettingRow key={key} name={t(name)} about={t(about)} control={toggle(key)} />
       ))}
+      <SettingRow
+        name={t('anim')}
+        about={t('animD')}
+        control={(id) => <Switch on={animations} labelId={id} onToggle={() => onChange({ type: 'animations', value: !animations })} />}
+      />
       <SettingRow
         name={t('table')}
         control={(id) => (

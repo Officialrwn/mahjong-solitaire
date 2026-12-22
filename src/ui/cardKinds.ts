@@ -50,9 +50,9 @@ export const CARD_KINDS: Readonly<Record<CardKind, CardSpec>> = {
     skip: null,
     size: (w, h) => ({ '--pw': pictureSize(w, h) }),
   },
-  // Mockup tile-cards-anim-v1: 1.2 s in all (lift 0.1, spiral 0.4, pop 0.18, open until 1.0, fade 0.2).
+  // Mockup tile-cards-anim-v1 with a slower flight: 1.9 s in all (lift 0.2, spiral 1.0, pop 0.18, open until 1.7, fade 0.2).
   tile: {
-    path: { rise: 100, flight: 400, liftPx: 14, riseScale: 1.15, turns: 1.25, swingPx: 40, steps: 24 },
+    path: { rise: 200, flight: 1000, liftPx: 14, riseScale: 1.15, turns: 1.25, swingPx: 40, steps: 24 },
     sparks: { count: 1, delay: 40 },
     flownFade: 90,
     meet: { share: 0.6, min: 1.2 },
@@ -60,7 +60,7 @@ export const CARD_KINDS: Readonly<Record<CardKind, CardSpec>> = {
     burst: { light: 420, ring: 380, scale: 1.3, ringScale: 2.2, sparks: 0 },
     open: { kind: 'pop', delay: 0, ms: 180 },
     hold: 320,
-    // Reduced motion: it fades in over 0.18 s and still starts to leave at 1.0 s, gone at 1.2 s.
+    // Reduced motion: it fades in over 0.18 s and starts to leave at 1.0 s, gone at 1.2 s.
     reducedHold: 820,
     fadeIn: 180,
     close: { ms: 200, scale: 0.9, reducedMs: 200 },

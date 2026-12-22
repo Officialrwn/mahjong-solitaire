@@ -153,8 +153,6 @@
   text-align: left;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sw i::after {
-    transition: none;
-  }
+.app[data-still] .sw i::after {
+  transition: none;
 }
