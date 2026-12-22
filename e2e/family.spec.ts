@@ -5,7 +5,7 @@ import { NAMES, PEOPLE, card, expectCardOf, matchHinted, nextCardIs, playPairs, 
 // The family feature is on only in a build with FAMILY_PATH set.
 test.use({ baseURL: FAMILY_URL })
 
-const EASY = '/?layout=easy&seed=7'
+const EASY = '/?layout=easy2&seed=7'
 
 /** Whether the card lies wholly inside the screen. */
 async function cardFits(page: Page): Promise<boolean> {

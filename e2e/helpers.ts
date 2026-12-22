@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import en from '../src/i18n/en.json' with { type: 'json' }
 import vi from '../src/i18n/vi.json' with { type: 'json' }
 
@@ -18,6 +18,19 @@ export async function tilesLeft(page: Page): Promise<number> {
   const bold = await status(page).locator('b').innerText()
   const m = /(\d+)/.exec(bold)
   return m ? Number(m[1]) : 0
+}
+
+/** A blocked tile that is on top of its stack, so a tap in its middle reaches it. */
+export async function blockedTile(page: Page): Promise<Locator> {
+  const id = await page.locator('.tile[data-free="false"]').evaluateAll((els) => {
+    const onTop = els.find((el) => {
+      const r = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+    })
+    return onTop?.getAttribute('data-id') ?? null
+  })
+  if (id === null) throw new Error('no blocked tile on top')
+  return tileById(page, id)
 }
 
 /** Shows a hint and returns the two ids it rings. */

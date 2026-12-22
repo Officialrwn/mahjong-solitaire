@@ -26,7 +26,7 @@ for (const lang of LANGS) {
   test.describe(`end states in ${lang}`, () => {
     test('playing Easy to the end shows the win card; Choose a layout and Play again', async ({ page }) => {
       test.slow()
-      await page.goto(`/?layout=easy&seed=7&lang=${lang}`)
+      await page.goto(`/?layout=easy2&seed=7&lang=${lang}`)
       await playToWin(page, s)
       const card = page.getByTestId('win-card')
       await expect(card.getByRole('heading')).toHaveText(s.win)

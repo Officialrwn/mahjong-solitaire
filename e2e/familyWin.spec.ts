@@ -68,7 +68,7 @@ test('a win card with 15 people and long names opens at the top, keeps names who
   test.slow()
   await serveFamily(context)
   await context.route(/\/family\/family\.json/, (route) => route.fulfill({ json: BIG_FAMILY }))
-  await page.goto('/?layout=easy&seed=7&lang=vi')
+  await page.goto('/?layout=easy2&seed=7&lang=vi')
   await playPairs(page, 4, s)
   await matchHinted(page, s)
   await expect(card(page)).toHaveAttribute('data-phase', 'open', { timeout: 6000 })

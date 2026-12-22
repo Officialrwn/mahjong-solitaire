@@ -6,10 +6,10 @@ const SIZES = [
   { width: 844, height: 390 },
   { width: 320, height: 568 },
 ]
-const LAYOUTS = ['easy', 'medium', 'turtle']
+const LAYOUTS = ['easy2', 'medium2', 'hard2']
 
 test('the page cannot be pinch-zoomed', async ({ page }) => {
-  await page.goto('/?layout=easy&seed=7')
+  await page.goto('/?layout=easy2&seed=7')
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /maximum-scale=1, user-scalable=no/)
   const prevented = await page.evaluate(`['gesturestart', 'gesturechange'].map((type) => {
     const e = new Event(type, { bubbles: true, cancelable: true })
@@ -50,7 +50,7 @@ for (const size of SIZES) {
   for (const [name, open] of SHEETS) {
     test(`the ${name} sheet at ${size.width}×${size.height} keeps the page from scrolling`, async ({ page }) => {
       await page.setViewportSize(size)
-      await page.goto('/?layout=turtle&seed=7&lang=vi')
+      await page.goto('/?layout=hard2&seed=7&lang=vi')
       await open(page)
       await expect(page.getByRole('dialog')).toBeVisible()
       const fits = await page.evaluate(`(() => {

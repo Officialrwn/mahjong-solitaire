@@ -5,7 +5,7 @@ const loadedFonts = (family: string) =>
   `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.family.includes('${family}') && f.status === 'loaded').length)`
 
 test('after one visit the game loads and plays offline, with its fonts', async ({ page, context }) => {
-  await page.goto('/?layout=easy&seed=7&lang=vi')
+  await page.goto('/?layout=easy2&seed=7&lang=vi')
   await expect(page.locator('.tile')).toHaveCount(36)
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
   await context.setOffline(true)

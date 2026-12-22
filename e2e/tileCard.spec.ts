@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { STRINGS, hintPair, sheetButton, skipTileCard, tileById, tilesLeft, tool, type Lang } from './helpers.ts'
 
-const EASY = '/?layout=easy&seed=7'
+const EASY = '/?layout=easy2&seed=7'
 const tileCard = (page: Page) => page.getByTestId('tile-card')
 const layer = (page: Page) => page.getByTestId('tile-card-layer')
 
@@ -188,7 +188,7 @@ test.describe('tile cards (family feature off)', () => {
   ]) {
     test(`the card fits at ${size.width}×${size.height} in Vietnamese, also after the screen turns`, async ({ page }) => {
       await page.setViewportSize(size)
-      await page.goto(`/?layout=medium&seed=7&lang=vi`)
+      await page.goto(`/?layout=medium2&seed=7&lang=vi`)
       await matchHinted(page, 'vi')
       await expect(tileCard(page)).toBeVisible()
       expect(await fits(page)).toBe(true)

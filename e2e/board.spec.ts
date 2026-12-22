@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { hintPair, playHintedPair, playToWin, skipTileCard, status, tileById, tool } from './helpers.ts'
+import { blockedTile, hintPair, playHintedPair, playToWin, skipTileCard, status, tileById, tool } from './helpers.ts'
 
 const SEED = 7
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(`/?layout=easy&seed=${SEED}`)
+  await page.goto(`/?layout=easy2&seed=${SEED}`)
   await expect(status(page)).toContainText('36 tiles left')
 })
 
@@ -18,8 +18,9 @@ test('plays a whole Easy game by tapping hinted pairs until the win shows', asyn
 })
 
 test('a blocked tap shakes the tile and says why', async ({ page }) => {
-  const blocked = page.locator('.tile[data-free="false"]').first()
-  await blocked.tap({ position: { x: 6, y: 6 } })
+  await page.goto(`/?layout=medium2&seed=${SEED}`)
+  const blocked = await blockedTile(page)
+  await blocked.tap()
   await expect(page.getByTestId('toast')).toHaveText(/This tile is blocked/)
   await expect(blocked).toHaveClass(/shake-/)
   await expect(page.locator('.tile.sel')).toHaveCount(0)
@@ -67,23 +68,25 @@ test('buttons sit at the bottom upright and in a right-hand column sideways', as
   const board = await page.getByTestId('board').boundingBox()
   if (!viewport || !bar || !board) throw new Error('missing layout boxes')
   if (viewport.height < 560 && viewport.width > viewport.height) {
-    expect(bar.width).toBe(128)
+    expect(bar.width).toBe(104)
     expect(bar.x).toBeGreaterThanOrEqual(board.x + board.width)
   } else {
     expect(bar.y).toBeGreaterThanOrEqual(board.y + board.height)
     expect(bar.y + bar.height).toBe(viewport.height)
   }
-  for (const b of await page.locator('.tbtn').all()) expect((await b.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(66)
+  for (const b of await page.locator('.tbtn').all()) expect((await b.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
 })
 
 test.describe('timers', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install()
     await page.clock.pauseAt(Date.now() + 1000)
+    // On the full Easy board every tile on top is free; Medium has blocked ones to tap.
+    await page.goto(`/?layout=medium2&seed=${SEED}`)
   })
 
   test('a blocked-tap toast stays its full time through a later match', async ({ page }) => {
-    await page.locator('.tile[data-free="false"]').first().tap({ position: { x: 6, y: 6 } })
+    await (await blockedTile(page)).tap()
     await expect(page.getByTestId('toast')).toHaveText(/This tile is blocked/)
     await playHintedPair(page)
     await page.clock.runFor(2000)
@@ -102,7 +105,7 @@ test.describe('timers', () => {
     await tileById(page, c).tap()
     await tileById(page, d).tap()
     await skipTileCard(page)
-    await page.locator('.tile[data-free="false"]').first().tap({ position: { x: 6, y: 6 } })
+    await (await blockedTile(page)).tap()
     await expect(page.getByTestId('toast')).toHaveText(/This tile is blocked/)
     await expect(page.locator('.tile.going')).toHaveCount(4)
     await page.clock.runFor(300)
