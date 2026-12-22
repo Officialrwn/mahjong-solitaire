@@ -50,9 +50,9 @@ export const CARD_KINDS: Readonly<Record<CardKind, CardSpec>> = {
     skip: null,
     size: (w, h) => ({ '--pw': pictureSize(w, h) }),
   },
-  // Mockup tile-cards-anim-v1 with a slower flight: 1.9 s in all (lift 0.2, spiral 1.0, pop 0.18, open until 1.7, fade 0.2).
+  // Mockup tile-cards-anim-v1 with a slower flight: 1.65 s in all (lift 0.15, spiral 0.8, pop 0.18, open until 1.45, fade 0.2).
   tile: {
-    path: { rise: 200, flight: 1000, liftPx: 14, riseScale: 1.15, turns: 1.25, swingPx: 40, steps: 24 },
+    path: { rise: 150, flight: 800, liftPx: 14, riseScale: 1.15, turns: 1.25, swingPx: 40, steps: 24 },
     sparks: { count: 1, delay: 40 },
     flownFade: 90,
     meet: { share: 0.6, min: 1.2 },

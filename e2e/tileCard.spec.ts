@@ -76,7 +76,7 @@ async function cardLog(page: Page): Promise<{ phase: string; t: number; flies: n
 
 test.describe('tile cards (family feature off)', () => {
   for (const lang of ['en', 'vi'] as const) {
-    test(`a match flies into the tile's card with its name in ${lang}, gone at about 1.9 s`, async ({ page }) => {
+    test(`a match flies into the tile's card with its name in ${lang}, gone at about 1.65 s`, async ({ page }) => {
       await watchCards(page)
       await page.goto(`${EASY}&lang=${lang}`)
       const { label } = await matchHinted(page, lang)
@@ -89,9 +89,9 @@ test.describe('tile cards (family feature off)', () => {
       expect(log.map((e) => e.phase)).toEqual(['gone', 'flying', 'open', 'closing', 'gone'])
       const at = (phase: string) => log.findLast((e) => e.phase === phase)?.t ?? -1
       expect(log.find((e) => e.phase === 'flying')?.flies).toBe(2)
-      expect(at('open')).toBeGreaterThanOrEqual(1300)
-      expect(at('gone')).toBeGreaterThanOrEqual(1850)
-      expect(at('gone')).toBeLessThan(2500)
+      expect(at('open')).toBeGreaterThanOrEqual(1050)
+      expect(at('gone')).toBeGreaterThanOrEqual(1600)
+      expect(at('gone')).toBeLessThan(2250)
     })
   }
 
@@ -128,7 +128,7 @@ test.describe('tile cards (family feature off)', () => {
     await matchHinted(page, 'en')
     await expect(tileCard(page)).toBeVisible()
     const [p, q] = await freePair(page)
-    // The card starts to leave at 1.7 s: the board plays again at once.
+    // The card starts to leave at 1.45 s: the board plays again at once.
     await expect(layer(page)).toHaveAttribute('data-leaving', 'true', { timeout: 2500 })
     await expect(page.locator('main')).not.toHaveAttribute('inert')
     await page.touchscreen.tap(p.x, p.y)
@@ -143,7 +143,7 @@ test.describe('tile cards (family feature off)', () => {
   test('Undo after the card brings the pair back', async ({ page }) => {
     await page.goto(`${EASY}&lang=en`)
     await matchHinted(page, 'en')
-    // The card lasts 1.9 s; a busy machine takes longer (the tests above check its timing).
+    // The card lasts 1.65 s; a busy machine takes longer (the tests above check its timing).
     await expect(layer(page)).toHaveCount(0, { timeout: 5000 })
     await tool(page, 'Undo').tap()
     expect(await tilesLeft(page)).toBe(36)

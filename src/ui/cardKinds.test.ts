@@ -5,19 +5,19 @@ import { CLOSE_MS, FADE_MS, FLIP_DELAY_MS, FLIP_MS, HOLD_MS, TRAVEL_MS, track } 
 describe('card kinds', () => {
   const { tile, family } = CARD_KINDS
 
-  it('times the tile card: open at 1.38 s, gone at 1.9 s, skipped in 0.12 s', () => {
-    expect([tile.path.rise, tile.path.flight, tile.open.ms, tile.hold, tile.close.ms]).toEqual([200, 1000, 180, 320, 200])
-    expect(openAt(tile, false)).toBe(1380)
-    expect(totalMs(tile, false)).toBe(1900)
+  it('times the tile card: open at 1.13 s, gone at 1.65 s, skipped in 0.12 s', () => {
+    expect([tile.path.rise, tile.path.flight, tile.open.ms, tile.hold, tile.close.ms]).toEqual([150, 800, 180, 320, 200])
+    expect(openAt(tile, false)).toBe(1130)
+    expect(totalMs(tile, false)).toBe(1650)
     expect(tile.skip).toBe(120)
     expect(tile.open.kind).toBe('pop')
   })
 
-  it('flies the pair into the tile card on a short spiral: a 0.2 s lift of 14 px, then 24 steps to the card', () => {
+  it('flies the pair into the tile card on a short spiral: a 0.15 s lift of 14 px, then 24 steps to the card', () => {
     const c = { x: 195, y: 422 }
     const frames = track(0, { x: 60, y: 600 }, c, 2, false, { w: 390, h: 844, m: 20 }, tile.path)
     expect(frames).toHaveLength(26)
-    expect(frames[1]).toMatchObject({ offset: 1 / 6, y: 586, s: 1.15 })
+    expect(frames[1]).toMatchObject({ offset: 150 / 950, y: 586, s: 1.15 })
     expect(frames.at(-1)?.x).toBeCloseTo(c.x)
     expect(frames.at(-1)?.y).toBeCloseTo(c.y)
     expect(frames.at(-1)).toMatchObject({ offset: 1, s: 2, r: 360 })
