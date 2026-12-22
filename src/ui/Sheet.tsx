@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 
 const FOCUSABLE = 'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+/** A card after a match: it can still have focus while it fades out, but is about to go. */
+const CARD = '.fx'
 /** Where focus goes when the opener is gone or can't take it (a matched tile): the Menu button. */
 const FOCUS_HOME = '.tools .tbtn'
 
@@ -16,7 +18,7 @@ interface Props {
 function useFocusReturn(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const active = document.activeElement
-    const opener = active instanceof HTMLElement && active !== document.body ? active : null
+    const opener = active instanceof HTMLElement && active !== document.body && !active.closest(CARD) ? active : null
     const first = ref.current?.querySelector<HTMLElement>(FOCUSABLE)
     first?.focus()
     return () => {

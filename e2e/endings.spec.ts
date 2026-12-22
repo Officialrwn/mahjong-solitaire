@@ -114,6 +114,27 @@ for (const lang of LANGS) {
       await expect(tool(page, s.menu)).toBeFocused()
     })
 
+    test('Restart puts focus on Menu, however soon after the sheet opens it is pressed', async ({ page }) => {
+      for (const wait of [0, 50, 100, 150, 200, 300]) {
+        await page.goto(`/?board=noShuffle&lang=${lang}`)
+        // Pressed from inside the page: a tap from here takes too long to land while the tile card still fades.
+        await page.evaluate(([name, ms]) => {
+          new MutationObserver((_, observer) => {
+            const button = [...document.querySelectorAll<HTMLElement>('[data-testid="sheet-stuck"] button')].find((b) => b.textContent === name)
+            if (!button) return
+            observer.disconnect()
+            setTimeout(() => button.click(), ms)
+          }).observe(document.body, { subtree: true, childList: true })
+        }, [s.restart, wait] as const)
+        await tileById(page, 2).tap()
+        await tileById(page, 3).tap()
+        await expect(tool(page, s.undo)).toBeEnabled()
+        await expect(tool(page, s.undo)).toBeDisabled()
+        await expect(page.getByTestId('tile-card-layer')).toHaveCount(0)
+        await expect(tool(page, s.menu), `${wait} ms after the sheet opened`).toBeFocused()
+      }
+    })
+
     test('the Shuffle button on a board with a free pair that cannot be shuffled shows a toast, no sheet', async ({ page }) => {
       await page.goto(`/?board=noShuffle&lang=${lang}`)
       await tool(page, s.shuffle).tap()
