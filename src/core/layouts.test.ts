@@ -1,27 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { LAYOUTS } from './layouts.ts'
+import { LAYOUTS, isLayoutId, successorOf } from './layouts.ts'
+
+const EXPECTED = [
+  ['easy2', 36, [20, 10, 6], ['1221', '1331', '1331', '1331', '1221']],
+  ['medium2', 72, [30, 26, 14, 2], ['12321', '23332', '23432', '23432', '23332', '12321']],
+  ['hard2', 144, [42, 42, 34, 20, 6], ['234432', '234432', '345543', '345543', '345543', '234432', '234432']],
+] as const
 
 describe('layouts', () => {
-  it.each([
-    ['easy', 36],
-    ['medium', 72],
-    ['turtle', 144],
-  ] as const)('%s has %i tiles, all at unique positions', (id, n) => {
+  it.each(EXPECTED)('%s has %i tiles, all at unique positions, with %j per layer', (id, count, perLayer) => {
     const layout = LAYOUTS[id]
-    expect(layout).toHaveLength(n)
-    expect(new Set(layout.map((p) => `${p.x},${p.y},${p.layer}`)).size).toBe(n)
+    expect(layout).toHaveLength(count)
+    expect(new Set(layout.map((p) => `${p.x},${p.y},${p.layer}`)).size).toBe(count)
+    expect(perLayer.map((_, l) => layout.filter((p) => p.layer === l).length)).toEqual(perLayer)
   })
 
-  it('medium is 6 wide by 8 tall with 48, 16 and 8 tiles per layer', () => {
-    const m = LAYOUTS.medium
-    const onLayer = (l: number) => m.filter((p) => p.layer === l)
-    expect([0, 1, 2].map((l) => onLayer(l).length)).toEqual([48, 16, 8])
-    expect(Math.max(...m.map((p) => p.x)) / 2 + 1).toBe(6)
-    expect(Math.max(...m.map((p) => p.y)) / 2 + 1).toBe(8)
+  it.each(EXPECTED)('%s has its stacks exactly on top of each other, as high as approved', (id, _count, _perLayer, rows) => {
+    const at = (x: number, y: number) => LAYOUTS[id].filter((p) => p.x === x * 2 && p.y === y * 2).map((p) => p.layer)
+    rows.forEach((row, y) => [...row].forEach((height, x) => expect(at(x, y)).toEqual([0, 1, 2, 3, 4].slice(0, Number(height)))))
+  })
+})
+
+describe('earlier layouts', () => {
+  it('are no longer layouts, and map to the one of the same difficulty', () => {
+    expect(['easy', 'medium', 'turtle'].map(isLayoutId)).toEqual([false, false, false])
+    expect(['easy', 'medium', 'turtle'].map(successorOf)).toEqual(['easy2', 'medium2', 'hard2'])
   })
 
-  it('turtle has the mockup layer sizes', () => {
-    const layerSizes = [0, 1, 2, 3, 4].map((l) => LAYOUTS.turtle.filter((p) => p.layer === l).length)
-    expect(layerSizes).toEqual([87, 36, 16, 4, 1])
+  it('map nothing else', () => {
+    for (const v of ['easy2', 'pyramid', 'toString', '__proto__', '', null, undefined, 3, ['easy'], {}]) expect(successorOf(v)).toBeNull()
   })
 })

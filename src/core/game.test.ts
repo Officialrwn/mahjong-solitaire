@@ -7,19 +7,19 @@ import { seededRng } from './rng.ts'
 import { replay } from './testHelpers.ts'
 
 const row = (n: number): Position[] => Array.from({ length: n }, (_, i) => ({ x: i * 4, y: 0, layer: 0 }))
-const board = (faces: Face[]) => createGame('easy', row(faces.length), faces)
+const board = (faces: Face[]) => createGame('easy2', row(faces.length), faces)
 const stacks = (pairs: [Face, Face][]) =>
   createGame(
-    'easy',
+    'easy2',
     pairs.flatMap((_, i) => [{ x: i * 4, y: 0, layer: 0 }, { x: i * 4, y: 0, layer: 1 }]),
     pairs.flat(),
   )
 
 function dealt(seed: number) {
   const rng = seededRng(seed)
-  const deal = dealPairs(LAYOUTS.easy, pickPairs(18, rng), rng)
+  const deal = dealPairs(LAYOUTS.easy2, pickPairs(18, rng), rng)
   if (!deal) throw new Error('no deal')
-  return { game: createGame('easy', LAYOUTS.easy, deal.faces), order: deal.order }
+  return { game: createGame('easy2', LAYOUTS.easy2, deal.faces), order: deal.order }
 }
 
 const play = (s: GameState, ...ids: number[]) => ids.reduce((acc, id) => tap(acc, id).state, s)
@@ -122,7 +122,7 @@ describe('shuffle', () => {
   })
 
   it('cannot shuffle when a match group has an odd count', () => {
-    const fresh = newGame('easy', seededRng(3))
+    const fresh = newGame('easy2', seededRng(3))
     const odd = { ...fresh, tiles: fresh.tiles.map((t) => (t.id === 0 ? { ...t, face: t.face === 'd1' ? 'b2' : 'd1' } as const : t)) }
     expect(shuffle(odd, seededRng(1))).toEqual({ state: odd, result: 'cannotShuffle' })
   })
@@ -183,9 +183,9 @@ describe('restart and new game', () => {
   })
 
   it('newGame is reproducible from the seed and survives a JSON round trip', () => {
-    const g = newGame('turtle', seededRng(42))
+    const g = newGame('hard2', seededRng(42))
     expect(g.tiles).toHaveLength(144)
-    expect(newGame('turtle', seededRng(42))).toEqual(g)
+    expect(newGame('hard2', seededRng(42))).toEqual(g)
     const shown = hint(g).state
     const played = hint(play(shown, ...shown.hint)).state
     expect(played.history).toHaveLength(1)

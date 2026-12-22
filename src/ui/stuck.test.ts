@@ -12,7 +12,7 @@ describe('stuckSheetFor', () => {
   it('says noShuffle when no seed can re-deal the board', () => {
     const board = tap(tap(TEST_BOARDS.noShuffle(), 2).state, 3).state
     expect(stuckSheetFor(board)).toBe('noShuffle')
-    expect(stuckSheetFor(createGame('easy', [{ x: 0, y: 0, layer: 0 }, { x: 0, y: 0, layer: 1 }], ['d1', 'd1']))).toBe('noShuffle')
+    expect(stuckSheetFor(createGame('easy2', [{ x: 0, y: 0, layer: 0 }, { x: 0, y: 0, layer: 1 }], ['d1', 'd1']))).toBe('noShuffle')
   })
 
   it('tries further seeds when the first deal fails', () => {

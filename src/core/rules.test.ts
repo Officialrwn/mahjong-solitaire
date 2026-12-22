@@ -1,36 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { isFree } from './rules.ts'
-import { LAYOUTS, type Position } from './layouts.ts'
+import { LAYOUTS } from './layouts.ts'
 
-const turtle = LAYOUTS.turtle
-const at = (x: number, y: number, layer: number): Position => {
-  const p = turtle.find((t) => t.x === x && t.y === y && t.layer === layer)
-  if (!p) throw new Error(`no tile at ${x},${y},${layer}`)
-  return p
-}
-
-describe('isFree on the full Turtle', () => {
-  it('frees the left end tile at x 0', () => {
-    expect(isFree(at(0, 7, 0), turtle)).toBe(true)
+describe('isFree on the full layouts', () => {
+  it.each([
+    ['easy2', 20, 20],
+    ['medium2', 28, 30],
+    ['hard2', 42, 42],
+  ] as const)('%s starts with %i of its %i top tiles free, and no covered tile', (id, free, tops) => {
+    const layout = LAYOUTS[id]
+    const top = layout.filter((p) => !layout.some((q) => q.x === p.x && q.y === p.y && q.layer > p.layer))
+    expect(top).toHaveLength(tops)
+    const open = layout.filter((p) => isFree(p, layout))
+    expect(open).toHaveLength(free)
+    expect(open.every((p) => top.includes(p))).toBe(true)
   })
 
-  it('blocks the right end tile at x 26 (neighbours on both sides)', () => {
-    expect(isFree(at(26, 7, 0), turtle)).toBe(false)
-  })
-
-  it('frees the outermost right tile at x 28', () => {
-    expect(isFree(at(28, 7, 0), turtle)).toBe(true)
-  })
-
-  it('frees the top tile at x 13 layer 4, and it covers the four tiles under it', () => {
-    expect(isFree(at(13, 7, 4), turtle)).toBe(true)
-    for (const [x, y] of [[12, 6], [14, 6], [12, 8], [14, 8]] as const) expect(isFree(at(x, y, 3), turtle)).toBe(false)
-  })
-
-  it('frees the end tiles of a row but not the middle ones', () => {
-    expect(isFree(at(2, 0, 0), turtle)).toBe(true)
-    expect(isFree(at(24, 0, 0), turtle)).toBe(true)
-    expect(isFree(at(4, 0, 0), turtle)).toBe(false)
+  it('blocks a top tile of medium2 between two tiles on its layer', () => {
+    const middle = LAYOUTS.medium2.find((p) => p.x === 4 && p.y === 2 && p.layer === 2)
+    if (!middle) throw new Error('no tile')
+    expect(isFree(middle, LAYOUTS.medium2)).toBe(false)
   })
 })
 

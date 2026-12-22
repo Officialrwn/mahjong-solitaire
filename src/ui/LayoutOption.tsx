@@ -4,22 +4,28 @@ import { LAYOUT_TEXT } from './layoutText.ts'
 
 const SHADES = ['#fffcf2', '#f0e6c8', '#e2d4a8', '#d4c28a', '#c6b06c']
 
-/** A small top-down picture of a layout, upper layers shifted up-left (from the mockup). */
+const LAYER_STEP = 1
+
+/** A small top-down picture of a layout with 3:4 tiles, upper layers lighter to darker and shifted up-left. */
 function Thumb({ layout }: { layout: LayoutId }) {
   const ps = LAYOUTS[layout]
-  const maxX = Math.max(...ps.map((p) => p.x)) + 2
-  const maxY = Math.max(...ps.map((p) => p.y)) + 2
-  const sc = Math.min(60 / maxX, 44 / maxY)
+  const cols = Math.max(...ps.map((p) => p.x)) / 2 + 1
+  const rows = Math.max(...ps.map((p) => p.y)) / 2 + 1
+  const lift = Math.max(...ps.map((p) => p.layer)) * LAYER_STEP
+  const w = Math.min((60 - lift) / cols, ((46 - lift) / rows) * 0.75)
+  const h = w / 0.75
+  const left = (66 - cols * w + lift) / 2
+  const top = (50 - rows * h + lift) / 2
   const sorted = [...ps].sort((a, b) => a.layer - b.layer)
   return (
     <svg className="thumb" viewBox="0 0 66 50" aria-hidden="true">
       {sorted.map((p, i) => (
         <rect
           key={i}
-          x={3 + p.x * sc - p.layer * 1.2}
-          y={3 + p.y * sc - p.layer * 1.2}
-          width={2 * sc - 0.6}
-          height={2 * sc - 0.6}
+          x={left + (p.x / 2) * w - p.layer * LAYER_STEP}
+          y={top + (p.y / 2) * h - p.layer * LAYER_STEP}
+          width={w - 0.6}
+          height={h - 0.6}
           rx={0.6}
           fill={SHADES[p.layer] ?? SHADES[0]}
           stroke="#8f8670"
@@ -53,7 +59,6 @@ export function LayoutOption({ layout, chosen, onPick }: Props) {
       <span>
         <b>{t(text.name)}</b>
         <small>{t(text.about)}</small>
-        {text.note && <small className="note">{t(text.note)}</small>}
       </span>
     </button>
   )

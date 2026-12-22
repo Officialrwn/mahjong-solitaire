@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import oldSaves from '../e2e/fixtures/old-saves.json'
 import { newGame, shuffle } from './core/game.ts'
 import { seededRng } from './core/rng.ts'
 import {
-  CARDS_KEY, GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, loadCardProgress, loadGame, loadSettings, memoryStore, readGameText,
+  CARDS_KEY, GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, layoutAfterOldSave, loadCardProgress, loadGame, loadSettings, memoryStore, parseSavedGame, readGameText,
   saveCardProgress, saveGame, saveSettings,
   type KeyValueStore,
 } from './storage.ts'
 import { DEFAULT_SETTINGS } from './ui/settings.ts'
 import { EMPTY_PROGRESS } from './core/cards.ts'
 
-const game = () => newGame('easy', seededRng(4))
+const game = () => newGame('easy2', seededRng(4))
 const throwing: KeyValueStore = {
   getItem: () => {
     throw new Error('SecurityError')
@@ -59,7 +60,7 @@ describe('saved game', () => {
   it('loads a game after 2,000 shuffles', () => {
     const store = memoryStore()
     const rng = seededRng(2)
-    let g = newGame('easy', seededRng(1))
+    let g = newGame('easy2', seededRng(1))
     for (let i = 0; i < 2000; i++) g = shuffle(g, rng).state
     saveGame(store, { game: g, elapsedMs: 0 })
     expect(loadGame(store)?.game).toEqual(g)
@@ -76,6 +77,33 @@ describe('saved game', () => {
     expect(() => saveGame(throwing, { game: game(), elapsedMs: 1 })).not.toThrow()
     expect(loadSettings(throwing)).toEqual(DEFAULT_SETTINGS)
     expect(() => saveSettings(throwing, DEFAULT_SETTINGS)).not.toThrow()
+  })
+})
+
+describe('a game saved on a board of an earlier version', () => {
+  it.each(Object.entries(oldSaves))('%s is not resumed; the next game has the same difficulty', (name, save) => {
+    const store = memoryStore()
+    store.setItem(GAME_KEY, JSON.stringify(save))
+    expect(loadGame(store)).toBeNull()
+    expect(layoutAfterOldSave(store)).toBe(name.startsWith('turtle') ? 'hard2' : name.startsWith('medium') ? 'medium2' : 'easy2')
+  })
+
+  it('is not read as a new board when its id is changed', () => {
+    for (const save of Object.values(oldSaves)) {
+      for (const layout of ['easy2', 'medium2', 'hard2']) expect(parseSavedGame({ ...save, game: { ...save.game, layout } })).toBeNull()
+    }
+  })
+
+  it('names no layout for a new save, another version or anything broken', () => {
+    const store = memoryStore()
+    expect(layoutAfterOldSave(store)).toBeNull()
+    saveGame(store, { game: game(), elapsedMs: 0 })
+    expect(layoutAfterOldSave(store)).toBeNull()
+    for (const raw of ['{', 'null', '[]', '{"v":1}', '{"v":1,"game":null}', '{"v":1,"game":{"layout":5}}', '{"v":2,"game":{"layout":"turtle"}}']) {
+      store.setItem(GAME_KEY, raw)
+      expect(layoutAfterOldSave(store), raw).toBeNull()
+    }
+    expect(layoutAfterOldSave(throwing)).toBeNull()
   })
 })
 

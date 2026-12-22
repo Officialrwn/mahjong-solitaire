@@ -8,7 +8,7 @@ import { replay } from './testHelpers.ts'
 
 const sorted = (faces: readonly string[]) => [...faces].sort()
 
-describe.each(['easy', 'medium', 'turtle'] as const)('deals on %s', (layout) => {
+describe.each(['easy2', 'medium2', 'hard2'] as const)('deals on %s', (layout) => {
   const positions = LAYOUTS[layout]
 
   it('1,000 deals replayed in their removal order are won', () => {
@@ -49,17 +49,16 @@ describe('dealPairs', () => {
   })
 
   it('rejects a pair count that does not fill the positions', () => {
-    expect(() => dealPairs(LAYOUTS.easy, [['d1', 'd1']], seededRng(1))).toThrow()
+    expect(() => dealPairs(LAYOUTS.easy2, [['d1', 'd1']], seededRng(1))).toThrow()
   })
 })
 
 describe('tap on a deal', () => {
   it('a blocked tile reports blocked', () => {
     const rng = seededRng(3)
-    const deal = dealPairs(LAYOUTS.turtle, pickPairs(72, rng), rng)
+    const deal = dealPairs(LAYOUTS.hard2, pickPairs(72, rng), rng)
     if (!deal) throw new Error('no deal')
-    const game = createGame('turtle', LAYOUTS.turtle, deal.faces)
-    const blocked = LAYOUTS.turtle.findIndex((p) => p.x === 26)
-    expect(tap(game, blocked).result).toBe('blocked')
+    const game = createGame('hard2', LAYOUTS.hard2, deal.faces)
+    expect(tap(game, 0).result).toBe('blocked')
   })
 })

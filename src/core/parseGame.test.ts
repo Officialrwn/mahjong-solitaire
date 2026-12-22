@@ -9,9 +9,9 @@ import { pickPairs } from './tiles.ts'
 
 function dealt(seed: number) {
   const rng = seededRng(seed)
-  const deal = dealPairs(LAYOUTS.easy, pickPairs(18, rng), rng)
+  const deal = dealPairs(LAYOUTS.easy2, pickPairs(18, rng), rng)
   if (!deal) throw new Error('no deal')
-  return { game: createGame('easy', LAYOUTS.easy, deal.faces), order: deal.order }
+  return { game: createGame('easy2', LAYOUTS.easy2, deal.faces), order: deal.order }
 }
 
 /** A game mid-way: three matches, a shuffle, a match after it, an undo and a hint; a tile selected. */
@@ -57,7 +57,7 @@ describe('parseGameState', () => {
     const { game, order } = dealt(5)
     expect(parseGameState(json(game))).toEqual(game)
     expect(parseGameState(json(replay(game, order)))?.tiles.every((t) => t.gone)).toBe(true)
-    for (const layout of ['medium', 'turtle'] as const) {
+    for (const layout of ['medium2', 'hard2'] as const) {
       const rng = seededRng(1)
       const deal = dealPairs(LAYOUTS[layout], pickPairs(LAYOUTS[layout].length / 2, rng), rng)
       if (!deal) throw new Error('no deal')
@@ -99,7 +99,7 @@ describe('parseGameState', () => {
 
   it('rejects an unknown or foreign layout', () => {
     const g = midGame()
-    for (const layout of ['pyramid', 'constructor', '__proto__', 'toString', 'medium', 'turtle']) {
+    for (const layout of ['pyramid', 'constructor', '__proto__', 'toString', 'medium2', 'hard2', 'easy', 'medium', 'turtle']) {
       expect(parseGameState(tamper(g, (r) => (r.layout = layout)))).toBeNull()
     }
   })
@@ -187,12 +187,12 @@ describe('parseGameState', () => {
 
   it('ignores __proto__ keys and never touches Object.prototype', () => {
     const g = midGame()
-    const text = JSON.stringify(g).replace('{', '{"__proto__":{"layout":"easy","polluted":true},')
+    const text = JSON.stringify(g).replace('{', '{"__proto__":{"layout":"easy2","polluted":true},')
     const back = parseGameState(JSON.parse(text))
     expect(back).toEqual({ ...g, selected: null, hint: [] })
     expect(Object.getPrototypeOf(back)).toBe(Object.prototype)
     expect('polluted' in {}).toBe(false)
-    const only = JSON.parse(JSON.stringify(g).replace('"layout":"easy"', '"__proto__":{"layout":"easy"}'))
+    const only = JSON.parse(JSON.stringify(g).replace('"layout":"easy2"', '"__proto__":{"layout":"easy2"}'))
     expect(parseGameState(only)).toBeNull()
   })
 })

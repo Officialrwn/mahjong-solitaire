@@ -56,7 +56,7 @@ describe('stuck sheet', () => {
   })
 
   it('stays closed while pairs remain', () => {
-    const board = createGame('easy', [0, 4, 8, 12].map((x) => ({ x, y: 0, layer: 0 })), ['d1', 'd1', 'b2', 'b2'])
+    const board = createGame('easy2', [0, 4, 8, 12].map((x) => ({ x, y: 0, layer: 0 })), ['d1', 'd1', 'b2', 'b2'])
     expect(matchFree(initUi(board, 0), [0, 1]).stuck).toBeNull()
   })
 })
@@ -77,16 +77,16 @@ describe('new game and restart', () => {
 
   it('new game deals the chosen layout from the seed', () => {
     const start = initUi(TEST_BOARDS.stuck(), 0)
-    const a = gameReducer(start, { type: 'newGame', layout: 'medium', seed: 9, now: 0 })
-    expect(a.game.layout).toBe('medium')
+    const a = gameReducer(start, { type: 'newGame', layout: 'medium2', seed: 9, now: 0 })
+    expect(a.game.layout).toBe('medium2')
     expect(a.game.tiles).toHaveLength(72)
-    expect(gameReducer(start, { type: 'newGame', layout: 'medium', seed: 9, now: 0 }).game).toEqual(a.game)
+    expect(gameReducer(start, { type: 'newGame', layout: 'medium2', seed: 9, now: 0 }).game).toEqual(a.game)
   })
 })
 
 describe('clock', () => {
   it('stops when the board is cleared and resumes after an undo', () => {
-    const board = createGame('easy', [0, 4].map((x) => ({ x, y: 0, layer: 0 })), ['d1', 'd1'])
+    const board = createGame('easy2', [0, 4].map((x) => ({ x, y: 0, layer: 0 })), ['d1', 'd1'])
     const won = matchFree(initUi(board, 1000), [0, 1], 6000)
     expect(status(won.game)).toBe('won')
     expect(won.clock.since).toBeNull()
@@ -109,7 +109,7 @@ describe('clock', () => {
     const paused = gameReducer(initUi(TEST_BOARDS.stuck(), 0), { type: 'pause', paused: true, now: 3000 })
     const again = gameReducer(paused, { type: 'restart', now: 5000 })
     expect(readClock(again.clock, 9000)).toBe(0)
-    const fresh = gameReducer(paused, { type: 'newGame', layout: 'easy', seed: 1, now: 5000 })
+    const fresh = gameReducer(paused, { type: 'newGame', layout: 'easy2', seed: 1, now: 5000 })
     expect(readClock(fresh.clock, 9000)).toBe(0)
     expect(readClock(gameReducer(fresh, { type: 'pause', paused: false, now: 9000 }).clock, 10_000)).toBe(1000)
   })

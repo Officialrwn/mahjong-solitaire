@@ -9,7 +9,7 @@ const pos: Position[] = [
   { x: 2, y: 0, layer: 0 },
   { x: 4, y: 0, layer: 0 },
 ]
-const game = createGame('easy', pos, ['d1', 'd1', 'b2', 'b2'])
+const game = createGame('easy2', pos, ['d1', 'd1', 'b2', 'b2'])
 
 describe('boardView', () => {
   it('draws lower layers first and marks free tiles', () => {
