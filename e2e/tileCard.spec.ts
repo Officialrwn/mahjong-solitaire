@@ -143,7 +143,8 @@ test.describe('tile cards (family feature off)', () => {
   test('Undo after the card brings the pair back', async ({ page }) => {
     await page.goto(`${EASY}&lang=en`)
     await matchHinted(page, 'en')
-    await expect(layer(page)).toHaveCount(0, { timeout: 1500 })
+    // The card lasts 1.2 s; a busy machine takes longer (the tests above check its timing).
+    await expect(layer(page)).toHaveCount(0, { timeout: 5000 })
     await tool(page, 'Undo').tap()
     expect(await tilesLeft(page)).toBe(36)
     await expect(page.getByTestId('tile-card')).toHaveCount(0)
