@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LANGS, STRINGS, status, tool } from './helpers.ts'
+import { LANGS, STRINGS, hintPair, status, tool, type Lang } from './helpers.ts'
 
 type Size = readonly [width: number, height: number]
 /** Drawn tile sizes (px) measured in the approved mockup: Easy, Medium, Hard. */
@@ -67,6 +67,26 @@ async function checkBoards(page: Page, lang: (typeof LANGS)[number], tiles: Tile
   }
 }
 
+/** Opens a new game with the timer on and this much play time already on it, by editing what the app saved. */
+async function openWithTimer(page: Page, layout: string, lang: Lang, elapsedMs: number) {
+  await page.goto(`/?layout=${layout}&seed=7&lang=${lang}`)
+  await hintPair(page, STRINGS[lang].hint)
+  await page.evaluate((ms) => {
+    const key = 'mahjong.game.v1'
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? ''), elapsedMs: ms }))
+    localStorage.setItem('mahjong.settings.v1', JSON.stringify({ v: 1, settings: { timer: true } }))
+  }, elapsedMs)
+  await page.goto(`/?lang=${lang}`)
+  await expect(page.getByTestId('board')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+}
+
+/** The status line is one line high (28 px), so the board has not moved, and no word is cut off or off the screen. */
+async function oneLine(page: Page) {
+  expect(await problems(page)).toEqual([])
+  expect((await status(page).boundingBox())?.height).toBe(28)
+}
+
 test.skip(({ viewport }) => viewport !== null && viewport.width > viewport.height, 'these tests set their own screen sizes')
 
 for (const lang of LANGS) {
@@ -87,6 +107,29 @@ for (const lang of LANGS) {
     const button = await tool(page, STRINGS[lang].menu).boundingBox()
     expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(852 - 34)
   })
+
+  for (const [width, height] of [[320, 568], [340, 600], [357, 600], [360, 640], [374, 600], [375, 553], [393, 659], [568, 320]] as const) {
+    test(`the status line with the timer stays on one line at ${width}×${height} in ${lang}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      for (const layout of LAYOUTS) {
+        await openWithTimer(page, layout, lang, (104 * 60 + 40) * 1000)
+        await expect(page.getByTestId('timer')).toHaveText(/^104:4\d$/)
+        await oneLine(page)
+      }
+      // The widest texts a game can show (20 pairs: at most 42 tiles are on top), put in place of the ones on
+      // the board while a sheet stops the clock.
+      const s = STRINGS[lang]
+      await tool(page, s.menu).tap()
+      for (const time of ['104:44', '119:59']) {
+        for (const pair of [s.pairs_other.replace('{{count}}', '20'), s.noPairs]) {
+          await page.evaluate((texts) => {
+            document.querySelectorAll('.status > :not(.sr-only)').forEach((el, i) => (el.textContent = texts[i] ?? ''))
+          }, [s.left.replace('{{n}}', '144'), pair, time])
+          await oneLine(page)
+        }
+      }
+    })
+  }
 
   test(`the status line shows no layout name but still reads it out, in ${lang}`, async ({ page }) => {
     const s = STRINGS[lang]

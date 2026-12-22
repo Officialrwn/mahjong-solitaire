@@ -72,6 +72,24 @@ button {
   white-space: nowrap;
 }
 
+/*
+ * With the timer the line must stay on one line from 320 px wide, or the board moves mid-game. Its widest
+ * text ("Còn 144 quân", "20 cặp có thể ghép", "104:44") is 20em. Below 375 px wide the gaps shrink (14 to
+ * 8 px), then the text (17 px down to 14.7 at 320).
+ */
+.status.timed {
+  padding: 4px 2px 0;
+}
+
+@media (max-width: 374px) {
+  .status.timed {
+    gap: 0 clamp(8px, calc(100vw - 361px), 14px);
+    font-size: min(17px, calc((100vw - 20px) / 20.4));
+    /* Letters as wide as the size says, not rounded to whole pixels. */
+    text-rendering: geometricPrecision;
+  }
+}
+
 /* Read out by a screen reader, not shown. */
 .sr-only {
   position: absolute;
