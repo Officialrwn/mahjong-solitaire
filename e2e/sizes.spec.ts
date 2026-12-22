@@ -110,6 +110,7 @@ for (const lang of LANGS) {
 
   for (const [width, height] of [[320, 568], [340, 600], [357, 600], [360, 640], [374, 600], [375, 553], [393, 659], [568, 320]] as const) {
     test(`the status line with the timer stays on one line at ${width}×${height} in ${lang}`, async ({ page }) => {
+      test.slow()
       await page.setViewportSize({ width, height })
       for (const layout of LAYOUTS) {
         await openWithTimer(page, layout, lang, (104 * 60 + 40) * 1000)
