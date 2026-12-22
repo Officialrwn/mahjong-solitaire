@@ -1,6 +1,7 @@
 import { parseProgress, type CardProgress } from './core/cards.ts'
 import type { GameState } from './core/game.ts'
 import { field, isCount, isRecord } from './core/json.ts'
+import { successorOf, type LayoutId } from './core/layouts.ts'
 import { parseGameState } from './core/parseGame.ts'
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './ui/settings.ts'
 
@@ -59,6 +60,15 @@ export function parseSavedGame(v: unknown): SavedGame | null {
 }
 
 export const loadGame = (store: KeyValueStore): SavedGame | null => parseSavedGame(readJson(store, GAME_KEY))
+
+/**
+ * For a game saved on a board of an earlier version, which can't be resumed: today's layout of the same
+ * difficulty, to deal instead. Null for anything else.
+ */
+export function layoutAfterOldSave(store: KeyValueStore): LayoutId | null {
+  const game = body(readJson(store, GAME_KEY), 'game')
+  return isRecord(game) ? successorOf(field(game, 'layout')) : null
+}
 
 /** The saved game exactly as stored, to tell whether another window has saved since. */
 export const readGameText = (store: KeyValueStore): string | null => readText(store, GAME_KEY)

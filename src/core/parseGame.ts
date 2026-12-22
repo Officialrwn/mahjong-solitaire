@@ -1,15 +1,14 @@
 import type { GameState, Tile, UndoEntry } from './game.ts'
 import { field, isBoolean, isCount, isRecord, listOf } from './json.ts'
-import { LAYOUTS, type LayoutId, type Position } from './layouts.ts'
+import { LAYOUTS, isLayoutId, type Position } from './layouts.ts'
 import { isFree } from './rules.ts'
 import { ALL_FACES, facesMatch, matchGroup, type Face } from './tiles.ts'
 
-/** More undo steps than any game keeps (a Turtle game has 72 matches, with at most one shuffle before each and one at the end). */
+/** More undo steps than any game keeps (a 144-tile game has 72 matches, with at most one shuffle before each and one at the end). */
 export const MAX_HISTORY = 1000
 
 const FACES: ReadonlySet<string> = new Set(ALL_FACES)
 const isFace = (v: unknown): v is Face => typeof v === 'string' && FACES.has(v)
-const isLayoutId = (v: unknown): v is LayoutId => typeof v === 'string' && Object.hasOwn(LAYOUTS, v)
 
 function parseFaces(v: unknown, count: number): Face[] | null {
   const items = listOf(v, count)

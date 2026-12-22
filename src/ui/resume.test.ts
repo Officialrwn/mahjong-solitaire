@@ -14,7 +14,7 @@ const MIN = 60_000
 describe('resume', () => {
   it('saves play time with the clock stopped, and never counts the time the game was closed', () => {
     const store = memoryStore()
-    const started = initUi(newGame('easy', seededRng(2)), 0)
+    const started = initUi(newGame('easy2', seededRng(2)), 0)
     const played = run(started, { type: 'pause', paused: false, now: 3 * MIN })
     saveGame(store, { game: played.game, elapsedMs: readClock(played.clock, 3 * MIN) })
     const saved = loadGame(store)
@@ -28,7 +28,7 @@ describe('resume', () => {
   })
 
   it('comes back with no selection, hint, toast or stuck sheet on a playable board', () => {
-    const g = tap(newGame('easy', seededRng(2)), 0).state
+    const g = tap(newGame('easy2', seededRng(2)), 0).state
     const back = resumeUi({ ...g, selected: null }, 0)
     expect(back).toMatchObject({ event: null, toast: null, stuck: null, leaving: [], paused: false })
     expect(back.game.selected).toBeNull()
@@ -42,7 +42,7 @@ describe('resume', () => {
   })
 
   it('runs the clock on from its saved time with play, and keeps a won game stopped', () => {
-    const g = newGame('easy', seededRng(6))
+    const g = newGame('easy2', seededRng(6))
     const back = resumeUi(g, 5000)
     expect(readClock(run(back, { type: 'pause', paused: false, now: 9e9 }).clock, 9e9)).toBe(5000)
     const won = replay(g, solve(g))
@@ -53,7 +53,7 @@ describe('resume', () => {
 
 describe('sameProgress', () => {
   it('ignores a selection or hint, but not a match, undo, counter or restart', () => {
-    const g = newGame('easy', seededRng(2))
+    const g = newGame('easy2', seededRng(2))
     const ui = initUi(g, 0)
     expect(sameProgress(g, run(ui, { type: 'tap', id: 0, now: 0 }).game)).toBe(true)
     expect(sameProgress(g, run(ui, { type: 'clearHint' }).game)).toBe(true)

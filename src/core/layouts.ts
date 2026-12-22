@@ -5,31 +5,26 @@ export interface Position {
   readonly layer: number
 }
 
-export type LayoutId = 'easy' | 'medium' | 'turtle'
+export type LayoutId = 'easy2' | 'medium2' | 'hard2'
 
-/** Tiles at whole-tile columns x0..x1 and rows y0..y1 of one layer. */
-function grid(x0: number, x1: number, y0: number, y1: number, layer: number): Position[] {
-  const out: Position[] = []
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.push({ x: x * 2, y: y * 2, layer })
-  return out
+/** Tiles in stacks: each digit is the height of the stack on that spot. Bottom layer first, then row by row. */
+function stacks(rows: readonly string[]): Position[] {
+  const spots = rows.flatMap((row, y) => [...row].map((height, x) => ({ x: x * 2, y: y * 2, height: Number(height) })))
+  const layers = Math.max(...spots.map((s) => s.height))
+  return Array.from({ length: layers }, (_, layer) => spots.filter((s) => s.height > layer).map(({ x, y }) => ({ x, y, layer }))).flat()
 }
 
-/** Turtle layer 0 rows: [first column, last column] per row. */
-const TURTLE_ROWS: readonly (readonly [number, number])[] = [
-  [1, 12], [3, 10], [2, 11], [1, 12], [1, 12], [2, 11], [3, 10], [1, 12],
-]
-
+/** A saved game is read against its layout, so a layout that changes needs a new id (and its old one in RETIRED). */
 export const LAYOUTS: Readonly<Record<LayoutId, readonly Position[]>> = {
-  easy: [...grid(0, 3, 0, 5, 0), ...grid(1, 2, 1, 4, 1), ...grid(1, 2, 2, 3, 2)],
-  medium: [...grid(0, 5, 0, 7, 0), ...grid(1, 4, 2, 5, 1), ...grid(1, 4, 3, 4, 2)],
-  turtle: [
-    ...TURTLE_ROWS.flatMap(([a, b], y) => grid(a, b, y, y, 0)),
-    { x: 0, y: 7, layer: 0 },
-    { x: 26, y: 7, layer: 0 },
-    { x: 28, y: 7, layer: 0 },
-    ...grid(4, 9, 1, 6, 1),
-    ...grid(5, 8, 2, 5, 2),
-    ...grid(6, 7, 3, 4, 3),
-    { x: 13, y: 7, layer: 4 },
-  ],
+  easy2: stacks(['1221', '1331', '1331', '1331', '1221']),
+  medium2: stacks(['12321', '23332', '23432', '23432', '23332', '12321']),
+  hard2: stacks(['234432', '234432', '345543', '345543', '345543', '234432', '234432']),
 }
+
+/** Ids of earlier boards, each with today's layout of the same difficulty. */
+const RETIRED: ReadonlyMap<unknown, LayoutId> = new Map([['easy', 'easy2'], ['medium', 'medium2'], ['turtle', 'hard2']])
+
+export const isLayoutId = (v: unknown): v is LayoutId => typeof v === 'string' && Object.hasOwn(LAYOUTS, v)
+
+/** Today's layout for the id of an earlier board, or null for any other value. */
+export const successorOf = (v: unknown): LayoutId | null => RETIRED.get(v) ?? null

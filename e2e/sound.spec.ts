@@ -26,7 +26,7 @@ window.AudioContext = FakeAudioContext
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript({ content: FAKE_AUDIO })
-  await page.goto('/?layout=easy&seed=7')
+  await page.goto('/?layout=easy2&seed=7')
 })
 
 test('the first match plays the click when audio unlocks only on pointerup or click', async ({ page }) => {

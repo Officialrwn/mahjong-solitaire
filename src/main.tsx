@@ -5,7 +5,7 @@ import { registerSW } from 'virtual:pwa-register'
 import { createI18n } from './i18n/index.ts'
 import { App } from './ui/App.tsx'
 import { blockPinchZoom } from './ui/noZoom.ts'
-import { browserStore, loadGame, loadSettings } from './storage.ts'
+import { browserStore, layoutAfterOldSave, loadGame, loadSettings } from './storage.ts'
 import { loadFamily, warmFamily } from './familyLoader.ts'
 import { readOptions, readOverrides } from './ui/options.ts'
 import { browserAudio, createSound, playClick } from './ui/sound.ts'
@@ -56,7 +56,7 @@ createRoot(root).render(
   <StrictMode>
     <I18nextProvider i18n={createI18n(settings.language)}>
       <App
-        options={options}
+        options={overrides.game ? options : { ...options, layout: layoutAfterOldSave(store) ?? options.layout }}
         settings={settings}
         sound={createSound(browserAudio, playClick)}
         now={Date.now}

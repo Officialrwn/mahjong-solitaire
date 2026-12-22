@@ -5,7 +5,7 @@ import type { Face } from '../core/tiles.ts'
 import { gameReducer, initUi, TOASTS, type GameAction, type UiState } from './gameReducer.ts'
 
 const row = (n: number): Position[] => Array.from({ length: n }, (_, i) => ({ x: i * 4, y: 0, layer: 0 }))
-const board = (faces: Face[]): GameState => createGame('easy', row(faces.length), faces)
+const board = (faces: Face[]): GameState => createGame('easy2', row(faces.length), faces)
 const stack: Position[] = [{ x: 0, y: 0, layer: 0 }, { x: 0, y: 0, layer: 1 }, { x: 8, y: 0, layer: 0 }]
 const run = (ui: UiState, ...actions: GameAction[]) => actions.reduce(gameReducer, ui)
 
@@ -18,7 +18,7 @@ describe('gameReducer', () => {
   })
 
   it('raises blocked with the tapped id, and mismatch', () => {
-    const blocked = run(initUi(createGame('easy', stack, ['d1', 'd2', 'd1']), 0), { type: 'tap', id: 0, now: 0 })
+    const blocked = run(initUi(createGame('easy2', stack, ['d1', 'd2', 'd1']), 0), { type: 'tap', id: 0, now: 0 })
     expect(blocked.event).toEqual({ kind: 'blocked', id: 0 })
     const mis = run(initUi(board(['d1', 'd2']), 0), { type: 'tap', id: 0, now: 0 }, { type: 'tap', id: 1, now: 0 })
     expect(mis.event).toEqual({ kind: 'mismatch' })
@@ -26,7 +26,7 @@ describe('gameReducer', () => {
 
   it('gives a new seq for the same event twice, so the toast and shake replay', () => {
     const ui = run(
-      initUi(createGame('easy', stack, ['d1', 'd2', 'd1']), 0),
+      initUi(createGame('easy2', stack, ['d1', 'd2', 'd1']), 0),
       { type: 'tap', id: 0, now: 0 },
       { type: 'tap', id: 0, now: 0 },
     )
@@ -34,7 +34,7 @@ describe('gameReducer', () => {
   })
 
   it('keeps the last event and seq when an action raises none', () => {
-    const blocked = run(initUi(createGame('easy', stack, ['d1', 'd2', 'd1']), 0), { type: 'tap', id: 0, now: 0 })
+    const blocked = run(initUi(createGame('easy2', stack, ['d1', 'd2', 'd1']), 0), { type: 'tap', id: 0, now: 0 })
     const selected = gameReducer(blocked, { type: 'tap', id: 2, now: 0 })
     expect(selected.game.selected).toBe(2)
     expect(selected.event).toBe(blocked.event)
@@ -53,7 +53,7 @@ describe('gameReducer', () => {
   })
 
   it('opens the stuck sheet when Hint finds no pair, and raises undoEmpty on a fresh game', () => {
-    const stuck = createGame('easy', [...stack, { x: 8, y: 0, layer: 1 }], ['d1', 'd2', 'd2', 'd1'])
+    const stuck = createGame('easy2', [...stack, { x: 8, y: 0, layer: 1 }], ['d1', 'd2', 'd2', 'd1'])
     const hinted = run(initUi(stuck, 0), { type: 'hint' })
     expect(hinted.stuck).toBe('shuffle')
     expect(hinted.event).toBeNull()
@@ -71,7 +71,7 @@ describe('gameReducer', () => {
   })
 
   it('keeps a toast for its full time when a later event raises none', () => {
-    const blocked = run(initUi(createGame('easy', [...stack, { x: 16, y: 0, layer: 0 }], ['d1', 'd2', 'd1', 'd2']), 0), {
+    const blocked = run(initUi(createGame('easy2', [...stack, { x: 16, y: 0, layer: 0 }], ['d1', 'd2', 'd1', 'd2']), 0), {
       type: 'tap',
       id: 0,
       now: 0,
@@ -84,7 +84,7 @@ describe('gameReducer', () => {
   })
 
   it('keeps every matched pair leaving until its own leftDone, whatever comes next', () => {
-    const start = initUi(createGame('easy', [...stack, { x: 16, y: 0, layer: 0 }, { x: 24, y: 0, layer: 0 }], ['d1', 'd2', 'd2', 'b1', 'b1']), 0)
+    const start = initUi(createGame('easy2', [...stack, { x: 16, y: 0, layer: 0 }, { x: 24, y: 0, layer: 0 }], ['d1', 'd2', 'd2', 'b1', 'b1']), 0)
     const a = run(start, { type: 'tap', id: 1, now: 0 }, { type: 'tap', id: 2, now: 0 })
     const ab = run(a, { type: 'tap', id: 3, now: 0 }, { type: 'tap', id: 4, now: 0 })
     expect(ab.leaving).toEqual([

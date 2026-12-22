@@ -1,6 +1,6 @@
 # Design reference
 
-Locked 2026-12-19 from the approved `mockup/game-v1.html` (approved with the note "Will be played on iPhone only"). The review page around the boards and its "Try" bar are mockup-only and are not ported.
+Locked 2026-12-19 from the approved `mockup/game-v1.html` (approved with the note "Will be played on iPhone only"). Boards, bars and sizes changed with the approved `mockup/bigger-tiles-v1.html`. The review page around the boards and its "Try" bar are mockup-only and are not ported.
 
 Direction: a real tile set on a card table. Ivory tiles with ink symbols and jade sides, suits in traditional red, green and blue, felt as the only large colour. Buttons look like tiles.
 
@@ -24,22 +24,48 @@ Direction: a real tile set on a card table. Ivory tiles with ink symbols and jad
 No dark theme: the three table colours replace it.
 
 ## Type
-Be Vietnam Pro 500/700 (latin + vietnamese subsets, self-hosted woff2). Tile glyphs: a 17-glyph subset of Noto Serif TC 700 (`一二三四五六七八九萬東南西北中發`, ~3 KB), as `TileCJK`. Both OFL. Scale: 16 help text, 18 body/status, 20–21 option titles, 27 sheet titles, 32 win title.
+Be Vietnam Pro 500/700 (latin + vietnamese subsets, self-hosted woff2). Tile glyphs: a 17-glyph subset of Noto Serif TC 700 (`一二三四五六七八九萬東南西北中發`, ~3 KB), as `TileCJK`. Both OFL. Scale: 16 help text, 17 status and tool buttons (the buttons shrink below 387 px wide, down to 14), 18 body, 20–21 option titles, 27 sheet titles, 32 win title.
 
 ## Tiles
-SVG faces on a 60 × 80 viewBox (`faceArt` in the mockup is the reference). Corner index on numbered tiles, winds (E S W N / Đ N T B) and bonus tiles; "Large numbers" makes it 24 px bold with an ivory halo and shrinks the art to 82%. Tile 3:4; upper layers shift up-left by 10% of the tile width; the side is a 7% jade box-shadow; 2.5% gap. Sizing: the largest tile that fits the board, capped at 120 px.
+SVG faces on a 60 × 80 viewBox (`faceArt` in the mockup is the reference). Corner index on numbered tiles, winds (E S W N / Đ N T B) and bonus tiles; "Large numbers" makes it 24 px bold with an ivory halo and shrinks the art to 82%. Tile 3:4; upper layers shift up-left by 10% of the tile width; the side is a 7% jade box-shadow; 2.5% gap. Sizing: the largest tile that fits the board with 6 px free around it, capped at 120 px. The New game sheet's layout pictures are drawn from the same layout data.
 
 ## States
 Selected: yellow face, 5 px blue ring, lifted 5 px. Hint: 5 px amber ring pulsing for 3.2 s. Blocked tap: shake 0.32 s and a toast saying why. Match: shrink to 82% and fade in 0.24 s, soft two-note click. Reduced motion: fade only. Disabled buttons 45% opacity.
 
 ## Sizes
-Tool buttons ≥ 66 px tall (icon 26 + label 17 px), sheet buttons 62 px, setting rows ≥ 68 px, switches 60 × 36 with an On/Off word, segmented buttons 50 px.
+Tool buttons 44 px tall upright and as tall as the column allows sideways, words only (label 17 px), sheet buttons 62 px, setting rows ≥ 68 px, switches 60 × 36 with an On/Off word, segmented buttons 50 px.
 
 ## Components (mockup class → app component)
 `.status` → StatusBar · `.board`/`.tile` → Board/Tile · `.tools`/`.tbtn` → ToolBar/ToolButton · `.scrim`/`.sheet` → Sheet (bottom sheet upright, centred dialog sideways) · `.opt` → LayoutOption · `.setrow`/`.sw`/`.seg` → SettingRow/Switch/Segmented · `.card`/`.rcpt` → WinCard · `.toast` → Toast.
 
 ## Layouts (iPhone only)
-Upright: status on top, board, four buttons in a bottom bar (safe-area aware). Sideways (height < 560): buttons in a 128 px column on the right, status above the board.
+Upright: a 28 px status line on top, board, four buttons in a 58 px bottom bar (safe-area aware). Sideways (height < 560): buttons in a 104 px column on the right, status above the board. The status line shows the tiles left, the pairs to play and the timer; the layout name is only read out by screen readers.
+
+## Boards
+Each digit is the height of the stack on that spot; tiles sit exactly on top of each other.
+
+| Row | Easy (36) | Medium (72) | Hard (144, called Normal in the app) |
+|---|---|---|---|
+| 1 | 1221 | 12321 | 234432 |
+| 2 | 1331 | 23332 | 234432 |
+| 3 | 1331 | 23432 | 345543 |
+| 4 | 1331 | 23432 | 345543 |
+| 5 | 1221 | 23332 | 345543 |
+| 6 | | 12321 | 234432 |
+| 7 | | | 234432 |
+
+Sideways the same board is drawn in two halves, half a tile apart: the top rows left, the bottom rows right (the odd row goes left). Only the drawing changes, so the phone can be turned at any moment.
+
+Drawn tile sizes in px:
+
+| Screen | Easy | Medium | Hard |
+|---|---|---|---|
+| Safari 393 × 659 | 77 × 104 | 64 × 86 | 54 × 73 |
+| Home Screen 393 × 852 | 85 × 115 | 67 × 91 | 56 × 76 |
+| Small 375 × 553 | 62 × 84 | 52 × 70 | 44 × 60 |
+| Sideways 734 × 340 | 67 × 90 | 54 × 73 | 45 × 61 |
+
+A saved game is checked against its board, so a board that changes gets a new id. Today's ids are `easy2`, `medium2` and `hard2`; a game saved on `easy`, `medium` or `turtle` starts a new game of the same difficulty.
 
 ## Copy rules and banned tells
 Name the action ("Restart this game", "Undo last move"). Every string from `en.json` / `vi.json`. No gradients, glass, emoji, pill badges, confetti, em-dashes in UI strings, or greetings.

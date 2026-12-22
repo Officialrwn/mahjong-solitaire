@@ -19,7 +19,7 @@ export function StatusBar({ layout, tilesLeft, pairs, status, clock, now }: Prop
   const t = useT()
   return (
     <div className="status" role="status" data-testid="status" data-state={status}>
-      <span>{t(LAYOUT_TEXT[layout].name)}</span>
+      <span className="sr-only">{t(LAYOUT_TEXT[layout].name)}</span>
       {status === 'won' ? (
         <b>{t('win')}</b>
       ) : (

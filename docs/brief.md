@@ -4,7 +4,7 @@ From the user's spec, 2026-12-19. Personal use, for older players.
 
 - **What:** single-player mahjong solitaire in the browser, no backend, phones and tablets, English and Vietnamese.
 - **Rules:** a tile is free when nothing is on top and its left or right side is open; tap two free matching tiles to remove them; any flower matches any flower, any season any season. Win: clear the board. Stuck: no free pair, offer Shuffle.
-- **Layouts:** Easy 36, Medium 72, Normal 144 (Turtle). Every deal is winnable (dealt by removing pairs of free positions from the full board).
+- **Layouts:** Easy 36, Medium 72, Normal 144. Every deal is winnable (dealt by removing pairs of free positions from the full board).
 - **Helpers:** Hint, unlimited Undo, Shuffle (stays winnable), New game, Restart. No penalties, timer off by default.
 - **Older players:** large tiles, high contrast, optional large numerals, tap only (no drag), clear selected state, big labelled buttons, soft toggleable sound, short match animation.
 - **Saved:** game in progress and settings in localStorage.

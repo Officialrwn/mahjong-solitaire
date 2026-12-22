@@ -43,10 +43,11 @@ describe('face text', () => {
 
 describe('readOptions', () => {
   it('reads the layout and seed, defaulting to a random Easy game', () => {
-    expect(readOptions('')).toEqual({ layout: 'easy', seed: null, board: null, language: 'en' })
-    expect(readOptions('?layout=turtle&seed=42')).toEqual({ layout: 'turtle', seed: 42, board: null, language: 'en' })
-    expect(readOptions('?layout=toString&seed=-1')).toMatchObject({ layout: 'easy', seed: null })
-    expect(readOptions('?layout=medium&seed=1e9')).toMatchObject({ layout: 'medium', seed: null })
+    expect(readOptions('')).toEqual({ layout: 'easy2', seed: null, board: null, language: 'en' })
+    expect(readOptions('?layout=hard2&seed=42')).toEqual({ layout: 'hard2', seed: 42, board: null, language: 'en' })
+    expect(readOptions('?layout=toString&seed=-1')).toMatchObject({ layout: 'easy2', seed: null })
+    expect(readOptions('?layout=turtle&seed=1')).toMatchObject({ layout: 'easy2', seed: 1 })
+    expect(readOptions('?layout=medium2&seed=1e9')).toMatchObject({ layout: 'medium2', seed: null })
   })
 
   it('reads the language and the test boards, ignoring unknown values', () => {
@@ -60,7 +61,7 @@ describe('readOverrides', () => {
   it('flags a test game from a valid layout, seed or board, and reads the language', () => {
     expect(readOverrides('')).toEqual({ game: false, language: null })
     expect(readOverrides('?lang=vi')).toEqual({ game: false, language: 'vi' })
-    expect(readOverrides('?layout=medium')).toEqual({ game: true, language: null })
+    expect(readOverrides('?layout=medium2')).toEqual({ game: true, language: null })
     expect(readOverrides('?seed=7&lang=en')).toEqual({ game: true, language: 'en' })
     expect(readOverrides('?board=stuck').game).toBe(true)
     expect(readOverrides('?layout=toString&seed=x&board=no&lang=fr')).toEqual({ game: false, language: null })

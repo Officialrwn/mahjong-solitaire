@@ -18,10 +18,10 @@ export function ToolBar(p: Props) {
   const t = useT()
   return (
     <nav className="tools" aria-label={t('controls')} inert={p.inert}>
-      <ToolButton icon="menu" label={t('menu')} onPress={p.onMenu} />
-      <ToolButton icon="hint" label={t('hint')} disabled={!p.canHint} onPress={p.onHint} />
-      <ToolButton icon="undo" label={t('undo')} disabled={!p.canUndo} onPress={p.onUndo} />
-      <ToolButton icon="shuffle" label={t('shuffle')} disabled={!p.canShuffle} onPress={p.onShuffle} />
+      <ToolButton label={t('menu')} onPress={p.onMenu} />
+      <ToolButton label={t('hint')} disabled={!p.canHint} onPress={p.onHint} />
+      <ToolButton label={t('undo')} disabled={!p.canUndo} onPress={p.onUndo} />
+      <ToolButton label={t('shuffle')} disabled={!p.canShuffle} onPress={p.onShuffle} />
     </nav>
   )
 }

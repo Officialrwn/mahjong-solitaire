@@ -1,4 +1,4 @@
-import { LAYOUTS, type LayoutId } from '../core/layouts.ts'
+import { isLayoutId, type LayoutId } from '../core/layouts.ts'
 import { isLanguage, type Language } from '../i18n/index.ts'
 import { isTestBoard, type TestBoard } from './testBoards.ts'
 
@@ -20,9 +20,7 @@ export interface UrlOverrides {
   readonly language: Language | null
 }
 
-const isLayout = (v: string | null): v is LayoutId => v !== null && Object.hasOwn(LAYOUTS, v)
-
-/** Reads `?layout=easy|medium|turtle` (default easy), `?seed=N`, `?board=` and `?lang=` from a query string. */
+/** Reads `?layout=easy2|medium2|hard2` (default easy2), `?seed=N`, `?board=` and `?lang=` from a query string. */
 export function readOptions(search: string): StartOptions {
   const qs = new URLSearchParams(search)
   const layout = qs.get('layout')
@@ -30,7 +28,7 @@ export function readOptions(search: string): StartOptions {
   const board = qs.get('board')
   const lang = qs.get('lang')
   return {
-    layout: isLayout(layout) ? layout : 'easy',
+    layout: isLayoutId(layout) ? layout : 'easy2',
     seed: seed !== null && /^\d{1,9}$/.test(seed) ? Number(seed) : null,
     board: isTestBoard(board) ? board : null,
     language: isLanguage(lang) ? lang : 'en',
@@ -41,5 +39,5 @@ export function readOverrides(search: string): UrlOverrides {
   const qs = new URLSearchParams(search)
   const { seed, board } = readOptions(search)
   const lang = qs.get('lang')
-  return { game: isLayout(qs.get('layout')) || seed !== null || board !== null, language: isLanguage(lang) ? lang : null }
+  return { game: isLayoutId(qs.get('layout')) || seed !== null || board !== null, language: isLanguage(lang) ? lang : null }
 }

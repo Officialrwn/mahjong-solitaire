@@ -10,7 +10,7 @@ for (const lang of LANGS) {
 
   test.describe(`menus in ${lang}`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/?layout=easy&seed=7&lang=${lang}`)
+      await page.goto(`/?layout=easy2&seed=7&lang=${lang}`)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
       await expect(page.locator('.tile')).toHaveCount(36)
     })
@@ -23,8 +23,8 @@ for (const lang of LANGS) {
       const easy = sheet(page).getByRole('radio', { name: new RegExp(s.easy) })
       await expect(easy).toHaveAttribute('aria-checked', 'true')
       await expect(sheet(page)).toContainText(s.endNote)
-      await expect(sheet(page).locator('[data-layout="turtle"]')).toContainText(s.normalNote)
-      await sheet(page).locator('[data-layout="medium"]').tap()
+      await expect(sheet(page).locator('[data-layout="hard2"]')).toContainText(s.normalD)
+      await sheet(page).locator('[data-layout="medium2"]').tap()
       await expect(easy).toHaveAttribute('aria-checked', 'false')
       await sheetButton(page, s.start).tap()
       await expect(sheet(page)).toHaveCount(0)
@@ -84,7 +84,7 @@ for (const lang of LANGS) {
 
     test('the timer is off by default; on, it shows m:ss counting up', async ({ page }) => {
       await page.clock.install()
-      await page.goto(`/?layout=easy&seed=7&lang=${lang}`)
+      await page.goto(`/?layout=easy2&seed=7&lang=${lang}`)
       await expect(page.getByTestId('timer')).toHaveCount(0)
       await tool(page, s.menu).tap()
       await sheetButton(page, s.settings).tap()
@@ -129,7 +129,7 @@ for (const lang of LANGS) {
 
     test('the timer holds while Settings is open', async ({ page }) => {
       await page.clock.install()
-      await page.goto(`/?layout=easy&seed=7&lang=${lang}`)
+      await page.goto(`/?layout=easy2&seed=7&lang=${lang}`)
       await tool(page, s.menu).tap()
       await sheetButton(page, s.settings).tap()
       await sheet(page).getByRole('switch', { name: new RegExp(`^${s.timer}`) }).tap()
