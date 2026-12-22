@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { Position } from '../core/layouts.ts'
 import { useT } from '../i18n/index.ts'
-import { boardView, type BoardInput } from './boardView.ts'
+import { boardView, tapTarget, type BoardInput } from './boardView.ts'
 import { fitBoard, tileRect, type Area, type BoardGeometry } from './sizing.ts'
 import { sideBySide } from './split.ts'
 import type { GameEvent } from './gameReducer.ts'
@@ -70,7 +70,7 @@ export function Board({ game, event, seq, leaving, flown, highlightFree, bigNumb
               highlightFree={highlightFree}
               bigNumbers={bigNumbers}
               shake={shakeId === view.tile.id ? (seq % 2 ? 'a' : 'b') : null}
-              onTap={onTap}
+              onTap={(id, onScreen) => onTap(tapTarget(game.tiles, id, onScreen))}
               t={t}
             />
           ))}

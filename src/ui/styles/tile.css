@@ -6,6 +6,13 @@
   cursor: pointer;
 }
 
+/* The jade side takes taps too: the same box as the side's shadow below. */
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: var(--s) calc(-1 * var(--s)) calc(-1 * var(--s)) var(--s);
+}
+
 .tile .f {
   position: absolute;
   inset: 0;

@@ -37,3 +37,13 @@ export function boardView(game: BoardInput, leaving: readonly number[], flown: r
       flown: tile.gone && flown.includes(tile.id),
     }))
 }
+
+/**
+ * The tile a tap is for. On the screen all you see of a stack's lower tiles is its side, so a tap there is
+ * for the top tile of that stack. A tile reached by keyboard or screen reader (`onScreen` false) is itself.
+ */
+export function tapTarget(tiles: readonly Omit<Tile, 'face'>[], id: number, onScreen: boolean): number {
+  const hit = tiles.find((t) => t.id === id)
+  if (!onScreen || !hit) return id
+  return tiles.reduce((top, t) => (!t.gone && t.x === hit.x && t.y === hit.y && t.layer > top.layer ? t : top), hit).id
+}
