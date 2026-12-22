@@ -7,7 +7,7 @@ const SIDE = 0.07
 /** Gap around each tile, as a share of the tile width. */
 const GAP = 0.025
 /** Space kept free around the board, in px. */
-const PAD = 12
+const PAD = 6
 export const MAX_TILE = 120
 const MIN_TILE = 10
 const MIN_SIDE = 2

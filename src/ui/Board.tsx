@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import type { Position } from '../core/layouts.ts'
 import { useT } from '../i18n/index.ts'
 import { boardView, type BoardInput } from './boardView.ts'
 import { fitBoard, tileRect, type Area, type BoardGeometry } from './sizing.ts'
+import { sideBySide } from './split.ts'
 import type { GameEvent } from './gameReducer.ts'
 import { Tile } from './Tile.tsx'
 
@@ -22,14 +24,21 @@ interface Props {
   readonly children?: ReactNode
 }
 
-/** Measures its box and recomputes on resize or rotation. */
-function useArea(): [RefObject<HTMLDivElement | null>, Area | null] {
+/** The screen is sideways: the same query as in app.css, where the buttons move to the right. */
+const SIDEWAYS = '(orientation: landscape) and (max-height: 559px)'
+
+interface BoardArea extends Area {
+  readonly sideways: boolean
+}
+
+/** Measures its box, and whether the screen is sideways, again on every resize or rotation. */
+function useArea(): [RefObject<HTMLDivElement | null>, BoardArea | null] {
   const ref = useRef<HTMLDivElement>(null)
-  const [area, setArea] = useState<Area | null>(null)
+  const [area, setArea] = useState<BoardArea | null>(null)
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const measure = () => setArea({ width: el.clientWidth, height: el.clientHeight })
+    const measure = () => setArea({ width: el.clientWidth, height: el.clientHeight, sideways: window.matchMedia(SIDEWAYS).matches })
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -45,7 +54,8 @@ function boardStyle(g: BoardGeometry): CSSProperties & { '--s': string } {
 export function Board({ game, event, seq, leaving, flown, highlightFree, bigNumbers, onTap, children }: Props) {
   const t = useT()
   const [ref, area] = useArea()
-  const geom = area && game.tiles.length > 0 ? fitBoard(game.tiles, area) : null
+  const place = area?.sideways ? sideBySide(game.tiles) : (p: Position) => p
+  const geom = area && game.tiles.length > 0 ? fitBoard(game.tiles.map(place), area) : null
   const shakeId = event?.kind === 'blocked' ? event.id : null
   return (
     <div className="boardwrap" ref={ref}>
@@ -55,7 +65,7 @@ export function Board({ game, event, seq, leaving, flown, highlightFree, bigNumb
             <Tile
               key={view.tile.id}
               view={view}
-              rect={tileRect(geom, view.tile)}
+              rect={tileRect(geom, place(view.tile))}
               z={i + 1}
               highlightFree={highlightFree}
               bigNumbers={bigNumbers}
