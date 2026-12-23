@@ -17,6 +17,8 @@ const chromiumAs = (device: typeof iphone) => ({
 
 export default defineConfig({
   testDir: 'e2e',
+  // Builds the last release without the new-version notice once (dist-old/), for the update tests.
+  globalSetup: './e2e/oldRelease.mjs',
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:4173', trace: 'retain-on-failure' },

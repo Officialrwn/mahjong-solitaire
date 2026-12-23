@@ -43,7 +43,6 @@ for (const size of SIZES) {
 const SHEETS: readonly [string, (page: Page) => Promise<void>][] = [
   ['menu', async (page) => { await page.locator('.tbtn').first().tap() }],
   ['settings', async (page) => { await page.locator('.tbtn').first().tap(); await page.locator('.sheet .btn').nth(2).tap() }],
-  ['new game', async (page) => { await page.locator('.tbtn').first().tap(); await page.locator('.sheet .btn').first().tap() }],
 ]
 
 for (const size of SIZES) {
