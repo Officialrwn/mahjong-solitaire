@@ -18,6 +18,7 @@ import { useGame } from './useGame.ts'
 import type { UiState } from './gameReducer.ts'
 import { useOpener } from './useOpener.ts'
 import { usePageHidden } from './usePageHidden.ts'
+import { TapShield } from './TapShield.tsx'
 import { UpdateLine, UpdateNews, UpdateSheet } from './UpdateLine.tsx'
 import { useProgress } from './useProgress.ts'
 import { useQuiet, useQuietAfter } from './useQuiet.ts'
@@ -181,6 +182,7 @@ export function App({ options, settings: initialSettings, sound, now, store, ses
       )}
       <MatchCards cards={cards} bigNumbers={settings.bigNumbers} />
       <UpdateNews shown={notice.bar} />
+      <TapShield screen={JSON.stringify([view, sheet, stuck, won])} />
     </div>
   )
 }
