@@ -213,3 +213,22 @@ test('tapping on where Shuffle comes up does not press it in the No moves left s
   await expect(page.getByTestId('sheet-stuck')).toBeVisible()
   expect(await tilesLeft(page)).toBe(8)
 })
+
+test('Undo tapped on from the win card takes back a match each time', async ({ page }) => {
+  await page.clock.install()
+  const { text, pairs } = nearlyWon(8)
+  await openSave(page, { game: text, levels: wonUpTo(7) })
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
+  for (const id of pairs[0] ?? []) await tileById(page, id).tap()
+  await expect(async () => {
+    await page.clock.runFor(200)
+    await expect(page.getByTestId('win-card')).toBeVisible({ timeout: 50 })
+  }).toPass()
+  await page.clock.runFor(1000)
+  const spot = await middle(tool(page, s.undo))
+  for (let taps = 1; taps <= 4; taps++) {
+    await page.touchscreen.tap(...spot)
+    await expect.poll(() => tilesLeft(page), `${taps} taps`).toBe(2 * taps)
+    await page.clock.runFor(150)
+  }
+})
