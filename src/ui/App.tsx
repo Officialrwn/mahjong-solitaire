@@ -105,7 +105,7 @@ export function App({ options, settings: initialSettings, sound, now, store, ses
   useMatchClick(ui.event, ui.seq, settings.sound, sound)
   useLanguage(settings.language)
   const { won, stuck, guarded, covered, hidden, animating, quiet } = useCover(ui, view === 'board', sheet !== null, cards.cover, game.pause)
-  const save = () => !store.memory && (!views.started || saveNow()) && saveView(session, view)
+  const save = () => (!views.started || (!store.memory && saveNow())) && saveView(session, view)
   const { notice, send } = useUpdateNotice({ updates, restarted, hidden, covered: guarded && sheet !== 'update', animating, save, forget: () => takeView(session) })
   const moved = useQuietAfter(view)
   if (sheet === 'update' && !notice.bar) setSheet(null)

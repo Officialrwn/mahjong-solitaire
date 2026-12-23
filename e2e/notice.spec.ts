@@ -98,14 +98,29 @@ test('a tap at launch, before a waiting version starts, brings the notice in pla
   await expectRelease(page, 'a')
 })
 
-test('with localStorage blocked, Restart now keeps the game on screen and does not restart', async ({ page, server }) => {
-  await page.addInitScript(() =>
+const blockStorage = (page: Page) =>
+  page.addInitScript(() =>
     Object.defineProperty(window, 'localStorage', {
       get() {
         throw new DOMException('blocked', 'SecurityError')
       },
     }),
   )
+
+test('with localStorage blocked, a launch with no game started still moves to the waiting version', async ({ page, server }) => {
+  await blockStorage(page)
+  await startGame(page)
+  await deploy(page, server, 'b')
+  await answer(page, STRINGS.en.restartNow)
+  await expect(line(page)).toHaveCount(0)
+  await expectRelease(page, 'a')
+  await page.reload()
+  await expectRelease(page, 'b')
+  await expect(page.getByTestId('map')).toBeVisible()
+})
+
+test('with localStorage blocked, Restart now keeps the game on screen and does not restart', async ({ page, server }) => {
+  await blockStorage(page)
   await startGame(page)
   const seen = await watch(page)
   const before = await faces(page)
