@@ -47,4 +47,13 @@ describe('the new-version notice', () => {
     expect(run(['atLaunch'])).toMatchObject({ phase: 'due', bar: false })
     expect(run(['atLaunch', 'switching', 'failed'])).toEqual(NO_NOTICE)
   })
+  it('at launch, once the player has touched the game, it becomes the ordinary notice', () => {
+    expect(run(['atLaunch', 'touched'])).toEqual({ phase: 'counting', left: 60, bar: true })
+    const switching = run(['atLaunch', 'switching'])
+    expect(run(['touched'], switching)).toBe(switching)
+    const due = run(['ready', 'restart'])
+    expect(run(['touched'], due)).toBe(due)
+    const afterGame = run(['ready', 'later', 'gameOver'])
+    expect(run(['touched'], afterGame)).toBe(afterGame)
+  })
 })

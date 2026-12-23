@@ -12,6 +12,8 @@ export interface Notice {
   readonly left: number
   /** The notice shows: not for a restart at launch or one that was put off. */
   readonly bar: boolean
+  /** Due at launch, as long as nobody has touched the game. */
+  readonly launch?: true
 }
 
 export type NoticeAction =
@@ -21,6 +23,8 @@ export type NoticeAction =
   | { readonly type: 'taken' }
   /** It is ready at launch, before the first tap: nothing to interrupt. */
   | { readonly type: 'atLaunch' }
+  /** The player has touched the game before that restart. */
+  | { readonly type: 'touched' }
   | { readonly type: 'tick' }
   /** The page came back to the front. */
   | { readonly type: 'returned' }
@@ -42,7 +46,9 @@ export function noticeReducer(n: Notice, { type }: NoticeAction): Notice {
     case 'taken':
       return phase === 'none' ? COUNTING : n
     case 'atLaunch':
-      return phase === 'none' ? { phase: 'due', left: 0, bar: false } : n
+      return phase === 'none' ? { phase: 'due', left: 0, bar: false, launch: true } : n
+    case 'touched':
+      return phase === 'due' && n.launch ? COUNTING : n
     case 'tick':
       if (phase !== 'counting') return n
       return left > 1 ? { ...n, left: left - 1 } : { ...n, left: 0, phase: 'due' }

@@ -7,7 +7,10 @@ import { mergeBest, parseLevels, progressToJson, type Progress } from './core/pr
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './ui/settings.ts'
 
 /** The part of localStorage this uses; tests pass an in-memory one. */
-export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>
+export interface KeyValueStore extends Pick<Storage, 'getItem' | 'setItem'> {
+  /** Lives only as long as the page: a restart loses what is in it. */
+  readonly memory?: true
+}
 
 const VERSION = 1
 export const GAME_KEY = `mahjong.game.v${VERSION}`
@@ -127,6 +130,7 @@ export function takeView(session: KeyValueStore): View | null {
 export function memoryStore(): KeyValueStore {
   const items = new Map<string, string>()
   return {
+    memory: true,
     getItem: (key) => items.get(key) ?? null,
     setItem: (key, value) => void items.set(key, String(value)),
   }

@@ -43,7 +43,7 @@ interface Moment {
 /** Looks for new versions, counts down to the restart, and restarts at a quiet moment. */
 export function useUpdateNotice({ updates, restarted, hidden, covered, animating, save, forget }: Moment) {
   const [notice, send] = useReducer(noticeReducer, NO_NOTICE)
-  const { phase } = notice
+  const { phase, launch } = notice
   const taps = useTaps()
   const latest = useRef({ animating, save, forget })
   useEffect(() => {
@@ -64,10 +64,11 @@ export function useUpdateNotice({ updates, restarted, hidden, covered, animating
   useEffect(() => {
     if (phase !== 'due' || hidden) return
     const timer = setInterval(() => {
+      if (launch && taps.current.any) return send({ type: 'touched' })
       if (!latest.current.animating && performance.now() >= taps.current.until) send({ type: 'switching' })
     }, LOOK_MS)
     return () => clearInterval(timer)
-  }, [phase, hidden, taps])
+  }, [phase, launch, hidden, taps])
   useEffect(() => {
     if (phase !== 'switching') return
     const over = latest.current.save() ? updates.switchOver() : Promise.resolve(false)

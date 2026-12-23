@@ -240,5 +240,6 @@ describe('browserStore', () => {
     const fallback = browserStore(blocked)
     fallback.setItem('k', 'v')
     expect(fallback.getItem('k')).toBe('v')
+    expect(fallback.memory).toBe(true)
   })
 })
