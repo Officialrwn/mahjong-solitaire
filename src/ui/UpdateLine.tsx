@@ -37,8 +37,10 @@ export function UpdateSheet({ left, send, onClose }: SheetProps) {
   return (
     <Sheet title={t('newVersionTitle')} testId="sheet-update" onClose={onClose}>
       <p>{t('newVersion', { count: left })}</p>
-      <SheetButton kind="primary" label={t('restartNow')} onPress={() => send({ type: 'restart' })} />
-      <SheetButton label={t('later')} onPress={() => send({ type: 'later' })} />
+      <div className="btnrow">
+        <SheetButton kind="primary" label={t('restartNow')} onPress={() => send({ type: 'restart' })} />
+        <SheetButton label={t('later')} onPress={() => send({ type: 'later' })} />
+      </div>
       <SheetButton kind="quiet" label={t('close')} onPress={onClose} />
     </Sheet>
   )

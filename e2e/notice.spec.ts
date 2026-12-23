@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { nearlyWon, openSave, wonUpTo } from './levelHelpers.ts'
 import { LANGS, STRINGS, sheet, sheetButton, tool } from './helpers.ts'
-import { deploy, expectRelease, faces, line, ready, test, watch } from './updateHelpers.ts'
+import { answer, deploy, expectRelease, faces, line, ready, startGame, test, watch } from './updateHelpers.ts'
 
 // Service workers installing and starting take their time on a busy machine.
 test.describe.configure({ timeout: 90_000 })
@@ -66,6 +66,57 @@ for (const lang of LANGS) {
     expect(same).toBe(true)
   })
 }
+
+for (const lang of LANGS) {
+  test(`the new-version sheet fits sideways without scrolling, in ${lang}`, async ({ page, server }) => {
+    await page.setViewportSize({ width: 734, height: 340 })
+    await openSave(page, { game: nearlyWon(12, 40).text, levels: wonUpTo(11) }, lang)
+    await ready(page)
+    await deploy(page, server, 'b')
+    await line(page).tap()
+    await expect(sheet(page)).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    expect(await sheet(page).evaluate((el) => [el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth])).toEqual([0, 0])
+  })
+}
+
+test('a tap at launch, before a waiting version starts, brings the notice in place of the restart', async ({ page, server }) => {
+  await startGame(page)
+  await deploy(page, server, 'b')
+  await answer(page, STRINGS.en.later)
+  await expect(line(page)).toHaveCount(0)
+  // The clock stands still over the launch, so the tap comes after the version is ready and before it starts.
+  await page.clock.install()
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
+  await page.reload()
+  await ready(page)
+  await page.waitForTimeout(500)
+  await tool(page, STRINGS.en.menu).tap()
+  await page.clock.runFor(3000)
+  await expect(line(page)).toBeVisible()
+  await expect(page.getByTestId('sheet-menu')).toBeVisible()
+  await expectRelease(page, 'a')
+})
+
+test('with localStorage blocked, Restart now keeps the game on screen and does not restart', async ({ page, server }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('blocked', 'SecurityError')
+      },
+    }),
+  )
+  await startGame(page)
+  const seen = await watch(page)
+  const before = await faces(page)
+  await deploy(page, server, 'b')
+  await answer(page, STRINGS.en.restartNow)
+  await expect(line(page)).toHaveCount(0)
+  await page.waitForTimeout(1500)
+  expect(await faces(page)).toEqual(before)
+  await expectRelease(page, 'a')
+  expect(seen).toEqual({ loads: 0, errors: [] })
+})
 
 /** Where a tap goes to the wrong thing around the notice, and any of its text that is cut off. */
 const tapProblems = (page: Page) =>

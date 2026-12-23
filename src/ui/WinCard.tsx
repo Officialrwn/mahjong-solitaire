@@ -36,24 +36,26 @@ export function WinCard({ game, progress, clock, now, met, onNext, onMap }: Prop
   return (
     <div className="done">
       <section className={met.length > 0 ? 'card withmet' : 'card'} aria-labelledby={titleId} data-testid="win-card">
-        <div className="wl">
-          <h2 id={titleId}>{t('win')}</h2>
-          <p className="sub">{level === null ? t('winSub') : t('levelClear', { n: level })}</p>
-          {met.length > 0 && (
-            <>
-              <p className="met">{t('met')}</p>
-              <ul className="metrow" data-testid="win-met">
-                {met.map((p) => (
-                  <li key={p.id}>
-                    <Portrait className="mpic" name={p.name} photo={p.photo} />
-                    <span className="mname">{p.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+        <div className="cardbody">
+          <div className="wl">
+            <h2 id={titleId}>{t('win')}</h2>
+            <p className="sub">{level === null ? t('winSub') : t('levelClear', { n: level })}</p>
+            {met.length > 0 && (
+              <>
+                <p className="met">{t('met')}</p>
+                <ul className="metrow" data-testid="win-met">
+                  {met.map((p) => (
+                    <li key={p.id}>
+                      <Portrait className="mpic" name={p.name} photo={p.photo} />
+                      <span className="mname">{p.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+          {level === null ? <Receipt game={game} clock={clock} now={now} /> : <LevelResult game={game} progress={progress} />}
         </div>
-        {level === null ? <Receipt game={game} clock={clock} now={now} /> : <LevelResult game={game} progress={progress} />}
         <div className="btnrow" ref={buttons}>
           {level !== null && <SheetButton kind="primary" label={t('nextLevel')} onPress={() => onNext(level + 1)} />}
           <SheetButton kind={level === null ? 'primary' : 'quiet'} label={t('map')} onPress={onMap} />

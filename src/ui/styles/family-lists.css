@@ -48,10 +48,26 @@
   border-radius: 8px;
 }
 
-/* With people on it the card is taller: tighter spacing so an Easy game's row still fits upright. */
+/* With people on it the card is taller: tighter spacing, and what doesn't fit scrolls above the buttons, which stay in view. */
 .card.withmet {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
   padding-top: 14px;
   padding-bottom: 12px;
+}
+
+.withmet .cardbody {
+  position: relative;
+  min-height: 0;
+  padding-bottom: 8px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.withmet .btnrow {
+  flex: none;
+  border-top: 1px solid var(--line);
 }
 
 .card.withmet .metrow {
@@ -190,15 +206,14 @@
   }
 
   .card.withmet {
+    max-width: 700px;
+  }
+
+  .withmet .cardbody {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
     align-items: start;
-    max-width: 700px;
-  }
-
-  .card.withmet .btnrow {
-    grid-column: 1 / -1;
   }
 
   /* The receipt has half the card: two columns, so the labels keep to one line. */
