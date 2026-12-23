@@ -44,7 +44,9 @@ export default defineConfig(({ mode }) => {
       react(),
       noFamilyInBuild(guarded),
       VitePWA({
-        registerType: 'autoUpdate',
+        // A new version waits until the game says so (src/updates.ts registers the service worker).
+        registerType: 'prompt',
+        injectRegister: null,
         // The icons are already in globPatterns; listing them again would duplicate precache entries.
         includeManifestIcons: false,
         manifest: {
@@ -63,8 +65,11 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
-          globIgnores: [`${guarded}**`],
+          globIgnores: [`${guarded}**`, 'sw-handover.js'],
+          importScripts: ['sw-handover.js'],
           cleanupOutdatedCaches: true,
+          // The first visit is ready for offline play at once.
+          clientsClaim: true,
           ...(family ? { runtimeCaching: familyRoutes(`${base.endsWith('/') ? base : `${base}/`}${family}`) } : {}),
         },
       }),
