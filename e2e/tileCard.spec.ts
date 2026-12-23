@@ -48,10 +48,10 @@ async function fits(page: Page) {
   })
 }
 
-/** Records each tile card's phases with the time since it showed (ms), and when it went. */
+/** Records each tile card's phases with the time since it showed (ms), what it says, and when it went. */
 async function watchCards(page: Page) {
   await page.addInitScript(() => {
-    const log: { phase: string; t: number; flies: number }[] = []
+    const log: { phase: string; t: number; flies: number; label: string; name: string }[] = []
     Object.assign(window, { cardLog: log })
     let start = 0
     let shown = false
@@ -63,16 +63,20 @@ async function watchCards(page: Page) {
       const flies = document.querySelectorAll('.fly').length
       const last = log.at(-1)
       if (last && last.phase === phase) last.flies = Math.max(last.flies, flies)
-      else log.push({ phase, t: Math.round(performance.now() - start), flies })
+      else {
+        const label = card?.getAttribute('aria-label') ?? ''
+        const name = card?.querySelector('.tname')?.textContent ?? ''
+        log.push({ phase, t: Math.round(performance.now() - start), flies, label, name })
+      }
     }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-phase'] })
   })
 }
 
-/** Each phase the card went through, when (ms after it showed), and the most flying tiles seen meanwhile. */
-async function cardLog(page: Page): Promise<{ phase: string; t: number; flies: number }[]> {
+/** Each phase the card went through, when (ms after it showed), the most flying tiles seen meanwhile, and its label and name. */
+async function cardLog(page: Page): Promise<{ phase: string; t: number; flies: number; label: string; name: string }[]> {
   const log: unknown = await page.evaluate(() => Reflect.get(window, 'cardLog'))
   if (!Array.isArray(log)) throw new Error('no card log')
-  return log.map((e) => ({ phase: String(e?.phase), t: Number(e?.t), flies: Number(e?.flies) }))
+  return log.map((e) => ({ phase: String(e?.phase), t: Number(e?.t), flies: Number(e?.flies), label: String(e?.label), name: String(e?.name) }))
 }
 
 test.describe('tile cards (family feature off)', () => {
@@ -82,11 +86,11 @@ test.describe('tile cards (family feature off)', () => {
       await page.goto(`${EASY}&lang=${lang}`)
       const { label } = await matchHinted(page, lang)
       await expect(tileCard(page)).toBeVisible()
-      await expect(tileCard(page)).toHaveAccessibleName(cardLabel(label))
-      await expect(tileCard(page).locator('.tname')).toHaveText(cardLabel(label).split(', ')[0] ?? '')
       await expect(layer(page)).toHaveCount(0, { timeout: 3000 })
       expect(await tilesLeft(page)).toBe(34)
       const log = await cardLog(page)
+      // Read from the log: on a busy machine the card can be gone before the test gets to look at it.
+      expect(log.find((e) => e.phase === 'open')).toMatchObject({ label: cardLabel(label), name: cardLabel(label).split(', ')[0] })
       expect(log.map((e) => e.phase)).toEqual(['gone', 'flying', 'open', 'closing', 'gone'])
       const at = (phase: string) => log.findLast((e) => e.phase === phase)?.t ?? -1
       expect(log.find((e) => e.phase === 'flying')?.flies).toBe(2)
