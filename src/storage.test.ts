@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import oldSaves from '../e2e/fixtures/old-saves.json'
-import { newGame, shuffle } from './core/game.ts'
+import { newGame, shuffle, tap } from './core/game.ts'
+import { levelGame } from './core/levels.ts'
 import { seededRng } from './core/rng.ts'
 import {
   CARDS_KEY, GAME_KEY, MAX_SAVED_CHARS, SETTINGS_KEY, browserStore, layoutAfterOldSave, loadCardProgress, loadGame, loadSettings, memoryStore, parseSavedGame, readGameText,
-  saveCardProgress, saveGame, saveSettings,
+  LEVELS_KEY, loadProgress, saveCardProgress, saveGame, saveProgress, saveSettings, saveView, takeView,
   type KeyValueStore,
 } from './storage.ts'
 import { DEFAULT_SETTINGS } from './ui/settings.ts'
@@ -77,6 +78,85 @@ describe('saved game', () => {
     expect(() => saveGame(throwing, { game: game(), elapsedMs: 1 })).not.toThrow()
     expect(loadSettings(throwing)).toEqual(DEFAULT_SETTINGS)
     expect(() => saveSettings(throwing, DEFAULT_SETTINGS)).not.toThrow()
+  })
+})
+
+describe('a saved level', () => {
+  it('comes back with its level and its shuffles, also an undone one', () => {
+    const store = memoryStore()
+    const g = shuffle(levelGame(12), seededRng(1)).state
+    saveGame(store, { game: g, elapsedMs: 5 })
+    expect(loadGame(store)?.game).toMatchObject({ level: 12, shufflesUsed: 1, layout: 'bridge' })
+  })
+
+  it('a save from before the levels opens unchanged, without a level', () => {
+    const store = memoryStore()
+    const { level, shufflesUsed, ...old } = tap(newGame('hard2', seededRng(4)), 0).state
+    expect([level, shufflesUsed]).toEqual([null, 0])
+    store.setItem(GAME_KEY, JSON.stringify({ v: 1, game: { ...old, selected: null }, elapsedMs: 9000 }))
+    expect(loadGame(store)).toEqual({ game: { ...old, selected: null, level: null, shufflesUsed: 0 }, elapsedMs: 9000 })
+  })
+
+  it('goes on without a level when the level is damaged or played on another board', () => {
+    const saved = levelGame(3)
+    for (const level of [0, -1, 1.5, '3', 12, 1000, null, {}]) {
+      expect(parseSavedGame({ v: 1, game: { ...saved, level }, elapsedMs: 0 })?.game.level, String(level)).toBeNull()
+    }
+    expect(parseSavedGame({ v: 1, game: { ...saved, shufflesUsed: -2 }, elapsedMs: 0 })).toBeNull()
+  })
+})
+
+describe('level progress', () => {
+  const saved = (store: KeyValueStore) => JSON.parse(store.getItem(LEVELS_KEY) ?? 'null')
+
+  it('round-trips, versioned, and keeps the best stars of both windows', () => {
+    const store = memoryStore()
+    expect(loadProgress(store)).toEqual(new Map())
+    saveProgress(store, new Map([[1, 2], [2, 3]]))
+    expect(saved(store)).toEqual({ v: 1, levels: { 1: 2, 2: 3 } })
+    const all = saveProgress(store, new Map([[1, 3], [2, 1], [3, 1]]))
+    expect(all).toEqual(new Map([[1, 3], [2, 3], [3, 1]]))
+    expect(loadProgress(store)).toEqual(all)
+  })
+
+  it('writes only what is better than the saved stars', () => {
+    const store = memoryStore()
+    let writes = 0
+    const counting: KeyValueStore = { getItem: store.getItem, setItem: (k, v) => { writes++; store.setItem(k, v) } }
+    saveProgress(counting, new Map([[1, 2]]))
+    saveProgress(counting, new Map([[1, 2]]))
+    saveProgress(counting, new Map([[1, 1]]))
+    saveProgress(counting, new Map())
+    expect(writes).toBe(1)
+  })
+
+  it('leaves out damaged entries and keeps the good ones', () => {
+    const store = memoryStore()
+    const levels = { 1: 3, 2: 4, 3: 0, 4: '3', 5: 2, 0: 3, '06': 3, 1000: 3, x: 1, '-1': 2, 7: 1.5, 8: 1 }
+    store.setItem(LEVELS_KEY, `{"v":1,"levels":{"__proto__":3,${JSON.stringify(levels).slice(1)}}`)
+    expect(loadProgress(store)).toEqual(new Map([[1, 3], [5, 2], [8, 1]]))
+  })
+
+  it('is empty for broken JSON or another version, and survives a store that throws', () => {
+    const store = memoryStore()
+    for (const raw of ['{', '[]', 'null', '{"v":2,"levels":{"1":3}}', '{"v":1,"levels":[3,3]}', '{"v":1}']) {
+      store.setItem(LEVELS_KEY, raw)
+      expect(loadProgress(store), raw).toEqual(new Map())
+    }
+    expect(loadProgress(throwing)).toEqual(new Map())
+    expect(saveProgress(throwing, new Map([[1, 3]]))).toEqual(new Map([[1, 3]]))
+  })
+})
+
+describe('the view noted for a restart', () => {
+  it('is read once', () => {
+    const session = memoryStore()
+    expect(takeView(session)).toBeNull()
+    expect(saveView(session, 'map')).toBe(true)
+    expect(takeView(session)).toBe('map')
+    expect(takeView(session)).toBeNull()
+    expect(saveView(throwing, 'board')).toBe(false)
+    expect(takeView(throwing)).toBeNull()
   })
 })
 
