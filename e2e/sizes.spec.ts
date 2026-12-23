@@ -5,7 +5,7 @@ type Size = readonly [width: number, height: number]
 /** Drawn tile sizes (px) measured in the approved mockup: Easy, Medium, Hard. */
 type Tiles = readonly [Size, Size, Size]
 
-const LAYOUTS = ['easy2', 'medium2', 'hard2'] as const
+const LAYOUTS = ['easy2', 'medium2', 'hard2', 'bridge', 'block', 'ring', 'valley'] as const
 const MEASURED: readonly (readonly [Size, Tiles])[] = [
   [[393, 659], [[77, 104], [64, 86], [54, 73]]],
   [[375, 553], [[62, 84], [52, 70], [44, 60]]],
@@ -59,7 +59,8 @@ async function checkBoards(page: Page, lang: (typeof LANGS)[number], tiles: Tile
     await expect(page.getByTestId('board')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     expect(await problems(page), layout).toEqual([])
-    const want = tiles?.[i]
+    // The boards of the levels are at least as large as Hard.
+    const want = tiles?.[Math.min(i, 2)]
     if (!want) continue
     const [w, h] = await drawn(page)
     expect(w, `${layout} width`).toBeGreaterThanOrEqual(want[0] - 1)
@@ -91,7 +92,7 @@ test.skip(({ viewport }) => viewport !== null && viewport.width > viewport.heigh
 
 for (const lang of LANGS) {
   for (const [[width, height], tiles] of [...MEASURED, ...OTHERS.map((size) => [size, null] as const)]) {
-    test(`the three boards at ${width}×${height} in ${lang}: tiles large enough, nothing sticks out or is cut off`, async ({ page }) => {
+    test(`the boards at ${width}×${height} in ${lang}: tiles large enough, nothing sticks out or is cut off`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await checkBoards(page, lang, tiles)
     })

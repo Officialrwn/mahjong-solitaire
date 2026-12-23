@@ -1,6 +1,7 @@
 import type { GameState, Tile, UndoEntry } from './game.ts'
 import { field, isBoolean, isCount, isRecord, listOf } from './json.ts'
-import { LAYOUTS, isLayoutId, type Position } from './layouts.ts'
+import { LAYOUTS, isLayoutId, type LayoutId, type Position } from './layouts.ts'
+import { isLevel, levelDeal } from './levels.ts'
 import { isFree } from './rules.ts'
 import { ALL_FACES, facesMatch, matchGroup, type Face } from './tiles.ts'
 
@@ -113,6 +114,12 @@ function replays(initialFaces: readonly Face[], history: readonly UndoEntry[], t
   return sameFaces(faces, final) && tiles.every((t) => t.gone === gone.has(t.id))
 }
 
+/** The level a saved game belongs to; null for none, or for one that isn't played on this board (the game goes on without stars). */
+const parseLevel = (v: unknown, layout: LayoutId): number | null => (isLevel(v) && levelDeal(v).layout === layout ? v : null)
+
+/** Shuffles used: games saved before the levels don't have the count. */
+const parseShuffles = (v: unknown): number | null => (v === undefined ? 0 : isCount(v) ? v : null)
+
 /**
  * A saved game, checked field by field against its layout and replayed, or null when anything is off.
  * The selection and a shown hint are not kept.
@@ -127,7 +134,9 @@ export function parseGameState(v: unknown): GameState | null {
   const history = parseHistory(field(v, 'history'), positions.length)
   const hintsUsed = field(v, 'hintsUsed')
   const undosUsed = field(v, 'undosUsed')
-  if (!tiles || !initialFaces || !history || !isCount(hintsUsed) || !isCount(undosUsed)) return null
+  const shufflesUsed = parseShuffles(field(v, 'shufflesUsed'))
+  if (!tiles || !initialFaces || !history || !isCount(hintsUsed) || !isCount(undosUsed) || shufflesUsed === null) return null
   if (!pairsUp(initialFaces) || !replays(initialFaces, history, tiles)) return null
-  return { layout, tiles, initialFaces, selected: null, hint: [], history, hintsUsed, undosUsed }
+  const level = parseLevel(field(v, 'level'), layout)
+  return { layout, tiles, initialFaces, selected: null, hint: [], history, hintsUsed, undosUsed, shufflesUsed, level }
 }

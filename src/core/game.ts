@@ -2,7 +2,7 @@ import type { Rng } from './rng.ts'
 import { facesMatch, pickPairs, type Face } from './tiles.ts'
 import { LAYOUTS, type LayoutId, type Position } from './layouts.ts'
 import { firstFreePair, isFree, pairCount } from './rules.ts'
-import { dealPairs, reshuffle } from './deal.ts'
+import { dealPairs, reshuffle, type Deal } from './deal.ts'
 
 export interface Tile extends Position {
   readonly id: number
@@ -24,6 +24,10 @@ export interface GameState {
   readonly history: readonly UndoEntry[]
   readonly hintsUsed: number
   readonly undosUsed: number
+  /** Shuffles made since the deal; an undone one still counts. */
+  readonly shufflesUsed: number
+  /** The level this deal belongs to, or null for a game outside the levels (it earns no stars). */
+  readonly level: number | null
 }
 
 export type GameStatus = 'playing' | 'won' | 'stuck'
@@ -37,22 +41,26 @@ export interface Outcome<R> {
   readonly result: R
 }
 
-export function createGame(layout: LayoutId, positions: readonly Position[], faces: readonly Face[]): GameState {
+export function createGame(layout: LayoutId, positions: readonly Position[], faces: readonly Face[], level: number | null = null): GameState {
   if (faces.length !== positions.length) throw new Error('One face per position')
   const tiles = positions.map((p, id): Tile => {
     const face = faces[id]
     if (face === undefined) throw new Error(`No face for position ${id}`)
     return { id, x: p.x, y: p.y, layer: p.layer, face, gone: false }
   })
-  return { layout, tiles, initialFaces: faces.slice(), selected: null, hint: [], history: [], hintsUsed: 0, undosUsed: 0 }
+  return { layout, tiles, initialFaces: faces.slice(), selected: null, hint: [], history: [], hintsUsed: 0, undosUsed: 0, shufflesUsed: 0, level }
 }
 
-export function newGame(layout: LayoutId, rng: Rng): GameState {
+/** A winnable deal of a whole layout, with the order that clears it. */
+export function dealLayout(layout: LayoutId, rng: Rng): Deal {
   const positions = LAYOUTS[layout]
   const deal = dealPairs(positions, pickPairs(positions.length / 2, rng), rng)
   if (!deal) throw new Error(`No winnable deal found for ${layout}`)
-  return createGame(layout, positions, deal.faces)
+  return deal
 }
+
+export const newGame = (layout: LayoutId, rng: Rng, level: number | null = null): GameState =>
+  createGame(layout, LAYOUTS[layout], dealLayout(layout, rng).faces, level)
 
 export const liveTiles = (state: GameState): Tile[] => state.tiles.filter((t) => !t.gone)
 
@@ -127,6 +135,7 @@ export function shuffle(state: GameState, rng: Rng): Outcome<ShuffleResult> {
       history,
       selected: null,
       hint: [],
+      shufflesUsed: state.shufflesUsed + 1,
     },
     result: 'shuffled',
   }
@@ -134,4 +143,4 @@ export function shuffle(state: GameState, rng: Rng): Outcome<ShuffleResult> {
 
 /** The same deal from the start, with counters and history cleared. */
 export const restart = (state: GameState): GameState =>
-  createGame(state.layout, state.tiles, state.initialFaces)
+  createGame(state.layout, state.tiles, state.initialFaces, state.level)

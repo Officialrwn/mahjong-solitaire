@@ -15,8 +15,8 @@ export const sheetButton = (page: Page, name: string) => sheet(page).getByRole('
 
 /** Tiles left, read from the status (the number in either language). */
 export async function tilesLeft(page: Page): Promise<number> {
-  const bold = await status(page).locator('b').innerText()
-  const m = /(\d+)/.exec(bold)
+  const left = page.getByTestId('tiles-left')
+  const m = /(\d+)/.exec((await left.count()) > 0 ? await left.innerText() : '')
   return m ? Number(m[1]) : 0
 }
 

@@ -5,7 +5,7 @@ export interface Position {
   readonly layer: number
 }
 
-export type LayoutId = 'easy2' | 'medium2' | 'hard2'
+export type LayoutId = 'easy2' | 'medium2' | 'hard2' | 'bridge' | 'block' | 'ring' | 'valley'
 
 /** Tiles in stacks: each digit is the height of the stack on that spot. Bottom layer first, then row by row. */
 function stacks(rows: readonly string[]): Position[] {
@@ -19,6 +19,10 @@ export const LAYOUTS: Readonly<Record<LayoutId, readonly Position[]>> = {
   easy2: stacks(['1221', '1331', '1331', '1331', '1221']),
   medium2: stacks(['12321', '23332', '23432', '23432', '23332', '12321']),
   hard2: stacks(['234432', '234432', '345543', '345543', '345543', '234432', '234432']),
+  bridge: stacks(['345543', '234432', '234432', '345543', '234432', '234432', '345543']),
+  block: stacks(['343343', '343343', '343343', '444444', '343343', '343343', '343343']),
+  ring: stacks(['444444', '433334', '433334', '422224', '433334', '433334', '444444']),
+  valley: stacks(['543345', '543345', '422224', '422224', '422224', '543345', '543345']),
 }
 
 /** Ids of earlier boards, each with today's layout of the same difficulty. */

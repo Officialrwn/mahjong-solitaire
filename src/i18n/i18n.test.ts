@@ -14,7 +14,7 @@ describe('string tables', () => {
 
   it('use _one and _other in English and only _other in Vietnamese', () => {
     const plurals = Object.keys(en).filter((k) => k.endsWith('_one')).map(base)
-    expect(plurals).toEqual(['pairs'])
+    expect(plurals).toEqual(['pairs', 'toBoard', 'pairsShort', 'newVersion'])
     for (const p of plurals) {
       expect(Object.hasOwn(en, `${p}_other`)).toBe(true)
       expect(Object.hasOwn(vi, `${p}_other`)).toBe(true)

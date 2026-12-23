@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { nearlyWon, openSave, tapPair } from './levelHelpers.ts'
 import {
   LANGS, STRINGS, hintPair, playHintedPair, playToWin, sheet, sheetButton, skipTileCard, status, tileById, tilesLeft, tool, type Strings,
 } from './helpers.ts'
@@ -24,7 +25,7 @@ for (const lang of LANGS) {
   const s = STRINGS[lang]
 
   test.describe(`end states in ${lang}`, () => {
-    test('playing Easy to the end shows the win card; Choose a layout and Play again', async ({ page }) => {
+    test('playing Easy to the end shows the win card, which leads to the map', async ({ page }) => {
       test.slow()
       await page.goto(`/?layout=easy2&seed=7&lang=${lang}`)
       await playToWin(page, s)
@@ -34,14 +35,12 @@ for (const lang of LANGS) {
       await expect(card).toContainText(`${s.easy} · 36`)
       await expect(card).toContainText(s.hintsUsed)
       await expect(page.getByTestId('win-time')).toHaveCount(0)
-      await card.getByRole('button', { name: s.chooseLayout }).tap()
-      await expect(sheet(page)).toHaveAccessibleName(s.pick)
-      await expect(sheet(page)).not.toContainText(s.endNote)
-      await sheetButton(page, s.close).tap()
-      await card.getByRole('button', { name: s.playAgain }).tap()
-      await expect(card).toHaveCount(0)
-      await expect(page.locator('.tile')).toHaveCount(36)
+      await expect(card).not.toContainText(s.nextLevel)
       await expect(status(page)).toContainText(s.easy)
+      await card.getByRole('button', { name: s.map }).tap()
+      await expect(card).toHaveCount(0)
+      await expect(page.getByTestId('map')).toBeVisible()
+      await expect(tool(page, s.playLevel.replace('{{n}}', '1'))).toBeVisible()
     })
 
     test('the win card shows the time when the timer is on', async ({ page }) => {
@@ -79,7 +78,7 @@ for (const lang of LANGS) {
       expect(await tilesLeft(page)).toBe(8)
     })
 
-    test('No moves left when no shuffle can help: Undo, Restart and New game', async ({ page }) => {
+    test('No moves left when no shuffle can help: Undo, Restart and Map', async ({ page }) => {
       await page.goto(`/?board=noShuffle&lang=${lang}`)
       const stuck = page.getByTestId('sheet-stuck')
       const matchPair = async () => {
@@ -99,10 +98,9 @@ for (const lang of LANGS) {
       expect(await tilesLeft(page)).toBe(4)
       await expect(tool(page, s.undo)).toBeDisabled()
       await matchPair()
-      await sheetButton(page, s.newGame).tap()
-      await expect(sheet(page)).toHaveAccessibleName(s.pick)
-      await sheetButton(page, s.start).tap()
-      await expect(page.locator('.tile')).toHaveCount(36)
+      await sheetButton(page, s.map).tap()
+      await expect(sheet(page)).toHaveCount(0)
+      await expect(page.getByTestId('map')).toBeVisible()
     })
 
     test('Restart from No moves left puts focus on Menu', async ({ page }) => {
@@ -143,23 +141,21 @@ for (const lang of LANGS) {
       expect(await tilesLeft(page)).toBe(4)
     })
 
-    test('a double tap on Play again does not reach the board', async ({ page }, info) => {
-      test.skip(info.project.name.includes('sideways'), 'sideways, no tile sits behind Play again')
+    test('a double tap on Next level does not reach the board', async ({ page }) => {
       await page.clock.install()
-      await page.goto(`/?board=stuck&lang=${lang}`)
-      await tileById(page, 8).tap()
-      await tileById(page, 9).tap()
-      await sheetButton(page, s.shuffle).tap()
-      await playToWin(page, s)
+      const { text, pairs } = nearlyWon(3)
+      await openSave(page, { game: text, levels: { 1: 3, 2: 3 } }, lang)
+      await tapPair(page, pairs[0])
+      await expect(page.getByTestId('win-card')).toBeVisible()
       await pauseClock(page)
       const card = page.getByTestId('win-card')
-      const box = await card.getByRole('button', { name: s.playAgain }).boundingBox()
-      if (!box) throw new Error('no Play again button')
+      const box = await card.getByRole('button', { name: s.nextLevel }).boundingBox()
+      if (!box) throw new Error('no Next level button')
       const x = box.x + box.width / 2
       const y = box.y + box.height / 2
       await page.touchscreen.tap(x, y)
       await expect(card).toHaveCount(0)
-      await expect(page.locator('.tile')).toHaveCount(36)
+      await expect(page.locator('.tile')).toHaveCount(144)
       const under = await page.locator('.tile').evaluateAll(
         (tiles, [px, py]) =>
           tiles.some((el) => {
@@ -168,14 +164,14 @@ for (const lang of LANGS) {
           }),
         [x, y],
       )
-      expect(under, 'a tile sits where Play again was').toBe(true)
+      expect(under, 'a tile sits where Next level was').toBe(true)
       await page.touchscreen.tap(x, y)
       await page.clock.runFor(50)
       await expect(page.getByTestId('toast')).toHaveCount(0)
       await expect(page.locator('.tile.shake-a, .tile.shake-b, .tile.sel')).toHaveCount(0)
     })
 
-    test('closing a sheet while the last pair fades leaves Play again working', async ({ page }) => {
+    test('closing a sheet while the last pair fades leaves the win card working', async ({ page }) => {
       await page.clock.install()
       await page.goto(`/?board=stuck&lang=${lang}`)
       await tileById(page, 8).tap()
@@ -196,9 +192,9 @@ for (const lang of LANGS) {
       await expect(card).toBeVisible()
       await page.clock.runFor(1000)
       await expect(page.locator('main')).not.toHaveClass(/quiet/)
-      await card.getByRole('button', { name: s.playAgain }).tap()
+      await card.getByRole('button', { name: s.map }).tap()
       await expect(card).toHaveCount(0)
-      await expect(page.locator('.tile')).toHaveCount(36)
+      await expect(page.getByTestId('map')).toBeVisible()
     })
   })
 }

@@ -57,6 +57,12 @@ button {
   pointer-events: none;
 }
 
+/* Over everything, where the last tap was (TapShield). */
+.tapshield {
+  position: fixed;
+  z-index: 6000;
+}
+
 /* ---------- status ---------- */
 .status {
   display: flex;

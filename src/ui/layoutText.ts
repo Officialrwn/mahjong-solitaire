@@ -1,16 +1,16 @@
 import type { LayoutId } from '../core/layouts.ts'
 import type { StringKey } from '../i18n/index.ts'
 
-interface LayoutText {
-  readonly name: StringKey
-  readonly about: StringKey
+/** A layout's name in a game outside the levels (Hard is called Normal). */
+export const LAYOUT_NAME: Readonly<Record<LayoutId, StringKey>> = {
+  easy2: 'easy',
+  medium2: 'medium',
+  hard2: 'normal',
+  bridge: 'boardBridge',
+  block: 'boardBlock',
+  ring: 'boardRing',
+  valley: 'boardValley',
 }
 
-/** The layouts in the order the New game sheet lists them, with their strings (Hard is called Normal). */
-export const LAYOUT_TEXT: Readonly<Record<LayoutId, LayoutText>> = {
-  easy2: { name: 'easy', about: 'easyD' },
-  medium2: { name: 'medium', about: 'mediumD' },
-  hard2: { name: 'normal', about: 'normalD' },
-}
-
-export const LAYOUT_ORDER: readonly LayoutId[] = ['easy2', 'medium2', 'hard2']
+/** Its name as a board of the levels, where today's Hard is The Table. */
+export const boardName = (layout: LayoutId): StringKey => (layout === 'hard2' ? 'boardTable' : LAYOUT_NAME[layout])

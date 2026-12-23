@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GameState } from '../core/game.ts'
 import { readGameText, saveGame, saveSettings, type KeyValueStore } from '../storage.ts'
 import { readClock, type Clock } from './clock.ts'
@@ -19,14 +19,18 @@ export const writesOnHide = (stored: string | null, mine: string | null | undefi
 /**
  * Saves the game after every change of position or counters, and when the page is hidden or left
  * (iOS can end a Home Screen app without warning) unless another window has saved since.
- * `dealtNew`: the game at launch is a new deal, not a saved game or one from a test address
- * (which is not saved until a move, so it doesn't replace the saved game).
+ * `launch`: whether the game at launch is a `new` deal, the `saved` game, or one that is not saved until a
+ * move is made or a level is started (`none`: a test address, or no game yet behind the map), so that it
+ * doesn't replace the saved game.
+ *
+ * Returns a function that saves before the page restarts itself: also the play time of a resumed game without
+ * a move, but never over another window's save. False when the store refuses the game: a restart would lose it.
  */
-export function useSaveGame(store: KeyValueStore, game: GameState, clock: Clock, now: () => number, dealtNew: boolean) {
+export function useSaveGame(store: KeyValueStore, game: GameState, clock: Clock, now: () => number, launch: 'new' | 'saved' | 'none'): () => boolean {
   const latest = useRef({ game, clock })
   const saved = useRef(game)
-  const [atLaunch] = useState(() => (dealtNew ? readGameText(store) : undefined))
-  const mine = useRef(atLaunch)
+  const [atLaunch] = useState(() => (launch === 'none' ? undefined : readGameText(store)))
+  const mine = useRef(launch === 'new' ? atLaunch : undefined)
   useEffect(() => {
     latest.current = { game, clock }
     if (sameProgress(game, saved.current)) return
@@ -49,6 +53,13 @@ export function useSaveGame(store: KeyValueStore, game: GameState, clock: Clock,
       window.removeEventListener('pagehide', save)
     }
   }, [store, now])
+  return useCallback(() => {
+    const { game: g, clock: c } = latest.current
+    const refused = mine.current === null
+    if (!refused && !writesOnHide(readGameText(store), mine.current ?? atLaunch)) return true
+    mine.current = saveGame(store, { game: g, elapsedMs: readClock(c, now()) })
+    return mine.current !== null
+  }, [store, now, atLaunch])
 }
 
 /** Saves the settings whenever they change (not on start, so a `?lang=` address changes nothing saved). */

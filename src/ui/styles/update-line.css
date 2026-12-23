@@ -1,0 +1,54 @@
+/* The notice before a new version: over the status line or the map's header, so nothing on the screen moves. */
+.line,
+.maphead {
+  position: relative;
+}
+
+.update {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 16px/1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.update span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.update svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.update:focus-visible {
+  outline: 3px solid var(--sel);
+  outline-offset: -3px;
+}
+
+/* On the board the line is 28 px high: its tap area reaches 16 px further down, under the tiles. */
+.line .update::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -16px;
+}
+
+.line:has(.update) + .boardwrap {
+  pointer-events: none;
+}
+
+.main:not(.quiet) .line:has(.update) + .boardwrap :is(.tile:not(.going), .done) {
+  pointer-events: auto;
+}

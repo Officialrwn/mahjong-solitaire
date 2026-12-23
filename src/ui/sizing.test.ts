@@ -30,6 +30,15 @@ describe('fitBoard', () => {
     expect(g.top).toBeCloseTo((area.height - g.height) / 2, 6)
   })
 
+  // Every iPhone size in docs/design.md; the Home Screen app keeps its safe areas free (59 + 34 px).
+  it.each([SAFARI, upright(393, 852 - 59 - 34), SMALL, TURNED])('no board has smaller tiles than hard2 in %o', (area) => {
+    const width = (layout: LayoutId) => {
+      const tiles = LAYOUTS[layout]
+      return fitBoard(area === TURNED ? tiles.map(sideBySide(tiles)) : tiles, area).tw
+    }
+    for (const layout of ['bridge', 'block', 'ring', 'valley'] as const) expect(width(layout), layout).toBeGreaterThanOrEqual(width('hard2') - 1e-9)
+  })
+
   it('caps tiles at 120 px on a big screen', () => {
     expect(fitBoard(LAYOUTS.easy2, { width: 2000, height: 2000 }).tw).toBe(MAX_TILE)
   })

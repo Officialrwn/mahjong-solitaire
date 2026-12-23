@@ -4,7 +4,9 @@ const FOCUSABLE = 'button:not(:disabled), [href], input, select, textarea, [tabi
 /** A card after a match: it can still have focus while it fades out, but is about to go. */
 const CARD = '.fx'
 /** Where focus goes when the opener is gone or can't take it (a matched tile): the Menu button. */
-const FOCUS_HOME = '.tools .tbtn'
+const FOCUS_HOME = '.tools .tbtn, .mapfoot .tbtn'
+
+export const focusHome = () => document.querySelector<HTMLElement>(FOCUS_HOME)?.focus()
 
 interface Props {
   readonly title: string
@@ -24,7 +26,7 @@ function useFocusReturn(ref: RefObject<HTMLElement | null>) {
     return () => {
       if (opener?.isConnected) opener.focus()
       if (document.activeElement === opener) return
-      document.querySelector<HTMLElement>(FOCUS_HOME)?.focus()
+      focusHome()
     }
   }, [ref])
 }

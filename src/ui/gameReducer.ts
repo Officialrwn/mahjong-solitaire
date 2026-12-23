@@ -16,7 +16,7 @@ export type GameAction =
   | { readonly type: 'clearHint' }
   /** The match animation of the pair matched at `seq` has finished. */
   | { readonly type: 'leftDone'; readonly seq: number }
-  | { readonly type: 'newGame'; readonly layout: LayoutId; readonly seed: number; readonly now: number }
+  | { readonly type: 'newGame'; readonly layout: LayoutId; readonly seed: number; readonly level?: number; readonly now: number }
   | { readonly type: 'restart'; readonly now: number }
   /** A sheet or the win card opened or closed, or the page was hidden or shown. */
   | { readonly type: 'pause'; readonly paused: boolean; readonly now: number }
@@ -142,7 +142,7 @@ function applyStep(ui: UiState, action: GameAction): UiState {
 }
 
 function reduce(ui: UiState, action: GameAction): UiState {
-  if (action.type === 'newGame') return fresh(ui, newGame(action.layout, seededRng(action.seed)), action.now)
+  if (action.type === 'newGame') return fresh(ui, newGame(action.layout, seededRng(action.seed), action.level), action.now)
   if (action.type === 'restart') return fresh(ui, restart(ui.game), action.now)
   if (action.type === 'leftDone') return { ...ui, leaving: ui.leaving.filter((l) => l.seq !== action.seq) }
   if (action.type === 'pause') return ui.paused === action.paused ? ui : { ...ui, paused: action.paused }

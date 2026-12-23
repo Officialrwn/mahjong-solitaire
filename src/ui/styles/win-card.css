@@ -1,0 +1,177 @@
+/* A won level on the win card (from the mockup): its stars, what each is for, the way to the next board. */
+.bigstars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 10px;
+  color: var(--ink-2);
+}
+
+.why {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+}
+
+.why li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 0;
+  border-top: 1px dashed var(--line);
+}
+
+.next {
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.next .bar {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.next .bar i {
+  flex: 1;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.next .bar i.on {
+  background: var(--primary);
+}
+
+/* One button under the other, as in the mockup. */
+.card:has(.result) .btnrow {
+  grid-template-columns: 1fr;
+}
+
+/* ---------- small screens: everything a little closer, so the card fits ---------- */
+@media (max-height: 700px) {
+  .card:has(.result) {
+    padding: 14px 20px 8px;
+  }
+
+  .done:has(.result) {
+    padding: 8px 16px;
+  }
+
+  .card:has(.result) h2 {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .card:has(.result) .sub {
+    margin-bottom: 4px;
+  }
+
+  .card .bigstars {
+    margin: 0 0 6px;
+  }
+
+  .why {
+    margin-bottom: 8px;
+    font-size: 17px;
+  }
+
+  .why li {
+    padding: 4px 0;
+  }
+
+  .next {
+    padding: 8px 12px;
+    font-size: 17px;
+  }
+
+  .card:has(.result) .btn {
+    min-height: 52px;
+    margin-top: 8px;
+  }
+
+  .card:has(.result) .btn.quiet {
+    min-height: 44px;
+    margin-top: 2px;
+  }
+}
+
+@media (max-height: 600px) {
+  .card:has(.result) h2 {
+    font-size: 26px;
+  }
+
+  .bigstars .star {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bigstars .star:nth-child(2) {
+    width: 54px;
+    height: 54px;
+  }
+
+  .why li {
+    padding: 3px 0;
+  }
+
+  .next {
+    padding: 6px 12px 8px;
+  }
+
+  .card:has(.result) .btn {
+    min-height: 48px;
+    margin-top: 6px;
+  }
+}
+
+/* ---------- sideways: the stars on the left, what they are for on the right ---------- */
+@media (orientation: landscape) and (max-height: 559px) {
+  .card:has(.result) {
+    max-width: 610px;
+  }
+
+  .result {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 22px;
+    align-items: center;
+  }
+
+  .card:has(.result) {
+    padding: 8px 18px 6px;
+  }
+
+  .done:has(.result) {
+    padding: 4px 8px;
+  }
+
+  .result .next {
+    grid-column: 1 / -1;
+    padding: 6px 12px 8px;
+  }
+
+  .result .why li:first-child {
+    border-top: 0;
+  }
+
+  .card:has(.result) .btnrow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card:has(.result) .btn,
+  .card:has(.result) .btn.quiet {
+    min-height: 48px;
+    margin-top: 6px;
+  }
+
+  /* With people on it, the result has half the card. */
+  .withmet .result {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,18 +1,16 @@
-import type { LayoutId } from '../core/layouts.ts'
+import type { ReactNode } from 'react'
 import { FamilySheet } from './FamilySheet.tsx'
 import type { PersonView } from './familyView.ts'
 import type { Settings, SettingsAction } from './settings.ts'
 import { SettingsSheet } from './SettingsSheet.tsx'
-import { MenuSheet, NewGameSheet } from './sheets.tsx'
+import { MenuSheet, StartSheet } from './sheets.tsx'
 
-export type SheetId = 'menu' | 'newGame' | 'settings' | 'family'
+/** A sheet by name, `update` for the new-version notice, or the question before `start` (a level) ends the game in progress. */
+export type SheetId = 'menu' | 'settings' | 'family' | 'update' | { readonly start: number }
 
 interface Props {
   readonly sheet: SheetId | null
   readonly onSheet: (sheet: SheetId | null) => void
-  readonly layout: LayoutId
-  /** Tiles are still on the board, so a new game ends one. */
-  readonly inProgress: boolean
   readonly settings: Settings
   /** Animations play now: the player's choice, or the device's. */
   readonly animations: boolean
@@ -21,23 +19,28 @@ interface Props {
   readonly familyOn: boolean
   /** The family for Settings → Your family, or null when there is none. */
   readonly people: readonly PersonView[] | null
-  readonly onNewGame: (layout: LayoutId) => void
-  readonly onRestart: () => void
+  /** What the Menu offers over the board; null on the map. */
+  readonly game: { readonly onMap: () => void; readonly onRestart: () => void } | null
+  readonly onStart: (level: number) => void
+  /** The new-version sheet, while there is a notice. */
+  readonly update: ReactNode
 }
 
-/** The sheets opened from Menu: Menu, New game, Settings and Settings → Your family. */
-export function AppSheets({ sheet, onSheet, layout, inProgress, settings, animations, onSettings, familyOn, people, onNewGame, onRestart }: Props) {
+/** The sheets opened from Menu (Menu, Settings and Settings → Your family) and the question before a new level. */
+export function AppSheets({ sheet, onSheet, settings, animations, onSettings, familyOn, people, game, onStart, update }: Props) {
   const close = () => onSheet(null)
   switch (sheet) {
     case 'menu':
-      return <MenuSheet onNewGame={() => onSheet('newGame')} onRestart={onRestart} onSettings={() => onSheet('settings')} onClose={close} />
-    case 'newGame':
-      return <NewGameSheet current={layout} inProgress={inProgress} onStart={onNewGame} onClose={close} />
+      return <MenuSheet game={game} onSettings={() => onSheet('settings')} onClose={close} />
     case 'settings':
       return <SettingsSheet settings={settings} animations={animations} onChange={onSettings} onFamily={familyOn ? () => onSheet('family') : null} onClose={close} />
     case 'family':
       return <FamilySheet people={people} onBack={() => onSheet('settings')} onClose={close} />
+    case 'update':
+      return update
     case null:
       return null
+    default:
+      return <StartSheet level={sheet.start} onStart={() => onStart(sheet.start)} onClose={close} />
   }
 }

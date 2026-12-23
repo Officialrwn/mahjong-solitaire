@@ -14,3 +14,13 @@ export function useQuiet(covered: boolean): boolean {
   useEffect(() => gate.stop, [gate])
   return quiet && !covered
 }
+
+/** True for QUIET_MS after `key` changes: what is under the finger has just moved or been replaced. */
+export function useQuietAfter(key: string): boolean {
+  const [settled, setSettled] = useState(key)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(key), QUIET_MS)
+    return () => clearTimeout(timer)
+  }, [key])
+  return settled !== key
+}

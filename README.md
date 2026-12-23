@@ -1,6 +1,6 @@
 # Mahjong Solitaire
 
-Single-player mahjong solitaire for the iPhone (Safari and Home Screen), in English and Vietnamese. No backend: the game in progress and the settings are saved in the browser's localStorage, and the app works offline once loaded.
+Single-player mahjong solitaire for the iPhone (Safari and Home Screen), in English and Vietnamese. A map of levels, each a fixed deal that gets harder, with up to three stars per win. No backend: the game in progress, the stars and the settings are saved in the browser's localStorage, and the app works offline once loaded.
 
 ## Scripts
 
@@ -10,10 +10,17 @@ Single-player mahjong solitaire for the iPhone (Safari and Home Screen), in Engl
 | `npm run build` | Type-check and build to `dist/` (with the service worker and web manifest) |
 | `npm run preview` | Serve `dist/` at http://127.0.0.1:4173 |
 | `npm test` | Unit tests (Vitest) |
-| `npm run e2e` | End-to-end tests on Chromium with iPhone viewports (builds and previews first: the default build on port 4173, and a family-on build in `dist-family/` on 4174 for the family tests) |
+| `npm run e2e` | End-to-end tests on Chromium with iPhone viewports (builds and previews first: the default build on port 4173, and a family-on build in `dist-family/` on 4174 for the family tests; the first run also builds the last release without the new-version notice from git into `dist-old/`) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `node scripts/render-icons.mjs` | Render `public/icon.svg` to the PNG icons (after changing the SVG) |
+| `node scripts/pick-levels.mjs` | Pick the deals of the levels again (see Levels; about 15 minutes) |
 | `npm run family:check <folder>` | Check a family folder before uploading it (see Family cards) |
+
+## Levels
+
+The app opens on the map, or on the board of a game in progress. Fifty levels in five chapters of ten, one board per chapter (`docs/design.md`, Boards); after them 50 more deals at the hardest setting take turns. Winning a level opens the next one. A win earns one star for the cleared board, one when no shuffle was used (an undone one counts) and one for 3 hints or fewer; the best stars of each level are kept in localStorage under `mahjong.levels.v1`.
+
+What makes a level hard is its deal. `scripts/pick-levels.mjs` plays 1,000 games with random moves on each candidate deal and takes one whose share of stuck games is close to the level's target. It writes `src/core/levelTable.ts` (board and seed, in the game) and `src/core/levelPins.json` (target, measured share and a hash of the faces, for the tests), and gives the same files every time. A change in the dealing code deals other levels: the tests then fail, and the script has to run again.
 
 ## Tile cards
 
@@ -31,7 +38,13 @@ The manifest's `start_url` and `scope` are relative, and the service worker regi
 
 ## Offline and updates
 
-`vite-plugin-pwa` precaches the hashed build files, fonts and icons. On each launch the browser checks for a new version; when one has installed it takes over and the page reloads once (the game is saved, so it resumes where it was). Old caches are removed. Serve `sw.js` without long-lived caching headers (`Cache-Control: no-cache`).
+`vite-plugin-pwa` precaches the hashed build files, fonts and icons. The game looks for a new version at launch, when it comes back to the front and every 5 minutes while it is on screen. Old caches are removed. Serve `sw.js` without long-lived caching headers (`Cache-Control: no-cache`).
+
+**What players see on each deployment:** one line in the place of the status line (on the map, of the header), "New version: restarts in 60 s", counting down. The board doesn't move. A tap on it opens a sheet with the full text, **Restart now** and **Later**; doing nothing restarts at zero. The game then goes on where it was. The countdown stands still while the page is in the background or another sheet is open. Later puts it off until the player leaves the won board, or to the next launch. Only a phone that has the game open shows the notice: otherwise the new version starts at the next launch, before the first tap (after a tap, that phone gets the notice too). It needs nothing from the server and no extra step when deploying.
+
+Releases before the notice reload by themselves. `public/sw-handover.js`, part of the service worker, lets a new version take over at once on a phone that still runs one of those.
+
+**If a release goes wrong, fix it forward** (or deploy the last good release that has the levels) instead of going back to one from before the levels. Such an old release doesn't know the new boards: it replaces a game in progress on them with a new one, and a level on The Table goes on without its level, so it earns no stars. The stars already won stay. It also has no notice, so the version after it starts only once the game has been closed and opened again, not on a reload.
 
 ## Publish on GitHub Pages
 
@@ -112,4 +125,4 @@ It reads `family.json` the way the game does and checks the ids, parents, partne
 
 ## Test hooks
 
-`?layout=easy2|medium2|hard2`, `?seed=N` and `?board=stuck|noShuffle` start that game instead of the saved one, and don't replace the saved game until a move is made. `?lang=en|vi` sets the language for that visit.
+`?layout=easy2|medium2|hard2|bridge|block|ring|valley`, `?seed=N` and `?board=stuck|noShuffle` start that game instead of the saved one, and don't replace the saved game until a move is made. Such a game has no level and no stars. `?lang=en|vi` sets the language for that visit.

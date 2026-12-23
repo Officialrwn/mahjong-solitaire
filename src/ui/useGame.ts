@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { newGame, type GameState } from '../core/game.ts'
-import type { LayoutId } from '../core/layouts.ts'
+import { LAST_LEVEL, levelDeal, levelGame } from '../core/levels.ts'
 import { seededRng, type Rng } from '../core/rng.ts'
 import { MATCH_MS } from './Board.tsx'
 import { gameReducer, initUi, resumeUi, type GameAction, type UiState } from './gameReducer.ts'
+import type { Launch } from './launch.ts'
 import type { StartOptions } from './options.ts'
 import { TEST_BOARDS } from './testBoards.ts'
-import type { SavedGame } from '../storage.ts'
 
 export const HINT_MS = 3200
 
@@ -15,13 +15,14 @@ export interface GameControls {
   readonly hint: () => void
   readonly undo: () => void
   readonly shuffle: () => void
-  readonly newGame: (layout: LayoutId) => void
+  readonly startLevel: (level: number) => void
   readonly restart: () => void
   /** Holds or runs the play clock (a sheet is open, the page is hidden). */
   readonly pause: (paused: boolean) => void
 }
 
-function firstGame({ layout, seed, board }: StartOptions): GameState {
+function firstGame({ layout, seed, board }: StartOptions, ready: number | null): GameState {
+  if (ready !== null) return levelGame(ready)
   if (board) return TEST_BOARDS[board]()
   return newGame(layout, seed === null ? Math.random : seededRng(seed))
 }
@@ -50,14 +51,14 @@ function useLeftTimers(leaving: UiState['leaving'], dispatch: (action: GameActio
 
 /**
  * The game state through the core reducer, plus the hint and match-animation timers. A seed makes the
- * deal, later deals and shuffles repeatable; `now` is the clock (ms) for the play timer. A saved game,
- * when given, comes back in place of a new deal.
+ * deal and the shuffles repeatable; `now` is the clock (ms) for the play timer. A saved game, when given,
+ * comes back in place of a new deal.
  */
-export function useGame(options: StartOptions, now: () => number, saved: SavedGame | null): [UiState, GameControls] {
+export function useGame(options: StartOptions, now: () => number, { saved, ready }: Pick<Launch, 'saved' | 'ready'>): [UiState, GameControls] {
   const { seed } = options
   const rng = useRef<Rng>(seed === null ? Math.random : seededRng(seed + 1))
   const [ui, dispatch] = useReducer(gameReducer, null, () =>
-    saved ? resumeUi(saved.game, saved.elapsedMs) : initUi(firstGame(options), now()),
+    saved ? resumeUi(saved.game, saved.elapsedMs) : initUi(firstGame(options, ready), now()),
   )
   const shownHint = ui.game.hint
   const { hintSeq } = ui
@@ -75,7 +76,10 @@ export function useGame(options: StartOptions, now: () => number, saved: SavedGa
         hint: () => dispatch({ type: 'hint' }),
         undo: () => dispatch({ type: 'undo', now: now() }),
         shuffle: () => dispatch({ type: 'shuffle', seed: draw() }),
-        newGame: (layout) => dispatch({ type: 'newGame', layout, seed: draw(), now: now() }),
+        startLevel: (wanted) => {
+          const level = Math.min(wanted, LAST_LEVEL)
+          dispatch({ type: 'newGame', ...levelDeal(level), level, now: now() })
+        },
         restart: () => dispatch({ type: 'restart', now: now() }),
         pause: (paused) => dispatch({ type: 'pause', paused, now: now() }),
       }

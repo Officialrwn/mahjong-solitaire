@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-family/
+dist-old/
 .playwright-mcp/
 test-results/
 playwright-report/

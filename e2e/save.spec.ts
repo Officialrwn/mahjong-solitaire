@@ -52,7 +52,7 @@ test('a game in progress comes back after a reload: same board, counters, undo w
 })
 
 test('settings are kept after a reload: Vietnamese, table colour, timer', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?layout=easy2&seed=7')
   await tool(page, s.menu).tap()
   await sheetButton(page, s.settings).tap()
   await sheet(page).getByRole('button', { name: 'Tiếng Việt' }).tap()
@@ -106,7 +106,8 @@ test('a test address does not replace the saved game unless a move is made', asy
 test('the game is saved when the page is hidden', async ({ page }) => {
   await page.clock.install()
   await page.goto('/')
-  await expect(page.locator('.tile')).toHaveCount(36)
+  await tool(page, s.playLevel.replace('{{n}}', '1')).tap()
+  await expect(page.locator('.tile')).toHaveCount(144)
   await page.clock.runFor(3_000)
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
@@ -169,7 +170,7 @@ test('a window that made a move and then sat idle does not overwrite the moves m
   expect(await board(b)).toEqual(progress)
 })
 
-test('corrupt or unknown saves start a fresh game with default settings and no console error', async ({ page }) => {
+test('corrupt or unknown saves open the map at level 1 with default settings and no console error', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/?layout=easy2&seed=7')
   await playHintedPair(page)
@@ -185,10 +186,11 @@ test('corrupt or unknown saves start a fresh game with default settings and no c
       localStorage.setItem(sk ?? '', st ?? '')
     }, [GAME_KEY, game, SETTINGS_KEY, settings])
     await page.goto('/')
-    await expect(page.locator('.tile')).toHaveCount(36)
-    expect(await tilesLeft(page)).toBe(36)
+    await expect(page.getByTestId('map')).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByTestId('app-root')).toHaveAttribute('data-table', 'green')
+    await tool(page, s.playLevel.replace('{{n}}', '1')).tap()
+    expect(await tilesLeft(page)).toBe(144)
     await expect(tool(page, s.undo)).toBeDisabled()
   }
   expect(errors).toEqual([])
@@ -220,18 +222,15 @@ for (const [name, tiles] of [['easy-midgame', 36], ['easy-won', 36], ['medium-mi
   })
 }
 
-test('a won game shows the win card again after a reload; Play again deals the same layout', async ({ page }) => {
+test('a won game outside the levels opens the map after a reload', async ({ page }) => {
   test.setTimeout(90_000)
   await page.goto('/?layout=easy2&seed=7')
   await playToWin(page)
-  await page.goto('/')
-  await expect(page.getByTestId('win-card')).toBeVisible()
   await expect(page.getByTestId('win-card')).toContainText(s.easy)
-  await page.getByTestId('win-card').getByRole('button', { name: s.playAgain }).tap()
-  await expect(page.locator('.tile')).toHaveCount(36)
   await page.goto('/')
-  await expect(page.locator('.tile')).toHaveCount(36)
+  await expect(page.getByTestId('map')).toBeVisible()
   await expect(page.getByTestId('win-card')).toHaveCount(0)
+  await expect(page.getByTestId('map-stars')).toContainText('0 of 150')
 })
 
 for (const lang of LANGS) {
