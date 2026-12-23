@@ -28,6 +28,8 @@ async function winWith(page: Page, count: number, lang: 'en' | 'vi') {
   await expect(card(page)).toHaveAttribute('data-phase', 'open', { timeout: 6000 })
   await card(page).tap()
   await expect(page.getByTestId('win-met').locator('li')).toHaveCount(count)
+  // The tap that closed the family card is over.
+  await expect(page.locator('.tapshield')).toBeHidden()
 }
 
 for (const lang of LANGS) {
