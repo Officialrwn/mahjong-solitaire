@@ -40,9 +40,11 @@ The manifest's `start_url` and `scope` are relative, and the service worker regi
 
 `vite-plugin-pwa` precaches the hashed build files, fonts and icons. The game looks for a new version at launch, when it comes back to the front and every 5 minutes while it is on screen. Old caches are removed. Serve `sw.js` without long-lived caching headers (`Cache-Control: no-cache`).
 
-**What players see on each deployment:** one line in the place of the status line (on the map, of the header), "New version: restarts in 60 s", counting down. The board doesn't move. A tap on it opens a sheet with the full text, **Restart now** and **Later**; doing nothing restarts at zero. The game then goes on where it was. The countdown stands still while the page is in the background or another sheet is open. Later puts it off until the player leaves the won board, or to the next launch. Only a phone that has the game open shows the notice: otherwise the new version starts at the next launch, before the first tap. It needs nothing from the server and no extra step when deploying.
+**What players see on each deployment:** one line in the place of the status line (on the map, of the header), "New version: restarts in 60 s", counting down. The board doesn't move. A tap on it opens a sheet with the full text, **Restart now** and **Later**; doing nothing restarts at zero. The game then goes on where it was. The countdown stands still while the page is in the background or another sheet is open. Later puts it off until the player leaves the won board, or to the next launch. Only a phone that has the game open shows the notice: otherwise the new version starts at the next launch, before the first tap (after a tap, that phone gets the notice too). It needs nothing from the server and no extra step when deploying.
 
 Releases before the notice reload by themselves. `public/sw-handover.js`, part of the service worker, lets a new version take over at once on a phone that still runs one of those.
+
+**If a release goes wrong, fix it forward** (or deploy the last good release that has the levels) instead of going back to one from before the levels. Such an old release doesn't know the new boards: it replaces a game in progress on them with a new one, and a level on The Table goes on without its level, so it earns no stars. The stars already won stay. It also has no notice, so the version after it starts only once the game has been closed and opened again, not on a reload.
 
 ## Publish on GitHub Pages
 
