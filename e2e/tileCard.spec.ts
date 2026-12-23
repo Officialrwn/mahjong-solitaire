@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { STRINGS, hintPair, sheetButton, skipTileCard, tileById, tilesLeft, tool, type Lang } from './helpers.ts'
+import { setHidden } from './updateHelpers.ts'
 
 const EASY = '/?layout=easy2&seed=7'
 const tileCard = (page: Page) => page.getByTestId('tile-card')
@@ -225,6 +226,8 @@ test.describe('tile cards (family feature off)', () => {
     test(`the card fits at ${size.width}×${size.height} in Vietnamese, also after the screen turns`, async ({ page }) => {
       await page.setViewportSize(size)
       await page.goto(`/?layout=medium2&seed=7&lang=vi`)
+      // An open card stays while the page is hidden, so it can't close before it is measured.
+      await setHidden(page, true)
       await matchHinted(page, 'vi')
       await expect(tileCard(page)).toBeVisible()
       expect(await fits(page)).toBe(true)
@@ -235,6 +238,7 @@ test.describe('tile cards (family feature off)', () => {
       await page.setViewportSize(size)
       await expect(tileCard(page)).toBeVisible()
       await expect.poll(() => fits(page)).toBe(true)
+      await setHidden(page, false)
       await expect(layer(page)).toHaveCount(0, { timeout: 2000 })
     })
   }
