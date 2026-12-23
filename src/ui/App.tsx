@@ -1,26 +1,29 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { liveTiles, pairsLeft, status } from '../core/game.ts'
+import { liveTiles } from '../core/game.ts'
 import { useT } from '../i18n/index.ts'
-import type { KeyValueStore, SavedGame } from '../storage.ts'
-import { AppSheets, type SheetId } from './AppSheets.tsx'
-import { Board } from './Board.tsx'
-import { LAYOUT_TEXT } from './layoutText.ts'
+import { saveView, takeView, type KeyValueStore } from '../storage.ts'
+import type { Updates } from '../updates.ts'
+import { AppSheets } from './AppSheets.tsx'
+import { BoardScreen } from './BoardScreen.tsx'
+import type { Launch } from './launch.ts'
+import { MapScreen } from './MapScreen.tsx'
 import type { StartOptions } from './options.ts'
 import { settingsReducer, type Settings } from './settings.ts'
 import { StuckSheetView } from './sheets.tsx'
 import type { Sound } from './sound.ts'
-import { StatusBar } from './StatusBar.tsx'
-import { Toast } from './Toast.tsx'
-import { ToolBar } from './ToolBar.tsx'
 import { MatchCards, useMatchCards } from './MatchCards.tsx'
 import type { FamilySource } from './useFamily.ts'
 import { useGame } from './useGame.ts'
 import type { UiState } from './gameReducer.ts'
 import { useOpener } from './useOpener.ts'
 import { usePageHidden } from './usePageHidden.ts'
-import { useQuiet } from './useQuiet.ts'
+import { UpdateBar, UpdateNews } from './UpdateBar.tsx'
+import { useProgress } from './useProgress.ts'
+import { useQuiet, useQuietAfter } from './useQuiet.ts'
 import { useSaveGame, useSaveSettings } from './useSave.ts'
+import { useUpdateNotice } from './useUpdateNotice.ts'
+import { useViews } from './useViews.ts'
 import { WinCard } from './WinCard.tsx'
 
 interface Props {
@@ -31,8 +34,13 @@ interface Props {
   readonly now: () => number
   /** Where the game and settings are saved. */
   readonly store: KeyValueStore
-  /** The saved game to resume, or null to deal from `options`. */
-  readonly saved: SavedGame | null
+  /** Where the view is noted when the page restarts itself. */
+  readonly session: KeyValueStore
+  /** The game to open with, and whether on the map or its board. */
+  readonly launch: Launch
+  /** The page has just restarted itself for a new version. */
+  readonly restarted: boolean
+  readonly updates: Updates
   /** The game comes from a test address (`?layout=`, `?seed=`, `?board=`): not saved until a move. */
   readonly fromUrl: boolean
   readonly family: FamilySource
@@ -65,44 +73,56 @@ interface Cards {
 }
 
 /**
- * What covers the board: a sheet, the No moves left sheet or a card (which pause the clock, as a hidden
- * page does), and the win card once the last pair has gone and its card has closed. A tile card leaves
- * no quiet time behind: the tap after the one that skipped it plays.
+ * What covers the screen: a sheet, the No moves left sheet or a card (which pause the clock, as a hidden page
+ * and the map do), and the win card once the last pair has gone and its card has closed. A tile card leaves no
+ * quiet time behind: the tap after the one that skipped it plays.
  */
-function useCover(ui: UiState, sheetOpen: boolean, cards: Cards, pause: (paused: boolean) => void) {
-  const left = liveTiles(ui.game).length
+function useCover(ui: UiState, onBoard: boolean, sheetOpen: boolean, cards: Cards, pause: (paused: boolean) => void) {
   const settled = ui.leaving.length === 0
   const cardShown = cards.family || cards.tile
-  const won = left === 0 && settled && !cardShown
-  const stuck = !sheetOpen && settled && !cards.family && !cards.tileCovers ? ui.stuck : null
+  const won = onBoard && liveTiles(ui.game).length === 0 && settled && !cardShown
+  const stuck = onBoard && !sheetOpen && settled && !cards.family && !cards.tileCovers ? ui.stuck : null
   const guarded = sheetOpen || stuck !== null || cards.family
   const covered = guarded || cards.tileCovers
   const hidden = usePageHidden()
-  const paused = covered || hidden
+  const paused = covered || hidden || !onBoard
   useEffect(() => pause(paused), [pause, paused])
-  return { left, won, stuck, covered, quiet: useQuiet(guarded || won) && !covered }
+  return { won, stuck, guarded, covered, hidden, animating: !settled || cardShown, quiet: useQuiet(guarded || won) && !covered }
 }
 
-export function App({ options, settings: initialSettings, sound, now, store, saved, fromUrl, family: source }: Props) {
+export function App({ options, settings: initialSettings, sound, now, store, session, launch, restarted, updates, fromUrl, family: source }: Props) {
   const t = useT()
-  const [ui, game] = useGame(options, now, saved)
+  const [ui, game] = useGame(options, now, launch)
   const [settings, changeSettings] = useReducer(settingsReducer, initialSettings)
   const animations = settings.animations ?? !source.reduced()
   const cards = useMatchCards({ ...source, reduced: () => !animations }, ui, store, settings.language)
-  const { fam } = cards
-  useSaveGame(store, ui.game, ui.clock, now, !fromUrl && saved === null)
+  const saveNow = useSaveGame(store, ui.game, ui.clock, now, launch.saved ? 'saved' : fromUrl || launch.ready !== null ? 'none' : 'new')
   useSaveSettings(store, settings)
-  const [sheet, setSheet] = useState<SheetId | null>(null)
+  const progress = useProgress(store, ui.game)
+  const views = useViews(launch, ui.game, progress, game)
+  const { view, sheet, setSheet } = views
   useMatchClick(ui.event, ui.seq, settings.sound, sound)
   useLanguage(settings.language)
-  const { left, won, stuck, covered, quiet } = useCover(ui, sheet !== null, cards.cover, game.pause)
-  const clock = settings.timer ? ui.clock : null
+  const { won, stuck, guarded, covered, hidden, animating, quiet } = useCover(ui, view === 'board', sheet !== null, cards.cover, game.pause)
+  const save = () => (!views.started || saveNow()) && saveView(session, view)
+  const { notice, send } = useUpdateNotice({ updates, restarted, hidden, covered: guarded, animating, save, forget: () => takeView(session) })
+  const moved = useQuietAfter(`${view} ${notice.bar}`)
   const remember = useOpener(sheet !== null)
-  const close = () => setSheet(null)
+  const openMenu = (e: MouseEvent<HTMLButtonElement>) => {
+    remember(e)
+    setSheet('menu')
+  }
+  const toMap = () => {
+    if (won) send({ type: 'gameOver' })
+    views.toMap()
+  }
   const restart = () => {
     game.restart()
-    close()
+    setSheet(null)
   }
+  const bar = <UpdateBar notice={notice} send={send} />
+  const inert = covered || notice.phase === 'switching'
+  const clock = settings.timer ? ui.clock : null
   return (
     <div
       className="app"
@@ -113,65 +133,46 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
       onPointerUp={sound.unlock}
       onClick={sound.unlock}
     >
-      <main className={quiet ? 'main quiet' : 'main'} inert={covered}>
-        <StatusBar layout={ui.game.layout} tilesLeft={left} pairs={pairsLeft(ui.game)} status={status(ui.game)} clock={clock} now={now} />
-        <Board
-          game={ui.game}
-          event={ui.event}
-          seq={ui.seq}
-          leaving={ui.leaving.flatMap((l) => l.ids)}
-          flown={cards.flown}
-          highlightFree={settings.highlightFree}
-          bigNumbers={settings.bigNumbers}
-          onTap={game.tap}
+      {view === 'map' ? (
+        <MapScreen
+          progress={progress}
+          inert={inert}
+          quiet={moved}
+          playLabel={views.next === null ? t('continueGame') : t('playLevel', { n: views.next })}
+          onPlay={views.play}
+          onLevel={views.choose}
+          onMenu={openMenu}
         >
+          {bar}
+        </MapScreen>
+      ) : (
+        <BoardScreen ui={ui} controls={game} settings={settings} clock={clock} now={now} inert={inert} quiet={quiet || moved} flown={cards.flown} onMenu={openMenu} bar={bar}>
           {won && (
             <WinCard
-              layoutName={LAYOUT_TEXT[ui.game.layout].name}
-              tiles={ui.game.tiles.length}
-              hintsUsed={ui.game.hintsUsed}
-              undosUsed={ui.game.undosUsed}
+              game={ui.game}
+              progress={progress}
               clock={clock}
               now={now}
-              met={fam.met}
-              onAgain={() => game.newGame(ui.game.layout)}
-              onChoose={(e) => {
-                remember(e)
-                setSheet('newGame')
+              met={cards.fam.met}
+              onNext={(level) => {
+                send({ type: 'gameOver' })
+                views.start(level)
               }}
+              onMap={toMap}
             />
           )}
-        </Board>
-      </main>
-      <ToolBar
-        inert={covered}
-        canHint={left > 0}
-        canUndo={ui.game.history.length > 0}
-        canShuffle={left >= 2}
-        onMenu={(e) => {
-          remember(e)
-          setSheet('menu')
-        }}
-        onHint={game.hint}
-        onUndo={game.undo}
-        onShuffle={game.shuffle}
-      />
-      {ui.toast && <Toast key={ui.toast.seq} message={t(ui.toast.key)} />}
+        </BoardScreen>
+      )}
       <AppSheets
         sheet={sheet}
         onSheet={setSheet}
-        layout={ui.game.layout}
-        inProgress={left > 0}
         settings={settings}
         animations={animations}
         onSettings={changeSettings}
         familyOn={source.on}
-        people={fam.people}
-        onNewGame={(layout) => {
-          game.newGame(layout)
-          close()
-        }}
-        onRestart={restart}
+        people={cards.fam.people}
+        game={view === 'board' ? { onMap: toMap, onRestart: restart } : null}
+        onStart={views.start}
       />
       {stuck && (
         <StuckSheetView
@@ -180,10 +181,11 @@ export function App({ options, settings: initialSettings, sound, now, store, sav
           onShuffle={game.shuffle}
           onUndo={game.undo}
           onRestart={game.restart}
-          onNewGame={() => setSheet('newGame')}
+          onMap={toMap}
         />
       )}
       <MatchCards cards={cards} bigNumbers={settings.bigNumbers} />
+      <UpdateNews shown={notice.bar} />
     </div>
   )
 }

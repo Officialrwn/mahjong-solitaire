@@ -1,33 +1,50 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { I18nextProvider } from 'react-i18next'
-import { registerSW } from 'virtual:pwa-register'
 import { createI18n } from './i18n/index.ts'
 import { App } from './ui/App.tsx'
 import { blockPinchZoom } from './ui/noZoom.ts'
-import { browserStore, layoutAfterOldSave, loadGame, loadSettings } from './storage.ts'
+import { currentLevel } from './core/progress.ts'
+import { browserStore, layoutAfterOldSave, loadGame, loadProgress, loadSettings, sessionStore, takeView } from './storage.ts'
 import { loadFamily, warmFamily } from './familyLoader.ts'
+import { launchWith } from './ui/launch.ts'
 import { readOptions, readOverrides } from './ui/options.ts'
 import { browserAudio, createSound, playClick } from './ui/sound.ts'
+import { NO_UPDATES, serviceWorkerUpdates } from './updates.ts'
 import './ui/styles/fonts.css'
 import './ui/styles/tokens.css'
 import './ui/styles/app.css'
 import './ui/styles/tile.css'
 import './ui/styles/sheet.css'
+import './ui/styles/win-card.css'
+import './ui/styles/map.css'
+import './ui/styles/update-bar.css'
 import './ui/styles/controls.css'
 import './ui/styles/family-card.css'
 import './ui/styles/tile-card.css'
 import './ui/styles/family-lists.css'
 
-// Offline: a new version installs in the background at launch and reloads the page once it takes over
-// (the game is saved on every move and on pagehide, so the reload resumes it).
-registerSW({ immediate: true })
 blockPinchZoom(document)
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 const options = readOptions(location.search)
 const overrides = readOverrides(location.search)
 const store = browserStore(window)
+const session = sessionStore(window)
+const noted = takeView(session)
+const oldLayout = layoutAfterOldSave(store)
+const launch = launchWith({
+  fromUrl: overrides.game,
+  saved: loadGame(store),
+  oldSave: oldLayout !== null,
+  noted,
+  level: currentLevel(loadProgress(store)),
+})
+// Offline play and new versions; only a build has a service worker.
+const updates =
+  import.meta.env.PROD && 'serviceWorker' in navigator
+    ? serviceWorkerUpdates(navigator.serviceWorker, import.meta.env.BASE_URL, () => location.reload())
+    : NO_UPDATES
 const savedSettings = loadSettings(store)
 const settings = { ...savedSettings, language: overrides.language ?? savedSettings.language }
 // The family folder next to the game (FAMILY_PATH at build time; without it the family feature is off and
@@ -56,12 +73,15 @@ createRoot(root).render(
   <StrictMode>
     <I18nextProvider i18n={createI18n(settings.language)}>
       <App
-        options={overrides.game ? options : { ...options, layout: layoutAfterOldSave(store) ?? options.layout }}
+        options={overrides.game ? options : { ...options, layout: oldLayout ?? options.layout }}
         settings={settings}
         sound={createSound(browserAudio, playClick)}
         now={Date.now}
         store={store}
-        saved={overrides.game ? null : loadGame(store)}
+        session={session}
+        launch={launch}
+        restarted={noted !== null}
+        updates={updates}
         fromUrl={overrides.game}
         family={familySource}
       />

@@ -1,40 +1,44 @@
-import { useEffect, useId, useRef, type MouseEvent } from 'react'
-import { useT, type StringKey } from '../i18n/index.ts'
+import { useEffect, useId, useRef } from 'react'
+import type { GameState } from '../core/game.ts'
+import type { Progress } from '../core/progress.ts'
+import { useT } from '../i18n/index.ts'
 import type { Clock } from './clock.ts'
 import type { PersonView } from './familyView.ts'
-import { PlayTime } from './PlayTime.tsx'
+import { LevelResult } from './LevelResult.tsx'
 import { Portrait } from './Portrait.tsx'
+import { Receipt } from './Receipt.tsx'
 import { SheetButton } from './SheetButton.tsx'
 
 interface Props {
-  readonly layoutName: StringKey
-  readonly tiles: number
-  readonly hintsUsed: number
-  readonly undosUsed: number
+  readonly game: GameState
+  /** Every level's best stars, this win included. */
+  readonly progress: Progress
   /** Play time, or null when the timer is off. */
   readonly clock: Clock | null
   readonly now: () => number
   /** Everyone whose card showed in this game. */
   readonly met: readonly PersonView[]
-  readonly onAgain: () => void
-  readonly onChoose: (e: MouseEvent<HTMLButtonElement>) => void
+  /** Starts the level after this one. */
+  readonly onNext: (level: number) => void
+  readonly onMap: () => void
 }
 
-/** Shown on the table once the board is clear. No confetti. */
-export function WinCard({ layoutName, tiles, hintsUsed, undosUsed, clock, now, met, onAgain, onChoose }: Props) {
+/** Shown on the table once the board is clear: a level's stars, or the counts of a game outside the levels. No confetti. */
+export function WinCard({ game, progress, clock, now, met, onNext, onMap }: Props) {
   const t = useT()
   const titleId = useId()
-  const again = useRef<HTMLDivElement>(null)
+  const buttons = useRef<HTMLDivElement>(null)
+  const { level } = game
   useEffect(() => {
     // Without scrolling: a long card opens at its top, the title in view.
-    again.current?.querySelector('button')?.focus({ preventScroll: true })
+    buttons.current?.querySelector('button')?.focus({ preventScroll: true })
   }, [])
   return (
     <div className="done">
       <section className={met.length > 0 ? 'card withmet' : 'card'} aria-labelledby={titleId} data-testid="win-card">
         <div className="wl">
           <h2 id={titleId}>{t('win')}</h2>
-          <p className="sub">{t('winSub')}</p>
+          <p className="sub">{level === null ? t('winSub') : t('levelClear', { n: level })}</p>
           {met.length > 0 && (
             <>
               <p className="met">{t('met')}</p>
@@ -49,27 +53,10 @@ export function WinCard({ layoutName, tiles, hintsUsed, undosUsed, clock, now, m
             </>
           )}
         </div>
-        <dl className="rcpt">
-          <dt>{t('layout')}</dt>
-          <dd>{`${t(layoutName)} · ${tiles}`}</dd>
-          <dt>{t('matched')}</dt>
-          <dd>{tiles / 2}</dd>
-          <dt>{t('hintsUsed')}</dt>
-          <dd>{hintsUsed}</dd>
-          <dt>{t('undosUsed')}</dt>
-          <dd>{undosUsed}</dd>
-          {clock !== null && (
-            <>
-              <dt>{t('time')}</dt>
-              <PlayTime clock={clock} now={now}>
-                {(time) => <dd data-testid="win-time">{time}</dd>}
-              </PlayTime>
-            </>
-          )}
-        </dl>
-        <div className="btnrow" ref={again}>
-          <SheetButton kind="primary" label={t('playAgain')} onPress={onAgain} />
-          <SheetButton label={t('chooseLayout')} onPress={onChoose} />
+        {level === null ? <Receipt game={game} clock={clock} now={now} /> : <LevelResult game={game} progress={progress} />}
+        <div className="btnrow" ref={buttons}>
+          {level !== null && <SheetButton kind="primary" label={t('nextLevel')} onPress={() => onNext(level + 1)} />}
+          <SheetButton kind={level === null ? 'primary' : 'quiet'} label={t('map')} onPress={onMap} />
         </div>
       </section>
     </div>

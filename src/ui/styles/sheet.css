@@ -85,7 +85,6 @@
 }
 
 .btn:focus-visible,
-.opt:focus-visible,
 .sw:focus-visible,
 .seg button:focus-visible {
   outline: 3px solid var(--sel);
