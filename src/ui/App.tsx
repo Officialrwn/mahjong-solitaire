@@ -4,7 +4,7 @@ import { liveTiles } from '../core/game.ts'
 import { useT } from '../i18n/index.ts'
 import { saveView, takeView, type KeyValueStore } from '../storage.ts'
 import type { Updates } from '../updates.ts'
-import { AppSheets } from './AppSheets.tsx'
+import { AppSheets, type SheetId } from './AppSheets.tsx'
 import { BoardScreen } from './BoardScreen.tsx'
 import type { Launch } from './launch.ts'
 import { MapScreen } from './MapScreen.tsx'
@@ -18,7 +18,7 @@ import { useGame } from './useGame.ts'
 import type { UiState } from './gameReducer.ts'
 import { useOpener } from './useOpener.ts'
 import { usePageHidden } from './usePageHidden.ts'
-import { UpdateBar, UpdateNews } from './UpdateBar.tsx'
+import { UpdateLine, UpdateNews, UpdateSheet } from './UpdateLine.tsx'
 import { useProgress } from './useProgress.ts'
 import { useQuiet, useQuietAfter } from './useQuiet.ts'
 import { useSaveGame, useSaveSettings } from './useSave.ts'
@@ -105,12 +105,13 @@ export function App({ options, settings: initialSettings, sound, now, store, ses
   useLanguage(settings.language)
   const { won, stuck, guarded, covered, hidden, animating, quiet } = useCover(ui, view === 'board', sheet !== null, cards.cover, game.pause)
   const save = () => (!views.started || saveNow()) && saveView(session, view)
-  const { notice, send } = useUpdateNotice({ updates, restarted, hidden, covered: guarded, animating, save, forget: () => takeView(session) })
-  const moved = useQuietAfter(`${view} ${notice.bar}`)
+  const { notice, send } = useUpdateNotice({ updates, restarted, hidden, covered: guarded && sheet !== 'update', animating, save, forget: () => takeView(session) })
+  const moved = useQuietAfter(view)
+  if (sheet === 'update' && !notice.bar) setSheet(null)
   const remember = useOpener(sheet !== null)
-  const openMenu = (e: MouseEvent<HTMLButtonElement>) => {
+  const open = (id: SheetId) => (e: MouseEvent<HTMLButtonElement>) => {
     remember(e)
-    setSheet('menu')
+    setSheet(id)
   }
   const toMap = () => {
     if (won) send({ type: 'gameOver' })
@@ -120,7 +121,7 @@ export function App({ options, settings: initialSettings, sound, now, store, ses
     game.restart()
     setSheet(null)
   }
-  const bar = <UpdateBar notice={notice} send={send} />
+  const line = notice.bar && <UpdateLine left={notice.left} onOpen={open('update')} />
   const inert = covered || notice.phase === 'switching'
   const clock = settings.timer ? ui.clock : null
   return (
@@ -141,12 +142,12 @@ export function App({ options, settings: initialSettings, sound, now, store, ses
           playLabel={views.next === null ? t('continueGame') : t('playLevel', { n: views.next })}
           onPlay={views.play}
           onLevel={views.choose}
-          onMenu={openMenu}
+          onMenu={open('menu')}
         >
-          {bar}
+          {line}
         </MapScreen>
       ) : (
-        <BoardScreen ui={ui} controls={game} settings={settings} clock={clock} now={now} inert={inert} quiet={quiet || moved} flown={cards.flown} onMenu={openMenu} bar={bar}>
+        <BoardScreen ui={ui} controls={game} settings={settings} clock={clock} now={now} inert={inert} quiet={quiet || moved} flown={cards.flown} onMenu={open('menu')} notice={line}>
           {won && (
             <WinCard
               game={ui.game}
@@ -173,16 +174,10 @@ export function App({ options, settings: initialSettings, sound, now, store, ses
         people={cards.fam.people}
         game={view === 'board' ? { onMap: toMap, onRestart: restart } : null}
         onStart={views.start}
+        update={<UpdateSheet left={notice.left} send={send} onClose={() => setSheet(null)} />}
       />
       {stuck && (
-        <StuckSheetView
-          kind={stuck}
-          canUndo={ui.game.history.length > 0}
-          onShuffle={game.shuffle}
-          onUndo={game.undo}
-          onRestart={game.restart}
-          onMap={toMap}
-        />
+        <StuckSheetView kind={stuck} canUndo={ui.game.history.length > 0} onShuffle={game.shuffle} onUndo={game.undo} onRestart={game.restart} onMap={toMap} />
       )}
       <MatchCards cards={cards} bigNumbers={settings.bigNumbers} />
       <UpdateNews shown={notice.bar} />

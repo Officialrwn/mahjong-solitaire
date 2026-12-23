@@ -10,7 +10,7 @@ Draft 2026-12-19, from the approved mockup `mockup/game-v1.html` and `docs/desig
 
 ## Structure
 - `src/core/` pure, no DOM: `tiles.ts` (kinds, match groups, faces), `layouts.ts` (the boards as data), `levels.ts` and `levelTable.ts` (each level's board and seed), `progress.ts` (stars, the current level), `rules.ts` (isFree, free pairs), `deal.ts` (solvable deal and shuffle), `game.ts` (reducer: select, match, hint, undo, shuffle, restart, win/stuck).
-- `src/ui/`: MapScreen, BoardScreen, Board, Tile (SVG faces), ToolBar, Sheet, Settings, WinCard, Toast, UpdateBar; `sound.ts` (WebAudio, unlocked on the first tap for iOS).
+- `src/ui/`: MapScreen, BoardScreen, Board, Tile (SVG faces), ToolBar, Sheet, Settings, WinCard, Toast, UpdateLine; `sound.ts` (WebAudio, unlocked on the first tap for iOS).
 - `src/storage.ts`: versioned save of the game in progress, the stars per level and the settings.
 - `src/updates.ts`: the service worker and new versions; `src/ui/notice.ts` is the notice's state machine.
 

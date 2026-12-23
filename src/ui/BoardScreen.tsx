@@ -24,22 +24,24 @@ interface Props {
   /** The matched tiles flying into a card. */
   readonly flown: readonly number[]
   readonly onMenu: (e: MouseEvent<HTMLButtonElement>) => void
-  /** Above the status line: the new-version bar. */
-  readonly bar: ReactNode
+  /** Over the status line: the new-version notice. */
+  readonly notice: ReactNode
   /** Over the table: the win card. */
   readonly children: ReactNode
 }
 
 /** The status line, the board and its buttons. */
-export function BoardScreen({ ui, controls, settings, clock, now, inert, quiet, flown, onMenu, bar, children }: Props) {
+export function BoardScreen({ ui, controls, settings, clock, now, inert, quiet, flown, onMenu, notice, children }: Props) {
   const t = useT()
   const { game } = ui
   const left = liveTiles(game).length
   return (
     <>
       <main className={quiet ? 'main quiet' : 'main'} inert={inert}>
-        {bar}
-        <StatusBar layout={game.layout} level={game.level} tilesLeft={left} pairs={pairsLeft(game)} status={status(game)} clock={clock} now={now} />
+        <div className="line">
+          <StatusBar layout={game.layout} level={game.level} tilesLeft={left} pairs={pairsLeft(game)} status={status(game)} clock={clock} now={now} />
+          {notice}
+        </div>
         <Board
           game={game}
           event={ui.event}

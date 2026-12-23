@@ -128,5 +128,7 @@
   "newVersion_one": "A new version is ready. The game restarts in {{count}} second. Your game is saved.",
   "newVersion_other": "A new version is ready. The game restarts in {{count}} seconds. Your game is saved.",
   "restartNow": "Restart now",
-  "later": "Later"
+  "later": "Later",
+  "newVersionLine": "New version: restarts in {{n}} s",
+  "newVersionTitle": "New version"
 }

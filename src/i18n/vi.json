@@ -124,5 +124,7 @@
   "pairsShort_other": "{{count}} cặp",
   "newVersion_other": "Đã có phiên bản mới. Trò chơi sẽ khởi động lại sau {{count}} giây. Ván của bạn đã được lưu.",
   "restartNow": "Khởi động lại ngay",
-  "later": "Để sau"
+  "later": "Để sau",
+  "newVersionLine": "Bản mới: khởi động lại sau {{n}} giây",
+  "newVersionTitle": "Bản mới"
 }

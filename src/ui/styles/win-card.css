@@ -59,13 +59,6 @@
     padding: 14px 20px 8px;
   }
 
-  .card:has(.result) .btn.quiet {
-    min-height: 48px;
-    margin-top: 4px;
-  }
-}
-
-@media (max-height: 640px) {
   .done:has(.result) {
     padding: 8px 16px;
   }
@@ -81,16 +74,6 @@
 
   .card .bigstars {
     margin: 0 0 6px;
-  }
-
-  .bigstars .star {
-    width: 56px;
-    height: 56px;
-  }
-
-  .bigstars .star:nth-child(2) {
-    width: 68px;
-    height: 68px;
   }
 
   .why {
@@ -115,6 +98,35 @@
   .card:has(.result) .btn.quiet {
     min-height: 44px;
     margin-top: 2px;
+  }
+}
+
+@media (max-height: 600px) {
+  .card:has(.result) h2 {
+    font-size: 26px;
+  }
+
+  .bigstars .star {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bigstars .star:nth-child(2) {
+    width: 54px;
+    height: 54px;
+  }
+
+  .why li {
+    padding: 3px 0;
+  }
+
+  .next {
+    padding: 6px 12px 8px;
+  }
+
+  .card:has(.result) .btn {
+    min-height: 48px;
+    margin-top: 6px;
   }
 }
 

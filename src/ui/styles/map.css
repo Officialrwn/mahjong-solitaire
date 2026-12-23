@@ -209,6 +209,7 @@
 /* ---------- sideways: the buttons on the right, as on the board ---------- */
 @media (orientation: landscape) and (max-height: 559px) {
   .maphead {
+    min-height: 44px;
     padding: 7px 16px;
   }
 

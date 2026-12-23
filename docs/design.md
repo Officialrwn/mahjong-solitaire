@@ -38,11 +38,11 @@ Tool buttons 44 px tall upright and as tall as the column allows sideways, words
 ## Map
 Levels on a winding path from the bottom up, on the table: tiles of 56 px (the current one 72 px, yellow face, blue ring), 94 px apart, the path in the bar colour and sand (`#d8c48a`) up to the current level. Finished levels show their stars, locked ones are grey, every fifth has a red side and "Hard" under it. A line and a heading start each chapter. Header: the current board's name and the stars so far. Footer: Play level N and Menu; sideways they stand in a 136 px column on the right. Stars are gold (`#f2b91e`, edge `#7a5200`), or an outline when not earned.
 
-## New-version bar
-Paper-coloured, above the status line or the map header, in the flow: the board makes room for it, so it covers no tile or button. Text 16 px, two 44 px buttons (one under the other upright, side by side sideways). Taps on the board are ignored for 300 ms when it comes or goes, because the tiles move.
+## New-version notice
+One line on paper colour, 16 px bold and underlined with a chevron, lying over the status line (on the map, over the header), so the board keeps its size and place. Its tap area is 44 px high and reaches under the tiles, never over them. A tap opens a sheet with the full text, Restart now, Later and Close.
 
 ## Components (mockup class → app component)
-`.status` → StatusBar · `.board`/`.tile` → Board/Tile · `.tools`/`.tbtn` → ToolBar/ToolButton · `.scrim`/`.sheet` → Sheet (bottom sheet upright, centred dialog sideways) · `.setrow`/`.sw`/`.seg` → SettingRow/Switch/Segmented · `.card` → WinCard, with `.rcpt` → Receipt (no level) or `.why`/`.next` → LevelResult · `.node`/`.trail` → MapScreen · `.update` → UpdateBar · `.toast` → Toast.
+`.status` → StatusBar · `.board`/`.tile` → Board/Tile · `.tools`/`.tbtn` → ToolBar/ToolButton · `.scrim`/`.sheet` → Sheet (bottom sheet upright, centred dialog sideways) · `.setrow`/`.sw`/`.seg` → SettingRow/Switch/Segmented · `.card` → WinCard, with `.rcpt` → Receipt (no level) or `.why`/`.next` → LevelResult · `.node`/`.trail` → MapScreen · `.update` → UpdateLine · `.toast` → Toast.
 
 ## Layouts (iPhone only)
 Upright: a 28 px status line on top, board, four buttons in a 58 px bottom bar (safe-area aware). Sideways (height < 560): buttons in a 104 px column on the right, status above the board. The status line shows the level, the tiles left, the pairs to play and the timer; the board's name is only read out by screen readers.

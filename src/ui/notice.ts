@@ -10,7 +10,7 @@ export const RETURN_SECONDS = 10
 export interface Notice {
   readonly phase: 'none' | 'counting' | 'due' | 'switching' | 'later'
   readonly left: number
-  /** The bar shows: not for a restart at launch or one that was put off. */
+  /** The notice shows: not for a restart at launch or one that was put off. */
   readonly bar: boolean
 }
 

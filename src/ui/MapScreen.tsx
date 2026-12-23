@@ -18,7 +18,7 @@ interface Props {
   readonly onPlay: () => void
   readonly onLevel: (level: number) => void
   readonly onMenu: (e: MouseEvent<HTMLButtonElement>) => void
-  /** Shown above the map: the new-version bar. */
+  /** Over the header: the new-version notice. */
   readonly children?: ReactNode
 }
 
@@ -82,7 +82,6 @@ export function MapScreen({ progress, inert, quiet, playLabel, onPlay, onLevel, 
   return (
     <>
       <main className={quiet ? 'main map quiet' : 'main map'} inert={inert} data-testid="map">
-        {children}
         <header className="maphead">
           <h1>{t(boardName(chapterOf(current).layout))}</h1>
           <span data-testid="map-stars">
@@ -90,6 +89,7 @@ export function MapScreen({ progress, inert, quiet, playLabel, onPlay, onLevel, 
             <span aria-hidden="true">{t('starsCount', stars)}</span>
             <span className="sr-only">{t('starsAll', stars)}</span>
           </span>
+          {children}
         </header>
         <div className="mapscroll" ref={scroller}>
           <div className="mappath" style={{ width: PATH_WIDTH, height: view.height }}>

@@ -30,7 +30,7 @@ interface Moment {
   /** The page has just restarted itself: a version ready now gets the notice, so it can't go round in circles. */
   readonly restarted: boolean
   readonly hidden: boolean
-  /** A sheet or a family card covers the bar: the countdown waits. */
+  /** Another sheet or a family card covers the notice: the countdown waits. */
   readonly covered: boolean
   /** A match is still playing its animation or card. */
   readonly animating: boolean

@@ -23,7 +23,9 @@ async function fileOf(release, path) {
 /** A web server of its own (so with its own service worker and storage) that can deploy another release. */
 export async function startServer(first) {
   let release = first
+  let online = true
   const server = createServer((req, res) => {
+    if (!online) return void req.socket.destroy()
     const name = new URL(req.url ?? '/', 'http://x').pathname.slice(1) || 'index.html'
     fileOf(release, name).then(
       (body) => res.writeHead(200, { 'content-type': TYPES[extname(name)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(body),
@@ -35,6 +37,9 @@ export async function startServer(first) {
     url: `http://127.0.0.1:${server.address().port}/`,
     deploy: (next) => {
       release = next
+    },
+    setOnline: (on) => {
+      online = on
     },
     close: () =>
       new Promise((done) => {
